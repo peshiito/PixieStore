@@ -7,11 +7,9 @@ import { Seaweed } from "../components/Tentacles";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
-import useReveal from "../hooks/useReveal";
 import "./Home.css";
 
 function Reviews() {
-  const ref = useReveal();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -21,7 +19,7 @@ function Reviews() {
   }, [paused]);
   const r = REVIEWS[i];
   return (
-    <section className="reviews reveal" ref={ref} aria-labelledby="rev-title" data-band="reviews">
+    <section className="reviews" aria-labelledby="rev-title" data-band="reviews">
       <div className="container sec-in">
         <h2 id="rev-title" className="sec-title" data-fx>
           Lo que dicen
@@ -72,11 +70,10 @@ function Reviews() {
 }
 
 function Packs() {
-  const ref = useReveal();
   const { add, items } = useStore();
   const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
-    <section id="paquetes" className="packs reveal" ref={ref} aria-labelledby="packs-title" data-band="packs">
+    <section id="paquetes" className="packs" aria-labelledby="packs-title" data-band="packs">
       <div className="container sec-in">
         <h2 id="packs-title" className="sec-title" data-fx>
           Elegí tu paquete
