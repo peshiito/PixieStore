@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import MedusaHero from "../components/MedusaHero";
 import Kraken from "../components/Kraken";
+import ScrollDissolve from "../components/ScrollDissolve";
 import { Seaweed } from "../components/Tentacles";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
@@ -22,10 +23,10 @@ function Reviews() {
   return (
     <section className="reviews reveal" ref={ref} aria-labelledby="rev-title" data-band="reviews">
       <div className="container sec-in">
-        <h2 id="rev-title" className="sec-title">
+        <h2 id="rev-title" className="sec-title" data-fx>
           Lo que dicen
         </h2>
-        <p className="sec-stars">
+        <p className="sec-stars" data-fx>
           {Array.from({ length: 5 }).map((_, k) => (
             <Star key={k} size={22} />
           ))}
@@ -35,6 +36,7 @@ function Reviews() {
         </p>
         <div
           className="rev-card"
+          data-fx
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
@@ -48,7 +50,7 @@ function Reviews() {
             </figcaption>
           </figure>
         </div>
-        <div className="rev-dots" role="group" aria-label="Elegir reseña">
+        <div className="rev-dots" data-fx role="group" aria-label="Elegir reseña">
           {REVIEWS.map((rv, k) => (
             <button
               key={rv.id}
@@ -76,15 +78,15 @@ function Packs() {
   return (
     <section id="paquetes" className="packs reveal" ref={ref} aria-labelledby="packs-title" data-band="packs">
       <div className="container sec-in">
-        <h2 id="packs-title" className="sec-title">
+        <h2 id="packs-title" className="sec-title" data-fx>
           Elegí tu paquete
         </h2>
-        <p className="sec-sub">Precios finales en pesos. Se acredita directo en tu ID.</p>
+        <p className="sec-sub" data-fx>Precios finales en pesos. Se acredita directo en tu ID.</p>
         <ul className="pack-list">
           {PACKS.map((p) => {
             const q = inCart(p.id);
             return (
-              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`}>
+              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`} data-fx>
                 {p.popular && <em className="pack-tag">Más pedido</em>}
                 <Icon name="gem" size={22} className="pack-gem" />
                 <span className="pack-amount">
@@ -102,7 +104,7 @@ function Packs() {
             );
           })}
         </ul>
-        <p className="sec-note">
+        <p className="sec-note" data-fx>
           <Icon name="zap" size={15} /> Se acredita en 1–3 minutos después del pago
         </p>
       </div>
@@ -136,6 +138,7 @@ export default function Home() {
       <Reviews />
       <Packs />
       <Seabed />
+      <ScrollDissolve />
       <footer className="footer">
         <div className="container footer-in">
           <p className="footer-line">
