@@ -42,16 +42,17 @@
 .hero-medusa {
   position: relative;
   z-index: 1;
-  width: min(104vw, 470px);
-  margin-bottom: -30%;
+  --mw: min(88vw, 400px);
+  width: var(--mw);
+  margin-bottom: calc(var(--mw) * -1.04);
   animation: float 6s ease-in-out infinite alternate;
 }
 .hero-medusa img {
   position: relative;
   width: 100%;
   height: auto;
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 94%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 94%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 72%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 72%);
 }
 .hero-glow {
   position: absolute;
@@ -64,9 +65,9 @@
 }
 .orb-glow {
   position: absolute;
-  left: 34%;
-  top: 26%;
-  width: 26%;
+  left: 79%;
+  top: 21.5%;
+  width: 34%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -154,8 +155,8 @@
     padding: 76px 0 70px;
   }
   .hero-medusa {
-    width: min(48vw, 600px);
-    margin-bottom: -19%;
+    --mw: min(36vw, 470px);
+    margin-bottom: calc(var(--mw) * -0.95);
   }
   .hero-sub {
     font-size: 19px;

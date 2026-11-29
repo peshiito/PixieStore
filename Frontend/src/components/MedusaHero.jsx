@@ -8,7 +8,7 @@ export default function MedusaHero() {
       <div className="hero-rays" aria-hidden="true" />
       <div className="hero-medusa" aria-hidden="true">
         <span className="hero-glow" />
-        <img src="/medusa.webp" alt="" width="900" height="966" fetchPriority="high" />
+        <img src="/medusa-gpt.webp" alt="" width="862" height="1667" fetchPriority="high" />
         <span className="orb-glow" />
       </div>
 
