@@ -21246,6 +21246,4759 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "H3LG3S",
+      "x": -1040,
+      "y": 0,
+      "name": "M1 v3 · Inicio cine (hechicera)",
+      "clip": true,
+      "width": 390,
+      "fill": {
+        "type": "shader",
+        "enabled": true,
+        "url": "assets/shaders/pixie-ocean.glsl",
+        "uniforms": {
+          "u_light": "#C2D9E7",
+          "u_shadow": "#84B3CE",
+          "u_line": "#FFFFFF",
+          "u_deep": "#16587B",
+          "u_abyss": "#0B3A55",
+          "u_depthTop": 0.97,
+          "u_depthBottom": 1,
+          "u_cell": 150,
+          "u_caustics": 0,
+          "u_speed": 1
+        }
+      },
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "ElTvO",
+          "name": "Hero",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#0B3A55",
+          "layout": "none",
+          "children": [
+            {
+              "type": "frame",
+              "id": "WvkUH",
+              "x": -227,
+              "y": -40,
+              "name": "Hechicera",
+              "width": 844,
+              "height": 844,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "assets/hero/hechicera.png",
+                "mode": "cover"
+              },
+              "effect": {
+                "type": "shader",
+                "url": "assets/shaders/float.glsl",
+                "uniforms": {
+                  "u_content": "pencil:object",
+                  "u_amp": 5,
+                  "u_speed": 0.8,
+                  "u_phase": 0
+                }
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "bDDC7",
+              "x": 0,
+              "y": 0,
+              "name": "Velo superior",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#0B3A55CC",
+                    "position": 0
+                  },
+                  {
+                    "color": "#0B3A5500",
+                    "position": 1
+                  }
+                ]
+              },
+              "width": 390,
+              "height": 150
+            },
+            {
+              "type": "rectangle",
+              "id": "KWheE",
+              "x": 0,
+              "y": 430,
+              "name": "Velo inferior",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#0B3A5500",
+                    "position": 0
+                  },
+                  {
+                    "color": "#0B3A55E6",
+                    "position": 0.42
+                  },
+                  {
+                    "color": "#0B3A55",
+                    "position": 1
+                  }
+                ]
+              },
+              "width": 390,
+              "height": 414
+            },
+            {
+              "type": "frame",
+              "id": "UDzC9",
+              "x": 0,
+              "y": 0,
+              "name": "Navbar",
+              "width": 390,
+              "padding": [
+                16,
+                18
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nCFaj",
+                  "name": "Logo",
+                  "width": 44,
+                  "height": 44,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "assets/logo-shop-pixie.png",
+                    "mode": "cover",
+                    "transform": [
+                      1.18,
+                      0,
+                      0,
+                      1.18,
+                      -0.09,
+                      -0.09
+                    ]
+                  },
+                  "cornerRadius": 999,
+                  "stroke": "#F5EEDDCC",
+                  "strokeWidth": 2
+                },
+                {
+                  "type": "frame",
+                  "id": "f6m9Eq",
+                  "name": "Nav",
+                  "fill": "#F5EEDD26",
+                  "cornerRadius": 999,
+                  "stroke": "#F5EEDD40",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "background_blur",
+                    "radius": 14
+                  },
+                  "padding": 3,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bjtcx",
+                      "name": "Inicio",
+                      "fill": "#F5EEDD",
+                      "cornerRadius": 999,
+                      "padding": [
+                        8,
+                        13
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "h0zA2U",
+                          "name": "L",
+                          "fill": "#16587B",
+                          "content": "Inicio",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MZmxf",
+                      "name": "Productos",
+                      "fill": "#00000000",
+                      "cornerRadius": 999,
+                      "padding": [
+                        8,
+                        13
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X500x",
+                          "name": "L",
+                          "fill": "#F5EEDD",
+                          "content": "Productos",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UYVlt",
+                      "name": "Pedidos",
+                      "fill": "#00000000",
+                      "cornerRadius": 999,
+                      "padding": [
+                        8,
+                        13
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "J7zf27",
+                          "name": "L",
+                          "fill": "#F5EEDD",
+                          "content": "Pedidos",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h0AmxK",
+                  "name": "Carrito",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#F5EEDD26",
+                  "cornerRadius": 999,
+                  "stroke": "#F5EEDD40",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "background_blur",
+                    "radius": 14
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "WMbGi",
+                      "name": "I",
+                      "width": 19,
+                      "height": 19,
+                      "icon": "shopping-bag",
+                      "library": "lucide",
+                      "fill": "#F5EEDD"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JvS0t",
+              "x": 22,
+              "y": 528,
+              "name": "Copy",
+              "width": 346,
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "D1Di8t",
+                  "name": "Title",
+                  "fill": "#F5EEDD",
+                  "content": "Los precios que\nbuscás, con la\nmejor tienda",
+                  "lineHeight": 0.95,
+                  "fontFamily": "Modak",
+                  "fontSize": 44,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "zubO3",
+                  "name": "Sub",
+                  "fill": "#CFE2EC",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Elegí tu paquete, pegá tu ID y la recarga llega sola. Sin crear cuenta.",
+                  "lineHeight": 1.45,
+                  "fontFamily": "Nunito",
+                  "fontSize": 15.5,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "ifGSZ",
+                  "name": "Acciones",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "padding": [
+                    6,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Toia8",
+                      "name": "Btn primary",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "#F5EEDD",
+                      "cornerRadius": 999,
+                      "effect": {
+                        "type": "shader",
+                        "url": "assets/shaders/shimmer.glsl",
+                        "uniforms": {
+                          "u_content": "pencil:object",
+                          "u_strength": 0.3,
+                          "u_period": 3.6
+                        }
+                      },
+                      "gap": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Z6H4yL",
+                          "name": "L",
+                          "fill": "#16587B",
+                          "content": "Comprar diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 17,
+                          "fontWeight": "900"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "s2ktH",
+                          "name": "I",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "arrow-right",
+                          "library": "lucide",
+                          "fill": "#16587B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OrroA",
+                      "name": "Btn pedido",
+                      "width": 56,
+                      "height": 56,
+                      "fill": "#F5EEDD1A",
+                      "cornerRadius": 999,
+                      "stroke": "#F5EEDD80",
+                      "strokeWidth": 1.5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "UnS8v",
+                          "name": "I",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "package-search",
+                          "library": "lucide",
+                          "fill": "#F5EEDD"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "aF6GK",
+                  "name": "Meta",
+                  "fill": "#84B3CE",
+                  "content": "Desde $ 1.200  ·  se acredita en 1–3 minutos",
+                  "fontFamily": "Nunito",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "o68W5",
+          "name": "Reseñas",
+          "width": "fill_container",
+          "fill": "#00000000",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": [
+            40,
+            0,
+            24,
+            0
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "fAq0d",
+              "name": "Head",
+              "width": "fill_container",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "goHUb",
+                  "name": "Title",
+                  "fill": "#F5EEDD",
+                  "content": "Lo que dicen",
+                  "lineHeight": 1,
+                  "fontFamily": "Modak",
+                  "fontSize": 36,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "z2UM3M",
+                  "name": "Score",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m5DSz",
+                      "name": "Score line",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "v6kYpn",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nCOud",
+                          "name": "Value",
+                          "fill": "#F5EEDD",
+                          "content": "4,9",
+                          "fontFamily": "Nunito",
+                          "fontSize": 18,
+                          "fontWeight": "900"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "p1Sbo",
+                      "name": "Count",
+                      "fill": "#F5EEDD",
+                      "content": "312 reseñas",
+                      "fontFamily": "Nunito",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HoOrb",
+              "name": "Carrusel",
+              "clip": true,
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                4,
+                20,
+                8,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "uD3v6",
+                  "name": "Review Ale M.",
+                  "width": 268,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 24,
+                  "stroke": "#84B3CE44",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 6
+                    },
+                    "blur": 16
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UQluy",
+                      "name": "Stars",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "x8pUk",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "lgVZI",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "ipS6w",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "iUwFl",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "V1TTu3",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "xGhTW",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Me llegó en 2 minutos, re confiable. Ya es mi tercera compra.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Nunito",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B27aR",
+                      "name": "Captura",
+                      "width": "fill_container",
+                      "height": 96,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1.6,
+                          "height": 1.6
+                        },
+                        "colors": [
+                          {
+                            "color": "#A9CBDF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#84B3CE",
+                            "position": 0.45
+                          },
+                          {
+                            "color": "#16587B",
+                            "position": 1
+                          }
+                        ],
+                        "center": {
+                          "y": 0.35
+                        }
+                      },
+                      "cornerRadius": 14,
+                      "gap": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Q8BoU",
+                          "name": "I",
+                          "width": 26,
+                          "height": 26,
+                          "icon": "gem",
+                          "library": "lucide",
+                          "fill": "#F5EEDD",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#0F446299",
+                            "offset": {
+                              "x": 0,
+                              "y": 2
+                            },
+                            "blur": 6
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "C38Hmu",
+                          "name": "L",
+                          "fill": "#F5EEDD",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#0F446299",
+                            "offset": {
+                              "x": 0,
+                              "y": 2
+                            },
+                            "blur": 6
+                          },
+                          "content": "+110 en la cuenta",
+                          "fontFamily": "Modak",
+                          "fontSize": 22,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HwD91",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ONlyf",
+                          "name": "Avatar",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "i5NV9s",
+                              "name": "Initial",
+                              "fill": "#16587B",
+                              "content": "A",
+                              "fontFamily": "Modak",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qgEjJ",
+                          "name": "Name",
+                          "fill": "#16587B",
+                          "content": "Ale M.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        },
+                        {
+                          "type": "text",
+                          "id": "z0aHn",
+                          "name": "Meta",
+                          "fill": "#2A5F7C",
+                          "content": "· 110 diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ISNzt",
+                  "name": "Review Juli R.",
+                  "width": 268,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 24,
+                  "stroke": "#84B3CE44",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 6
+                    },
+                    "blur": 16
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OEqlQ",
+                      "name": "Stars",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "xZZ1L",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "MsCSz",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "TBfqp",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "oLao1",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "W5Ayv9",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v01lf",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pagué con Chytapay y al toque tenía los diamantes en la cuenta.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Nunito",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M2UKM2",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "K0f1N",
+                          "name": "Avatar",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yintN",
+                              "name": "Initial",
+                              "fill": "#16587B",
+                              "content": "J",
+                              "fontFamily": "Modak",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "scg3p",
+                          "name": "Name",
+                          "fill": "#16587B",
+                          "content": "Juli R.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        },
+                        {
+                          "type": "text",
+                          "id": "a3s4CX",
+                          "name": "Meta",
+                          "fill": "#2A5F7C",
+                          "content": "· 110 diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wChjQ",
+                  "name": "Review Nico P.",
+                  "width": 268,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 24,
+                  "stroke": "#84B3CE44",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 6
+                    },
+                    "blur": 16
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "R3aSI",
+                      "name": "Stars",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "E2QUEy",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "IBLrB",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "frsFC",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "ugqy1",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#E9B44C",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "KraFA",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#84B3CE55",
+                          "width": 18,
+                          "height": 18,
+                          "stroke": "#84B3CE55",
+                          "strokeWidth": 1.5,
+                          "strokeLinejoin": "round"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "XTcRo",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Todo bien, lo recomiendo.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Nunito",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FuJTT",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L5zzbv",
+                          "name": "Avatar",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uEO6w",
+                              "name": "Initial",
+                              "fill": "#16587B",
+                              "content": "N",
+                              "fontFamily": "Modak",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "aL59T",
+                          "name": "Name",
+                          "fill": "#16587B",
+                          "content": "Nico P.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "800"
+                        },
+                        {
+                          "type": "text",
+                          "id": "YOLaq",
+                          "name": "Meta",
+                          "fill": "#2A5F7C",
+                          "content": "· 110 diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hCVcP",
+              "name": "Dots",
+              "width": "fill_container",
+              "gap": 6,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 3,
+                  "id": "ufaEJ",
+                  "name": "Dot",
+                  "fill": "#F5EEDD",
+                  "width": 18,
+                  "height": 6
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 3,
+                  "id": "NK7fo",
+                  "name": "Dot",
+                  "fill": "#F5EEDD66",
+                  "width": 6,
+                  "height": 6
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 3,
+                  "id": "lumRy",
+                  "name": "Dot",
+                  "fill": "#F5EEDD66",
+                  "width": 6,
+                  "height": 6
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 3,
+                  "id": "slH2V",
+                  "name": "Dot",
+                  "fill": "#F5EEDD66",
+                  "width": 6,
+                  "height": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "C7fTgq",
+          "name": "Productos",
+          "width": "fill_container",
+          "fill": "#00000000",
+          "layout": "vertical",
+          "gap": 10,
+          "padding": [
+            28,
+            16,
+            24,
+            16
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "L3mpil",
+              "name": "Head",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "padding": [
+                0,
+                4
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q9lWv5",
+                  "name": "Title",
+                  "fill": "#F5EEDD",
+                  "content": "Elegí tu paquete",
+                  "lineHeight": 1,
+                  "fontFamily": "Modak",
+                  "fontSize": 36,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "gbqzA",
+                  "name": "Sub",
+                  "fill": "#F5EEDD",
+                  "content": "Precios finales en pesos. Se acredita por ID.",
+                  "fontFamily": "Nunito",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ALOAH",
+              "name": "Paquete 110",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "stroke": "#84B3CE44",
+              "strokeWidth": 1,
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FZTHV",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "OmAhb",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SoXBe",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "TO4v0",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LuaOR",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "110",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "FniiI",
+                          "name": "U",
+                          "fill": "#2A5F7C",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yep01",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kc3mg",
+                      "name": "P",
+                      "fill": "#123F57",
+                      "content": "$ 1.200",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sbgpt",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#84B3CE33",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "IAVnN",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FUSer",
+              "name": "Paquete 341",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "stroke": "#84B3CE44",
+              "strokeWidth": 1,
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "j6Zsr",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LGMUA",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "x1y7D",
+                      "x": 2,
+                      "y": 20,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "URTjw",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "R9b1Gp",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UnnjP",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "341",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "REfOf",
+                          "name": "U",
+                          "fill": "#2A5F7C",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BHakD",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lQ6Il",
+                      "name": "P",
+                      "fill": "#123F57",
+                      "content": "$ 3.500",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XuWuo",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#84B3CE33",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "G3GCk",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nopNP",
+              "name": "Paquete 572",
+              "width": "fill_container",
+              "fill": "#16587B",
+              "cornerRadius": 22,
+              "stroke": "#F5EEDD",
+              "strokeWidth": 2,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#16587B44",
+                "offset": {
+                  "x": 0,
+                  "y": 10
+                },
+                "blur": 22
+              },
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "b76MW",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "QxY9v",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#84B3CE"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "eCWmt",
+                      "x": 2,
+                      "y": 20,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#84B3CE"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "umMX0",
+                      "x": 24,
+                      "y": 22,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#84B3CE"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jpnnH",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "g9Sxp",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ALtLp",
+                          "name": "N",
+                          "fill": "#F5EEDD",
+                          "content": "572",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "YoUn8",
+                          "name": "U",
+                          "fill": "#CFE2EC",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RFkVo",
+                      "name": "Tag",
+                      "fill": "#84B3CE",
+                      "cornerRadius": 999,
+                      "padding": [
+                        2,
+                        8
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "o1ImZ",
+                          "name": "L",
+                          "fill": "#0F4462",
+                          "content": "Más pedido",
+                          "fontFamily": "Nunito",
+                          "fontSize": 11,
+                          "fontWeight": "900"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wDCKI",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eX2wL",
+                      "name": "P",
+                      "fill": "#F5EEDD",
+                      "content": "$ 5.800",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OmU3L",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#F5EEDD",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LSPuT",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "G2L2g",
+              "name": "Paquete 1.166",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "stroke": "#84B3CE44",
+              "strokeWidth": 1,
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "M9it8Q",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "fHz8o",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "q0A4oe",
+                      "x": 2,
+                      "y": 20,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "jvPb0",
+                      "x": 24,
+                      "y": 22,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o8waqq",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bGYMn",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x066UC",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "1.166",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "s7s10b",
+                          "name": "U",
+                          "fill": "#2A5F7C",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ndlQs",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Cqjpe",
+                      "name": "P",
+                      "fill": "#123F57",
+                      "content": "$ 11.500",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GfhTb",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#84B3CE33",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Fkd9e",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "SdWlD",
+              "name": "Paquete 2.398",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "stroke": "#84B3CE44",
+              "strokeWidth": 1,
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "xTiRZ",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "UBbAn",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "G3QHx",
+                      "x": 2,
+                      "y": 20,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "J01yg",
+                      "x": 24,
+                      "y": 22,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "vZW7C",
+                      "x": 8,
+                      "y": 2,
+                      "name": "Gem",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bpgng",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vXvtM",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UfvtX",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "2.398",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "H2Z5F",
+                          "name": "U",
+                          "fill": "#2A5F7C",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ItsKg",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qn23r",
+                      "name": "P",
+                      "fill": "#123F57",
+                      "content": "$ 23.000",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R4Qzph",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#84B3CE33",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "u1rRiX",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "SYyh7",
+              "name": "Paquete 6.160",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "stroke": "#84B3CE44",
+              "strokeWidth": 1,
+              "gap": 14,
+              "padding": [
+                12,
+                12,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P5MfKd",
+                  "name": "Gemas",
+                  "width": 44,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "O8wkZ",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Gem",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ekNOG",
+                      "x": 2,
+                      "y": 20,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "zHxy8",
+                      "x": 24,
+                      "y": 22,
+                      "name": "Gem",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "J0Tzam",
+                      "x": 8,
+                      "y": 2,
+                      "name": "Gem",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "F9K3V",
+                      "x": 26,
+                      "y": 4,
+                      "name": "Gem",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "gem",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o291T",
+                  "name": "Texto",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n6ZisT",
+                      "name": "Qty",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V5XdB",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "6.160",
+                          "lineHeight": 1,
+                          "fontFamily": "Modak",
+                          "fontSize": 32,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "puA2t",
+                          "name": "U",
+                          "fill": "#2A5F7C",
+                          "content": "diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xIIq6",
+                  "name": "Precio",
+                  "layout": "vertical",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F3hGRT",
+                      "name": "P",
+                      "fill": "#123F57",
+                      "content": "$ 57.000",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tNZ5s",
+                  "name": "Agregar",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "#84B3CE33",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "l4qTEN",
+                      "name": "I",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "V1JR8W",
+              "name": "Nota",
+              "width": "fill_container",
+              "gap": 6,
+              "padding": [
+                6,
+                4,
+                0,
+                4
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "HoHcC",
+                  "name": "I",
+                  "width": 14,
+                  "height": 14,
+                  "icon": "zap",
+                  "library": "lucide",
+                  "fill": "#F5EEDD"
+                },
+                {
+                  "type": "text",
+                  "id": "O6RVDB",
+                  "name": "T",
+                  "fill": "#F5EEDD",
+                  "content": "Se acredita en 1–3 minutos después del pago.",
+                  "fontFamily": "Nunito",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Z6SPI",
+          "name": "Barra carrito",
+          "width": "fill_container",
+          "padding": [
+            4,
+            12,
+            14,
+            12
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "IeCHe",
+              "name": "Barra carrito",
+              "width": "fill_container",
+              "height": 60,
+              "fill": "#16587B",
+              "cornerRadius": 999,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#16587B66",
+                "offset": {
+                  "x": 0,
+                  "y": 10
+                },
+                "blur": 24
+              },
+              "padding": [
+                0,
+                8,
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TuVM1",
+                  "name": "Resumen",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PPyFZ",
+                      "name": "Items",
+                      "fill": "#CFE2EC",
+                      "content": "2 paquetes",
+                      "fontFamily": "Nunito",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hbHxc",
+                      "name": "Total",
+                      "fill": "#F5EEDD",
+                      "content": "$ 7.000",
+                      "fontFamily": "Nunito",
+                      "fontSize": 18,
+                      "fontWeight": "900"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cwfCV",
+                  "name": "Ir a pagar",
+                  "height": 44,
+                  "fill": "#F5EEDD",
+                  "cornerRadius": 999,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XDxft",
+                      "name": "Label",
+                      "fill": "#16587B",
+                      "content": "Ver carrito",
+                      "fontFamily": "Nunito",
+                      "fontSize": 15,
+                      "fontWeight": "800"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "raGcc",
+                      "name": "Arrow",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "arrow-right",
+                      "library": "lucide",
+                      "fill": "#16587B"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "MkHXO",
+      "x": 0,
+      "y": 7050,
+      "name": "D1 v3 · Inicio cine (hechicera)",
+      "clip": true,
+      "width": 1440,
+      "fill": {
+        "type": "shader",
+        "enabled": true,
+        "url": "assets/shaders/pixie-ocean.glsl",
+        "uniforms": {
+          "u_light": "#C2D9E7",
+          "u_shadow": "#84B3CE",
+          "u_line": "#FFFFFF",
+          "u_deep": "#16587B",
+          "u_abyss": "#0B3A55",
+          "u_depthTop": 0.97,
+          "u_depthBottom": 1,
+          "u_cell": 150,
+          "u_caustics": 0,
+          "u_speed": 1
+        }
+      },
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "w14VLx",
+          "name": "Hero",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "#0B3A55",
+          "layout": "none",
+          "children": [
+            {
+              "type": "frame",
+              "id": "syhDF",
+              "x": 520,
+              "y": -80,
+              "name": "Hechicera",
+              "width": 1060,
+              "height": 1060,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "assets/hero/hechicera.png",
+                "mode": "cover"
+              },
+              "effect": {
+                "type": "shader",
+                "url": "assets/shaders/float.glsl",
+                "uniforms": {
+                  "u_content": "pencil:object",
+                  "u_amp": 7,
+                  "u_speed": 0.8,
+                  "u_phase": 0
+                }
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "SpT2Z",
+              "x": 0,
+              "y": 0,
+              "name": "Velo izquierdo",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 270,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#0B3A55",
+                    "position": 0
+                  },
+                  {
+                    "color": "#0B3A55F2",
+                    "position": 0.42
+                  },
+                  {
+                    "color": "#0B3A5500",
+                    "position": 1
+                  }
+                ]
+              },
+              "width": 1100,
+              "height": 900
+            },
+            {
+              "type": "rectangle",
+              "id": "R4Eh6E",
+              "x": 0,
+              "y": 700,
+              "name": "Velo inferior",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#0B3A5500",
+                    "position": 0
+                  },
+                  {
+                    "color": "#0B3A55",
+                    "position": 1
+                  }
+                ]
+              },
+              "width": 1440,
+              "height": 200
+            },
+            {
+              "type": "frame",
+              "id": "Mu3ll",
+              "x": 0,
+              "y": 0,
+              "name": "Navbar",
+              "width": 1440,
+              "padding": [
+                24,
+                96
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gskyN",
+                  "name": "Logo",
+                  "width": 56,
+                  "height": 56,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "assets/logo-shop-pixie.png",
+                    "mode": "cover",
+                    "transform": [
+                      1.18,
+                      0,
+                      0,
+                      1.18,
+                      -0.09,
+                      -0.09
+                    ]
+                  },
+                  "cornerRadius": 999,
+                  "stroke": "#F5EEDDCC",
+                  "strokeWidth": 2
+                },
+                {
+                  "type": "frame",
+                  "id": "FXhNW",
+                  "name": "Right",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ePZYp",
+                      "name": "Nav",
+                      "fill": "#F5EEDD26",
+                      "cornerRadius": 999,
+                      "stroke": "#F5EEDD40",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "background_blur",
+                        "radius": 14
+                      },
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iTiOS",
+                          "name": "Inicio",
+                          "fill": "#F5EEDD",
+                          "cornerRadius": 999,
+                          "padding": [
+                            10,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZIxBe",
+                              "name": "L",
+                              "fill": "#16587B",
+                              "content": "Inicio",
+                              "fontFamily": "Nunito",
+                              "fontSize": 15,
+                              "fontWeight": "800"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q1EW2",
+                          "name": "Productos",
+                          "fill": "#00000000",
+                          "cornerRadius": 999,
+                          "padding": [
+                            10,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pWm9h",
+                              "name": "L",
+                              "fill": "#F5EEDD",
+                              "content": "Productos",
+                              "fontFamily": "Nunito",
+                              "fontSize": 15,
+                              "fontWeight": "800"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uoq02",
+                          "name": "Pedidos",
+                          "fill": "#00000000",
+                          "cornerRadius": 999,
+                          "padding": [
+                            10,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ii1SN",
+                              "name": "L",
+                              "fill": "#F5EEDD",
+                              "content": "Pedidos",
+                              "fontFamily": "Nunito",
+                              "fontSize": 15,
+                              "fontWeight": "800"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e8cxog",
+                      "name": "Carrito",
+                      "height": 48,
+                      "fill": "#F5EEDD26",
+                      "cornerRadius": 999,
+                      "stroke": "#F5EEDD40",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "background_blur",
+                        "radius": 14
+                      },
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Jfrks",
+                          "name": "I",
+                          "width": 19,
+                          "height": 19,
+                          "icon": "shopping-bag",
+                          "library": "lucide",
+                          "fill": "#F5EEDD"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jwwQF",
+                          "name": "L",
+                          "fill": "#F5EEDD",
+                          "content": "Carrito · 2",
+                          "fontFamily": "Nunito",
+                          "fontSize": 15,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Ybxuu",
+              "x": 120,
+              "y": 250,
+              "name": "Copy",
+              "width": 560,
+              "layout": "vertical",
+              "gap": 22,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ydUA2",
+                  "name": "Title",
+                  "fill": "#F5EEDD",
+                  "content": "Los precios que\nbuscás, con la\nmejor tienda",
+                  "lineHeight": 0.94,
+                  "fontFamily": "Modak",
+                  "fontSize": 84,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "F1mCF6",
+                  "name": "Sub",
+                  "fill": "#CFE2EC",
+                  "textGrowth": "fixed-width",
+                  "width": 470,
+                  "content": "Elegí tu paquete, pegá tu ID de jugador y la recarga llega sola. Sin crear cuenta.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "Nunito",
+                  "fontSize": 19,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "mz5ay",
+                  "name": "Acciones",
+                  "gap": 12,
+                  "padding": [
+                    8,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qeZbF",
+                      "name": "Btn primary",
+                      "height": 60,
+                      "fill": "#F5EEDD",
+                      "cornerRadius": 999,
+                      "effect": {
+                        "type": "shader",
+                        "url": "assets/shaders/shimmer.glsl",
+                        "uniforms": {
+                          "u_content": "pencil:object",
+                          "u_strength": 0.3,
+                          "u_period": 3.6
+                        }
+                      },
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        32
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b6FtGg",
+                          "name": "L",
+                          "fill": "#16587B",
+                          "content": "Comprar diamantes",
+                          "fontFamily": "Nunito",
+                          "fontSize": 18,
+                          "fontWeight": "900"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "j7PXy",
+                          "name": "I",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-right",
+                          "library": "lucide",
+                          "fill": "#16587B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WPMW1",
+                      "name": "Btn pedido",
+                      "height": 60,
+                      "fill": "#F5EEDD1A",
+                      "cornerRadius": 999,
+                      "stroke": "#F5EEDD80",
+                      "strokeWidth": 1.5,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        26
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "izeEz",
+                          "name": "I",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "package-search",
+                          "library": "lucide",
+                          "fill": "#F5EEDD"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SFDdz",
+                          "name": "L",
+                          "fill": "#F5EEDD",
+                          "content": "Seguir mi pedido",
+                          "fontFamily": "Nunito",
+                          "fontSize": 18,
+                          "fontWeight": "900"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "BiNg4",
+                  "name": "Meta",
+                  "fill": "#84B3CE",
+                  "content": "Desde $ 1.200  ·  se acredita en 1–3 minutos",
+                  "fontFamily": "Nunito",
+                  "fontSize": 15,
+                  "fontWeight": "700"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "kvNLk",
+          "name": "Reseñas",
+          "width": "fill_container",
+          "fill": "#00000000",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": [
+            56,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "EkWgH",
+              "name": "Head",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "HS3KR",
+                  "name": "Title",
+                  "fill": "#F5EEDD",
+                  "content": "Lo que dicen",
+                  "lineHeight": 1,
+                  "fontFamily": "Modak",
+                  "fontSize": 60,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "V42dM",
+                  "name": "Score",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "PlLZv",
+                      "name": "Star",
+                      "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#E9B44C",
+                      "width": 26,
+                      "height": 26
+                    },
+                    {
+                      "type": "text",
+                      "id": "yBk8z",
+                      "name": "V",
+                      "fill": "#F5EEDD",
+                      "content": "4,9",
+                      "fontFamily": "Nunito",
+                      "fontSize": 28,
+                      "fontWeight": "900"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rY6GV",
+                      "name": "C",
+                      "fill": "#F5EEDD",
+                      "content": "· 312 reseñas verificadas",
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Qp4cI",
+              "name": "Fila 1",
+              "width": "fill_container",
+              "gap": 24,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x8g8Pb",
+                  "name": "Review Ale M.",
+                  "width": 360,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 28,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 22
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 22,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "E0CiN",
+                      "name": "Stars",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "R9MCYI",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "mQGcT",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "UwX6X",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "S7wjV",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "hYyQ2",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "W2c3O4",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Me llegó en 2 minutos, re confiable. Ya es mi tercera compra.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F34xs",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NgZKr",
+                          "name": "Av",
+                          "width": 30,
+                          "height": 30,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "l6Lvx",
+                              "name": "I",
+                              "fill": "#16587B",
+                              "content": "A",
+                              "fontFamily": "Modak",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "w2O6SH",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "Ale M.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 14,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H2aov2",
+                  "name": "Review Juli R.",
+                  "width": 360,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 28,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 22
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 22,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "J5A5bX",
+                      "name": "Stars",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "OMJGY",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "Xlpqj",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "yde4w",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "J7CsFA",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "R15XgV",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "OAoOM",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pagué con Chytapay y al toque tenía los diamantes en la cuenta.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vW5ri",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "My8eg",
+                          "name": "Av",
+                          "width": 30,
+                          "height": 30,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wYJ5E",
+                              "name": "I",
+                              "fill": "#16587B",
+                              "content": "J",
+                              "fontFamily": "Modak",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "PDcEQ",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "Juli R.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 14,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RZsbT",
+                  "name": "Review Nico P.",
+                  "width": 360,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 28,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 22
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 22,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QyLMB",
+                      "name": "Stars",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "DL00w",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "ZthAI",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "fQHPK",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "uqbYW",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "w2m68",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#84B3CE55",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "r9PN6",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Todo bien, lo recomiendo. Buenos precios.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zoztI",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "B8c7D",
+                          "name": "Av",
+                          "width": 30,
+                          "height": 30,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vpve5",
+                              "name": "I",
+                              "fill": "#16587B",
+                              "content": "N",
+                              "fontFamily": "Modak",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "t27SlK",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "Nico P.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 14,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "LLvs7",
+              "name": "Fila 2",
+              "width": "fill_container",
+              "gap": 24,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GBbUd",
+                  "name": "Review Sofi G.",
+                  "width": 360,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 28,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 22
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 22,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Qcy4i",
+                      "name": "Stars",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "hYpHZ",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "hvwwb",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "MCdGk",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "IepQg",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "Xpalk",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "aMnr4",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Me equivoqué de ID y me ayudaron por WhatsApp enseguida.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wB8w0",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VzeOH",
+                          "name": "Av",
+                          "width": 30,
+                          "height": 30,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "z2cv0",
+                              "name": "I",
+                              "fill": "#16587B",
+                              "content": "S",
+                              "fontFamily": "Modak",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Z9EFj",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "Sofi G.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 14,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G9G6oB",
+                  "name": "Review Tomi L.",
+                  "width": 360,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 28,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#16587B14",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 22
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 22,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bLqFn",
+                      "name": "Stars",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "mPMfX",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "MjBBR",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "G0pqmf",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "a84EU",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        },
+                        {
+                          "type": "path",
+                          "id": "RTqx4",
+                          "name": "Star",
+                          "geometry": "M12 2l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88-6.18-3.25-6.18 3.25 1.18-6.88-5-4.87 6.91-1.01 3.09-6.26z",
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#E9B44C",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "O2SVmt",
+                      "name": "Text",
+                      "fill": "#123F57",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "La mejor página para cargar, rápida y sin vueltas.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Nunito",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QmLBx",
+                      "name": "Author",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q5nIzJ",
+                          "name": "Av",
+                          "width": 30,
+                          "height": 30,
+                          "fill": "#84B3CE55",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "As02R",
+                              "name": "I",
+                              "fill": "#16587B",
+                              "content": "T",
+                              "fontFamily": "Modak",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "tTRpU",
+                          "name": "N",
+                          "fill": "#16587B",
+                          "content": "Tomi L.",
+                          "fontFamily": "Nunito",
+                          "fontSize": 14,
+                          "fontWeight": "800"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "BTLWW",
+          "name": "Productos",
+          "width": "fill_container",
+          "fill": "#00000000",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": [
+            72,
+            120,
+            96,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "n6a5L",
+              "name": "Head",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "NgBrZ",
+                  "name": "L",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jDoub",
+                      "name": "Title",
+                      "fill": "#F5EEDD",
+                      "content": "Elegí tu paquete",
+                      "lineHeight": 1,
+                      "fontFamily": "Modak",
+                      "fontSize": 60,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vS0Op",
+                      "name": "Sub",
+                      "fill": "#F5EEDD",
+                      "content": "Precios finales en pesos. Se acredita directo en tu ID de jugador.",
+                      "fontFamily": "Nunito",
+                      "fontSize": 17,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "D9tlE",
+                  "name": "Nota",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "pKrOP",
+                      "name": "I",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "zap",
+                      "library": "lucide",
+                      "fill": "#F5EEDD"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gsoj6",
+                      "name": "T",
+                      "fill": "#F5EEDD",
+                      "content": "Se acredita en 1–3 minutos",
+                      "fontFamily": "Nunito",
+                      "fontSize": 15,
+                      "fontWeight": "800"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MvKvp",
+              "name": "Columnas",
+              "width": "fill_container",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "iWBtB",
+                  "name": "Col 1",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HRW2I",
+                      "name": "Paquete 110",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 22,
+                      "stroke": "#84B3CE44",
+                      "strokeWidth": 1,
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "beyHd",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "V14pH",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OqeMQ",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "V9UXj",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ISTj9",
+                                  "name": "N",
+                                  "fill": "#16587B",
+                                  "content": "110",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "c7mxV",
+                                  "name": "U",
+                                  "fill": "#2A5F7C",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "PP7cI",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QFyDk",
+                              "name": "P",
+                              "fill": "#123F57",
+                              "content": "$ 1.200",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ET36o",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#84B3CE33",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "dUHwd",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mrf6w",
+                      "name": "Paquete 341",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 22,
+                      "stroke": "#84B3CE44",
+                      "strokeWidth": 1,
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mXhaC",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jcmJG",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Bucc8",
+                              "x": 2,
+                              "y": 20,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TlCUZ",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "N8woe",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rD8r2",
+                                  "name": "N",
+                                  "fill": "#16587B",
+                                  "content": "341",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "PmkzM",
+                                  "name": "U",
+                                  "fill": "#2A5F7C",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dF8kT",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Y416N",
+                              "name": "P",
+                              "fill": "#123F57",
+                              "content": "$ 3.500",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GXnAK",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#84B3CE33",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "IHClS",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "znNp4",
+                      "name": "Paquete 572",
+                      "width": "fill_container",
+                      "fill": "#16587B",
+                      "cornerRadius": 22,
+                      "stroke": "#F5EEDD",
+                      "strokeWidth": 2,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#16587B44",
+                        "offset": {
+                          "x": 0,
+                          "y": 10
+                        },
+                        "blur": 22
+                      },
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L9iJp1",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "B2djT",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#84B3CE"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LBb27",
+                              "x": 2,
+                              "y": 20,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#84B3CE"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "nhq5V",
+                              "x": 24,
+                              "y": 22,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#84B3CE"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zEDtb",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ukbCs",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "W1BDEH",
+                                  "name": "N",
+                                  "fill": "#F5EEDD",
+                                  "content": "572",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "RPvHr",
+                                  "name": "U",
+                                  "fill": "#CFE2EC",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZFwJk",
+                              "name": "Tag",
+                              "fill": "#84B3CE",
+                              "cornerRadius": 999,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JxOvv",
+                                  "name": "L",
+                                  "fill": "#0F4462",
+                                  "content": "Más pedido",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 11,
+                                  "fontWeight": "900"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dQdgO",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "APxC7",
+                              "name": "P",
+                              "fill": "#F5EEDD",
+                              "content": "$ 5.800",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IBIGD",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#F5EEDD",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "zGHRd",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mZ9s2",
+                  "name": "Col 2",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "P8Fez",
+                      "name": "Paquete 1.166",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 22,
+                      "stroke": "#84B3CE44",
+                      "strokeWidth": 1,
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dyoQ5",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ml8xv",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "hWyu4",
+                              "x": 2,
+                              "y": 20,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "eW5pF",
+                              "x": 24,
+                              "y": 22,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "PTxhV",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hoN9T",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fVM4I",
+                                  "name": "N",
+                                  "fill": "#16587B",
+                                  "content": "1.166",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "rfq3b",
+                                  "name": "U",
+                                  "fill": "#2A5F7C",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R7NJ63",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "fGS2s",
+                              "name": "P",
+                              "fill": "#123F57",
+                              "content": "$ 11.500",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N9l5z",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#84B3CE33",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "eSDSV",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u0U8G",
+                      "name": "Paquete 2.398",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 22,
+                      "stroke": "#84B3CE44",
+                      "strokeWidth": 1,
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dpOKJ",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "hEeRz",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "A9n1FM",
+                              "x": 2,
+                              "y": 20,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "N5zChN",
+                              "x": 24,
+                              "y": 22,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "CQMoY",
+                              "x": 8,
+                              "y": 2,
+                              "name": "Gem",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y9Uqr",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "k3p2I7",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PKuTX",
+                                  "name": "N",
+                                  "fill": "#16587B",
+                                  "content": "2.398",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nZUTg",
+                                  "name": "U",
+                                  "fill": "#2A5F7C",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c6SL6I",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZAvdh",
+                              "name": "P",
+                              "fill": "#123F57",
+                              "content": "$ 23.000",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S9n9a0",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#84B3CE33",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Ndysj",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "X6KSMe",
+                      "name": "Paquete 6.160",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 22,
+                      "stroke": "#84B3CE44",
+                      "strokeWidth": 1,
+                      "gap": 14,
+                      "padding": [
+                        16,
+                        16,
+                        16,
+                        22
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "zPx1s",
+                          "name": "Gemas",
+                          "width": 44,
+                          "height": 44,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jYtk8",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Gem",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "feCmI",
+                              "x": 2,
+                              "y": 20,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "vmrEy",
+                              "x": 24,
+                              "y": 22,
+                              "name": "Gem",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "azGwA",
+                              "x": 8,
+                              "y": 2,
+                              "name": "Gem",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "i3gEO",
+                              "x": 26,
+                              "y": 4,
+                              "name": "Gem",
+                              "width": 12,
+                              "height": 12,
+                              "icon": "gem",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b19QHW",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "agEFJ",
+                              "name": "Qty",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bLj4K",
+                                  "name": "N",
+                                  "fill": "#16587B",
+                                  "content": "6.160",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Modak",
+                                  "fontSize": 32,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "aFzdl",
+                                  "name": "U",
+                                  "fill": "#2A5F7C",
+                                  "content": "diamantes",
+                                  "fontFamily": "Nunito",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yDtAo",
+                          "name": "Precio",
+                          "layout": "vertical",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "x9ziE",
+                              "name": "P",
+                              "fill": "#123F57",
+                              "content": "$ 57.000",
+                              "fontFamily": "Nunito",
+                              "fontSize": 17,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d98UX",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "#84B3CE33",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "mMPrk",
+                              "name": "I",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#16587B"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dTwcj",
+          "name": "Footer",
+          "width": "fill_container",
+          "fill": "#16587B",
+          "padding": [
+            28,
+            120
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "VBh8a",
+              "name": "Brand",
+              "fill": "#F5EEDD",
+              "content": "Pixie Store",
+              "fontFamily": "Modak",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "b4KIjO",
+              "name": "Info",
+              "fill": "#CFE2EC",
+              "content": "Pagos con Chytapay · Soporte por WhatsApp",
+              "fontFamily": "Nunito",
+              "fontSize": 14,
+              "fontWeight": "700"
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
