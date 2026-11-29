@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import MedusaHero from "../components/MedusaHero";
-import { TentacleTrail, Seaweed } from "../components/Tentacles";
+import Kraken from "../components/Kraken";
+import { Seaweed } from "../components/Tentacles";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
@@ -8,35 +11,59 @@ import "./Home.css";
 
 function Reviews() {
   const ref = useReveal();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((n) => (n + 1) % REVIEWS.length), 5200);
+    return () => clearInterval(id);
+  }, [paused]);
+  const r = REVIEWS[i];
   return (
-    <section className="reviews reveal" ref={ref} aria-labelledby="rev-title">
-      <div className="container">
-        <div className="sec-head">
-          <h2 id="rev-title" className="section-title">
-            Lo que dicen
-          </h2>
-          <p className="score">
-            <Star size={18} /> <strong>4,9</strong> · 312 reseñas
-          </p>
+    <section className="reviews reveal" ref={ref} aria-labelledby="rev-title" data-band="reviews">
+      <div className="container sec-in">
+        <h2 id="rev-title" className="sec-title">
+          Lo que dicen
+        </h2>
+        <p className="sec-stars">
+          {Array.from({ length: 5 }).map((_, k) => (
+            <Star key={k} size={22} />
+          ))}
+          <span>
+            <strong>4,9</strong> · 312 reseñas
+          </span>
+        </p>
+        <div
+          className="rev-card"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <span className="rev-av" aria-hidden="true">
+            <Icon name="user" size={26} />
+          </span>
+          <figure key={r.id} className="rev-body">
+            <blockquote>“{r.text}”</blockquote>
+            <figcaption>
+              — {r.name} · compró {fmtAmount(r.pack)} diamantes
+            </figcaption>
+          </figure>
         </div>
-      </div>
-      <div className="rev-track container">
-        {REVIEWS.map((r) => (
-          <article key={r.id} className="rev-card" {...(r.id === 1 || r.id === 3 ? { "data-wrap": r.id === 1 ? "left" : "right", "data-inset": 20 } : {})}>
-            <div className="rev-stars" aria-label={`${r.stars} de 5 estrellas`}>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} filled={i < r.stars} />
-              ))}
-            </div>
-            <p className="rev-text">{r.text}</p>
-            <p className="rev-who">
-              <span className="rev-av" aria-hidden="true">
-                {r.name[0]}
-              </span>
-              <strong>{r.name}</strong> · {fmtAmount(r.pack)} diamantes
-            </p>
-          </article>
-        ))}
+        <div className="rev-dots" role="group" aria-label="Elegir reseña">
+          {REVIEWS.map((rv, k) => (
+            <button
+              key={rv.id}
+              className={k === i ? "on" : ""}
+              aria-label={`Reseña de ${rv.name}`}
+              aria-pressed={k === i}
+              onClick={() => {
+                setI(k);
+                setPaused(true);
+              }}
+            >
+              <span />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -45,34 +72,23 @@ function Reviews() {
 function Packs() {
   const ref = useReveal();
   const { add, items } = useStore();
-  const inCart = (id) => items.find((i) => i.id === id)?.qty || 0;
+  const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
-    <section id="paquetes" className="packs reveal" ref={ref} aria-labelledby="packs-title">
-      <div className="container">
-        <div className="sec-head">
-          <div>
-            <h2 id="packs-title" className="section-title">
-              Elegí tu paquete
-            </h2>
-            <p className="eyebrow-note">Precios finales en pesos. Se acredita directo en tu ID.</p>
-          </div>
-        </div>
-        <div className="pack-wrap">
+    <section id="paquetes" className="packs reveal" ref={ref} aria-labelledby="packs-title" data-band="packs">
+      <div className="container sec-in">
+        <h2 id="packs-title" className="sec-title">
+          Elegí tu paquete
+        </h2>
+        <p className="sec-sub">Precios finales en pesos. Se acredita directo en tu ID.</p>
         <ul className="pack-list">
-          {PACKS.map((p, i) => {
-            const gems = Math.min(5, 1 + Math.floor(i * 0.8));
+          {PACKS.map((p) => {
             const q = inCart(p.id);
             return (
-              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`} {...(i % 2 === 0 ? { "data-wrap": "left", "data-inset": 30 } : {})}>
-                <span className="pack-gems" aria-hidden="true">
-                  {Array.from({ length: gems }).map((_, k) => (
-                    <Icon key={k} name="gem" size={16} />
-                  ))}
-                </span>
+              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`}>
+                {p.popular && <em className="pack-tag">Más pedido</em>}
+                <Icon name="gem" size={22} className="pack-gem" />
                 <span className="pack-amount">
-                  <strong>{fmtAmount(p.amount)}</strong>
-                  <small>diamantes</small>
-                  {p.popular && <em className="pack-tag">Más pedido</em>}
+                  {fmtAmount(p.amount)} <small>diamantes</small>
                 </span>
                 <span className="pack-price">{money(p.price)}</span>
                 <button
@@ -80,38 +96,59 @@ function Packs() {
                   onClick={() => add(p.id)}
                   aria-label={`Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}
                 >
-                  {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} />}
+                  {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} stroke={2.6} />}
                 </button>
               </li>
             );
           })}
         </ul>
-        </div>
-        <p className="packs-note">
-          <Icon name="zap" size={15} /> Se acredita en 1–3 minutos después del pago.
+        <p className="sec-note">
+          <Icon name="zap" size={15} /> Se acredita en 1–3 minutos después del pago
         </p>
       </div>
-      <Seaweed side="left" height={240} />
-      <Seaweed side="right" height={200} />
     </section>
+  );
+}
+
+function Seabed() {
+  return (
+    <div className="seabed" aria-hidden="true">
+      <Seaweed side="left" height={200} />
+      <Seaweed side="right" height={170} />
+      <svg className="rocks" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path d="M0 110 C 120 70 200 90 280 120 S 420 80 520 118 S 760 150 900 112 S 1160 70 1270 104 S 1400 90 1440 100 V220 H0Z" fill="#0a3550" />
+        <path d="M0 160 C 180 130 340 150 520 160 S 900 182 1100 150 S 1340 140 1440 150 V220 H0Z" fill="#082c42" />
+      </svg>
+      {["g1", "g2", "g3", "g4", "g5"].map((g) => (
+        <span key={g} className={`buried ${g}`}>
+          <Icon name="gem" size={22} />
+        </span>
+      ))}
+    </div>
   );
 }
 
 export default function Home() {
   return (
     <main className="home">
+      <Kraken />
       <MedusaHero />
-      <div className="home-deep">
-        <TentacleTrail />
-        <Reviews />
-        <Packs />
-        <footer className="footer">
-          <div className="container footer-in">
-            <span className="footer-brand">Pixie Store</span>
-            <span>Pagos con Chytapay · Soporte por WhatsApp</span>
-          </div>
-        </footer>
-      </div>
+      <Reviews />
+      <Packs />
+      <Seabed />
+      <footer className="footer">
+        <div className="container footer-in">
+          <p className="footer-line">
+            <span>Pixie Store · Pagos con Chytapay</span>
+          </p>
+          <nav className="footer-links" aria-label="Ayuda">
+            <Link to="/seguir">Seguir mi pedido</Link>
+            <a href="https://wa.me/" target="_blank" rel="noreferrer">
+              Soporte por WhatsApp
+            </a>
+          </nav>
+        </div>
+      </footer>
     </main>
   );
 }

@@ -1,0 +1,46 @@
+.kraken {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.kr-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.kr-back {
+  opacity: 0.55;
+  filter: blur(1.5px);
+}
+.kr-front {
+  filter: drop-shadow(0 14px 22px rgba(3, 18, 30, 0.55));
+}
+.kr-body {
+  fill: #123f57;
+}
+.kr-belly {
+  fill: #456f8d;
+}
+.kr-shine {
+  fill: none;
+  stroke: #24607f;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.kr-rim {
+  fill: #c6d6e4;
+  stroke: #3d6683;
+  stroke-width: 1.2;
+}
+.kr-hole {
+  fill: #7f9db7;
+}
+.kr-outline {
+  fill: none;
+  stroke: #051c2b;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
