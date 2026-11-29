@@ -19,32 +19,31 @@ function TentacleShape({ geo }) {
   );
 }
 
-// Cuánto sube el tentáculo dentro del hero para nacer debajo de la medusa.
-const RISE = 220;
-
-// Onda que viaja de arriba hacia abajo: el tentáculo ondula como si nadara, no se mueve en bloque.
-const trailX = (y, x0, t, side, amp) =>
-  x0 + Math.sin(y / 230 - t * 1.1 + (side > 0 ? 0 : 2.1)) * amp + Math.sin(y / 97 - t * 1.7 + side) * amp * 0.22;
-
-function mainPath({ height, x0, t, side, amp }) {
-  const pts = [];
-  for (let y = -RISE; y <= height - 90; y += 5) pts.push({ x: trailX(y, x0, t, side, amp), y });
-  return curlTip(pts, side, 26, 2.0 + 0.3 * Math.sin(t * 0.9 + side));
+// Eje de un tentáculo largo: primero sale de debajo de la falda de la medusa (puntos de control),
+// después baja por el costado con una onda que viaja hacia abajo y crece de a poco.
+function makeAxis({ ctrl, endY, x0, t, side, amp }) {
+  const y0 = ctrl[ctrl.length - 1].y;
+  const xAt = (y) => {
+    const env = Math.min(1, Math.max(0, (y - y0) / 320));
+    return x0 + env * (Math.sin(y / 230 - t * 1.1 + (side > 0 ? 0 : 2.1)) * amp + Math.sin(y / 97 - t * 1.7 + side) * amp * 0.22);
+  };
+  const pts = spline(ctrl, 14);
+  for (let y = y0 + 6; y <= endY; y += 5) pts.push({ x: xAt(y), y });
+  return { pts: curlTip(pts, side, 26, 2.0 + 0.3 * Math.sin(t * 0.9 + side)), xAt };
 }
 
-// Brazo que sale del tentáculo principal, pasa por encima del borde del panel y se enrosca en su esquina.
-function armPath({ r, x0, t, side, amp, wide }) {
-  const top = r.corner[0] === "t";
-  const right = r.corner[1] === "r";
+// Brazo que sale del tentáculo largo, pasa por encima del borde del panel y se enrosca en su esquina.
+function armPath({ corner, r, xAt, t, wide }) {
+  const top = corner[0] === "t";
+  const right = corner[1] === "r";
   const Cx = right ? r.right : r.left;
   const Cy = top ? r.top : r.bottom;
   const sx = right ? 1 : -1;
   const sy = top ? -1 : 1;
-  const wob = Math.sin(t * 1.1 + r.top / 140) * 6;
-  const reach = wide ? 150 : 74;
-  const y0 = Cy + sy * reach;
+  const wob = Math.sin(t * 1.1 + r.top / 140 + (right ? 1 : 0)) * 6;
+  const y0 = Cy + sy * (wide ? 150 : 74);
   const ctrl = [
-    { x: trailX(y0, x0, t, side, amp), y: y0 },
+    { x: xAt(y0), y: y0 },
     { x: Cx - sx * 30, y: Cy + sy * 40 + wob * 0.5 },
     { x: Cx - sx * 84 + wob * 0.4, y: Cy + sy * 4 },
     { x: Cx - sx * 78 + wob, y: Cy - sy * 34 },
@@ -52,10 +51,16 @@ function armPath({ r, x0, t, side, amp, wide }) {
   return curlTip(spline(ctrl, 16), right === top ? -1 : 1, 15, 2.0 + 0.45 * Math.sin(t * 1.3 + r.top));
 }
 
-// Dos tentáculos que bajan desde la medusa y envuelven las esquinas de los paneles con data-wrap="tr|bl|tl|br".
+const rel = (el, hr) => {
+  const r = el.getBoundingClientRect();
+  return { left: r.left - hr.left, right: r.right - hr.left, top: r.top - hr.top, bottom: r.bottom - hr.top, w: r.width, h: r.height };
+};
+
+// Los dos tentáculos largos de la medusa: nacen bajo su falda (detrás del dibujo), bajan por los costados,
+// envuelven las esquinas de los paneles con data-wrap="tr bl …" y terminan enroscados en el fondo del mar.
 export function TentacleTrail() {
   const wrap = useRef(null);
-  const [box, setBox] = useState({ w: 0, h: 0, targets: [] });
+  const [box, setBox] = useState(null);
   const [t, setT] = useState(0);
 
   useLayoutEffect(() => {
@@ -63,17 +68,19 @@ export function TentacleTrail() {
     if (!host) return;
     const measure = () => {
       const hr = host.getBoundingClientRect();
-      const targets = [...host.querySelectorAll("[data-wrap]")].map((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          corner: el.dataset.wrap,
-          top: r.top - hr.top,
-          bottom: r.bottom - hr.top,
-          left: r.left - hr.left,
-          right: r.right - hr.left,
-        };
+      const img = host.querySelector(".hero-medusa img");
+      const bed = host.querySelector(".seabed");
+      if (!img) return;
+      const targets = [...host.querySelectorAll("[data-wrap]")].flatMap((el) =>
+        el.dataset.wrap.split(" ").map((corner) => ({ corner, r: rel(el, hr) })),
+      );
+      setBox({
+        w: host.clientWidth,
+        h: host.scrollHeight,
+        img: rel(img.parentElement, hr),
+        endY: bed ? rel(bed, hr).top + 70 : host.scrollHeight - 200,
+        targets,
       });
-      setBox({ w: host.clientWidth, h: host.scrollHeight, targets });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -89,53 +96,53 @@ export function TentacleTrail() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let last = 0;
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    if (wrap.current) io.observe(wrap.current);
     const loop = (ms) => {
-      if (visible && ms - last > 60) {
+      if (!document.hidden && ms - last > 60) {
         setT(ms / 1000);
         last = ms;
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  const { w, h, targets } = box;
-  if (!w || !h) return <div ref={wrap} className="tentacle-trail" />;
+  if (!box) return <div ref={wrap} className="tentacle-trail" />;
+  const { w, h, img: I, endY, targets } = box;
   const wide = w >= 900;
-  const thick = wide ? 80 : 56;
-  const amp = wide ? 44 : 20;
-  const edge = wide ? Math.max(64, (w - 1160) / 2 - 30) : 24;
-  const mainW = (u) => 4 + (thick - 4) * Math.pow(1 - u, 0.62);
-  const armW = (base) => (u) => 2.5 + (base - 2.5) * Math.pow(1 - u, 0.75);
-  const x0 = { 1: edge, [-1]: w - edge };
-  const mains = [1, -1].map((side) => ({
-    side,
-    geo: buildTentacle(mainPath({ height: side > 0 ? h : h * 0.93, x0: x0[side], t, side, amp }), mainW, -side),
-  }));
-  const arms = targets.map((r, i) => {
-    const side = r.corner[1] === "r" ? -1 : 1;
-    return {
-      key: i,
-      geo: buildTentacle(armPath({ r, x0: x0[side], t, side, amp, wide }), armW(wide ? 44 : 32), side),
-    };
+  const thick = wide ? 78 : 42;
+  const amp = wide ? 44 : 18;
+  const edge = wide ? Math.max(64, (w - 1160) / 2 - 30) : 14;
+  const xL = edge;
+  const xR = w - edge;
+  const P = (fx, fy) => ({ x: I.left + fx * I.w, y: I.top + fy * I.h });
+  const s = Math.sin(t * 0.8);
+  const ctrlL = wide
+    ? [P(0.48, 0.6), P(0.34, 0.82), P(0.16, 0.98), { x: I.left - I.w * 0.45, y: I.bottom + 70 + s * 8 }, { x: xL + 70, y: I.bottom + 120 }, { x: xL, y: I.bottom + 230 }, { x: xL, y: I.bottom + 330 }]
+    : [P(0.46, 0.6), P(0.25, 0.76), P(0.04, 0.88 + s * 0.01), { x: xL + 2, y: I.bottom + 10 }, { x: xL, y: I.bottom + 120 }];
+  const ctrlR = wide
+    ? [P(0.52, 0.6), P(0.74, 0.78), P(0.95, 0.9 + s * 0.01), { x: xR, y: I.bottom + 40 }, { x: xR, y: I.bottom + 160 }]
+    : [P(0.54, 0.6), P(0.75, 0.76), P(0.96, 0.88 - s * 0.01), { x: xR - 2, y: I.bottom + 10 }, { x: xR, y: I.bottom + 120 }];
+  const taper = (base) => (u) => 4 + (base - 4) * Math.pow(1 - u, 0.6);
+  const mains = [
+    { side: 1, ...makeAxis({ ctrl: ctrlL, endY, x0: xL, t, side: 1, amp }) },
+    { side: -1, ...makeAxis({ ctrl: ctrlR, endY: endY - 40, x0: xR, t, side: -1, amp }) },
+  ];
+  const arms = targets.map(({ corner, r }, i) => {
+    const side = corner[1] === "r" ? -1 : 1;
+    const m = mains.find((mm) => mm.side === side);
+    const armW = wide ? 42 : 30;
+    return { key: i, geo: buildTentacle(armPath({ corner, r, xAt: m.xAt, t, wide }), (u) => 2.5 + (armW - 2.5) * Math.pow(1 - u, 0.75), side) };
   });
-  const H = h + RISE;
 
   return (
-    <div ref={wrap} className="tentacle-trail" aria-hidden="true" style={{ top: -RISE, height: H }}>
-      <svg className="trail-back" width={w} height={H} viewBox={`0 ${-RISE} ${w} ${H}`}>
+    <div ref={wrap} className="tentacle-trail" aria-hidden="true" style={{ height: h }}>
+      <svg className="trail-back" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         {mains.map((m) => (
-          <TentacleShape key={m.side} geo={m.geo} />
+          <TentacleShape key={m.side} geo={buildTentacle(m.pts, taper(thick), -m.side)} />
         ))}
       </svg>
-      <svg className="trail-front" width={w} height={H} viewBox={`0 ${-RISE} ${w} ${H}`}>
+      <svg className="trail-front" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         {arms.map((a) => (
           <TentacleShape key={a.key} geo={a.geo} />
         ))}

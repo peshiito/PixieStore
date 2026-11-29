@@ -12,7 +12,7 @@ function Reviews() {
   return (
     <section className="reviews reveal" ref={ref} aria-labelledby="rev-title">
       <div className="container">
-        <div className="panel rev-panel" data-wrap="tr">
+        <div className="panel rev-panel" data-wrap="tr bl">
           <header className="panel-head">
             <h2 id="rev-title" className="panel-title">
               Lo que dicen
@@ -68,7 +68,7 @@ function Packs() {
   return (
     <section id="paquetes" className="packs reveal" ref={ref} aria-labelledby="packs-title">
       <div className="container">
-        <div className="panel pack-panel" data-wrap="bl">
+        <div className="panel pack-panel" data-wrap="tr bl">
           <header className="panel-head">
             <h2 id="packs-title" className="panel-title">
               Elegí tu paquete
@@ -125,9 +125,9 @@ function Seabed() {
 export default function Home() {
   return (
     <main className="home">
+      <TentacleTrail />
       <MedusaHero />
       <div className="home-deep">
-        <TentacleTrail />
         <Reviews />
         <Packs />
         <Seabed />
