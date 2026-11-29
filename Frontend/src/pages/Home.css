@@ -258,3 +258,10 @@
     padding-bottom: 160px;
   }
 }
+
+.rev-card[data-wrap="left"] {
+  padding-left: 44px;
+}
+.rev-card[data-wrap="right"] {
+  padding-right: 44px;
+}

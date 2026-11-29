@@ -1,5 +1,5 @@
 import MedusaHero from "../components/MedusaHero";
-import { TentacleCurl, TentacleTrail, Seaweed } from "../components/Tentacles";
+import { TentacleTrail, Seaweed } from "../components/Tentacles";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
@@ -21,9 +21,8 @@ function Reviews() {
         </div>
       </div>
       <div className="rev-track container">
-        <TentacleCurl dir={-1} length={170} width={28} className="rev-curl" />
         {REVIEWS.map((r) => (
-          <article key={r.id} className="rev-card">
+          <article key={r.id} className="rev-card" {...(r.id === 1 || r.id === 3 ? { "data-wrap": r.id === 1 ? "left" : "right", "data-inset": 20 } : {})}>
             <div className="rev-stars" aria-label={`${r.stars} de 5 estrellas`}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} filled={i < r.stars} />
@@ -59,13 +58,12 @@ function Packs() {
           </div>
         </div>
         <div className="pack-wrap">
-          <TentacleCurl dir={-1} length={180} width={28} className="pack-curl" />
         <ul className="pack-list">
           {PACKS.map((p, i) => {
             const gems = Math.min(5, 1 + Math.floor(i * 0.8));
             const q = inCart(p.id);
             return (
-              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`}>
+              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`} {...(i % 2 === 0 ? { "data-wrap": "left", "data-inset": 30 } : {})}>
                 <span className="pack-gems" aria-hidden="true">
                   {Array.from({ length: gems }).map((_, k) => (
                     <Icon key={k} name="gem" size={16} />

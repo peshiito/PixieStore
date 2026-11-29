@@ -1,14 +1,25 @@
 .tentacle-trail {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset: 0;
   pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
 }
 .tentacle-trail svg {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
+  overflow: visible;
+}
+.trail-back {
+  z-index: 0;
   filter: drop-shadow(0 10px 18px rgba(4, 22, 34, 0.45));
+}
+.trail-front {
+  z-index: 3;
+  filter: drop-shadow(0 8px 12px rgba(4, 22, 34, 0.5));
+}
+.tentacle-body {
+  fill: #125c79;
 }
 
 .tentacle-outline {
@@ -21,8 +32,8 @@
   fill: #7faabd;
 }
 .tentacle-shine {
-  fill: #5fa0bd;
-  opacity: 0.45;
+  fill: #3f86a6;
+  opacity: 0.55;
 }
 .sucker-rim {
   fill: #dbe9ef;
