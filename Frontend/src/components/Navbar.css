@@ -1,0 +1,110 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top);
+  transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.nav-solid {
+  background: rgba(8, 44, 66, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(245, 238, 221, 0.08);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 72px;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav-logo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 238, 221, 0.8);
+  object-fit: cover;
+}
+.nav-brand {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--merino);
+}
+.nav-pill {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+}
+.nav-pill a {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  font-size: 13.5px;
+  text-decoration: none;
+  color: var(--merino);
+  transition: background-color 200ms, color 200ms;
+}
+.nav-pill a.active {
+  background: var(--merino);
+  color: var(--venice);
+}
+.nav-cart {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--merino);
+}
+.nav-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--rock);
+  color: var(--trench);
+  font-size: 11.5px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--abyss);
+}
+.nav-cart.bump {
+  animation: bump 420ms var(--ease-out);
+}
+@keyframes bump {
+  30% {
+    transform: scale(1.18);
+  }
+  60% {
+    transform: scale(0.94);
+  }
+}
+
+@media (min-width: 900px) {
+  .nav-inner {
+    height: 88px;
+  }
+  .nav-brand {
+    display: block;
+  }
+  .nav-pill a {
+    padding: 0 20px;
+    font-size: 15px;
+    min-height: 42px;
+  }
+}
