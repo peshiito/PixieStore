@@ -72,5 +72,5 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 ## Etapa 2 · Frontend (`Frontend/`, React + Vite)
 - Correr: `cd Frontend && npm install && npm run dev`. Datos de ejemplo y pagos simulados (sin backend todavía).
 - "La medusa" = hechicera original mitad pulpo (estilo villana Disney, NO el animal). Hero con `public/medusa.webp` recortada con rembg.
-- Tentáculos (`src/components/Tentacles.jsx`): dos tentáculos que **bajan en vertical** por los costados y sacan brazos que **agarran** las tarjetas marcadas con `data-wrap="left|right"` (reseñas y paquetes). Los brazos van por encima de la tarjeta y el tentáculo principal por detrás. Algas SVG abajo.
+- Tentáculos (`src/components/Tentacles.jsx` + `tentacle.js`): dibujados en SVG estilo caricatura (contorno oscuro, panza clara, ventosas ovaladas que siguen la curva), gruesos arriba y finitos en la punta. Dos bajan por los costados con una onda que viaja hacia abajo; brazos que salen de ellos envuelven la esquina de los paneles marcados con `data-wrap="tr|bl"` (reseñas arriba a la derecha, paquetes abajo a la izquierda). Las ventosas miran hacia adentro. Nada de tentáculos rígidos tipo caño.
 - Capturas en `design/frontend-capturas/`. Stitch (`design/stitch/`) solo como comparación: sus pantallas salen con contraste bajo, tipografías que no son las nuestras y personaje inventado.

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../state/store";
 import { SAMPLE_ORDERS, fmtAmount, money } from "../data/catalog";
 import Icon, { Star } from "../components/Icon";
-import { Seaweed, TentacleCurl } from "../components/Tentacles";
+import { Seaweed } from "../components/Tentacles";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -99,14 +99,13 @@ export function Status() {
   return (
     <main className="flow container">
       <h1 className="flow-title">Estado de tu compra</h1>
-      <p className="code-row code-row-gap">
+      <p className="code-row">
         Pedido <strong>{order.code}</strong>
         <button className="mini-pill" onClick={copy}>
           <Icon name="copy" size={13} /> {copied ? "Copiado" : "Copiar"}
         </button>
       </p>
       <div className="flow-card timeline-card">
-        <TentacleCurl dir={-1} length={140} width={24} className="flow-curl" />
         <ol className="timeline">
           {STEPS.map((s, i) => {
             const state = i < idx ? "done" : i === idx ? (status === "entregado" ? "done" : "now") : "todo";
