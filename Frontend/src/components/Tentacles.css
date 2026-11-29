@@ -17,15 +17,38 @@
   z-index: 1;
   filter: drop-shadow(0 10px 18px rgba(4, 22, 34, 0.45));
 }
+.medusa-front {
+  z-index: 3;
+  filter: drop-shadow(0 8px 14px rgba(4, 22, 34, 0.35));
+}
+.belt {
+  fill: #83b6c0;
+  stroke: #072a3f;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
 .trail-front {
   z-index: 4;
   filter: drop-shadow(0 8px 12px rgba(4, 22, 34, 0.5));
 }
 .tentacle-body {
-  fill: #1b6c8c;
+  fill: #145f80;
+}
+.skirt-fold {
+  fill: none;
+  stroke: #0b4561;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.skirt {
+  fill: #125c7c;
+  stroke: #072a3f;
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 .tentacle-belly {
-  fill: #8cc0d4;
+  fill: #83b6c4;
 }
 .tentacle-shine {
   fill: none;
@@ -41,7 +64,7 @@
   stroke-linejoin: round;
 }
 .sucker-rim {
-  fill: #f3f0e4;
+  fill: #ece4c8;
   stroke: #3d7690;
   stroke-width: 1.3;
 }

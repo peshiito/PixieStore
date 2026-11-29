@@ -70,6 +70,7 @@ export function TentacleTrail() {
       const hr = host.getBoundingClientRect();
       const img = host.querySelector(".hero-medusa img");
       const bed = host.querySelector(".seabed");
+      const hero = host.querySelector(".hero");
       if (!img) return;
       const targets = [...host.querySelectorAll("[data-wrap]")].flatMap((el) =>
         el.dataset.wrap.split(" ").map((corner) => ({ corner, r: rel(el, hr) })),
@@ -77,8 +78,9 @@ export function TentacleTrail() {
       setBox({
         w: host.clientWidth,
         h: host.scrollHeight,
-        img: rel(img.parentElement, hr),
+        img: rel(img, hr),
         endY: bed ? rel(bed, hr).top + 70 : host.scrollHeight - 200,
+        heroBottom: hero ? rel(hero, hr).bottom : 0,
         targets,
       });
     };
@@ -110,24 +112,59 @@ export function TentacleTrail() {
   if (!box) return <div ref={wrap} className="tentacle-trail" />;
   const { w, h, img: I, endY, targets } = box;
   const wide = w >= 900;
-  const thick = wide ? 78 : 42;
+  const sc = I.w / 900; // coordenadas del dibujo original (900 px de ancho)
+  const M = (x, y) => ({ x: I.left + x * sc, y: I.top + y * sc });
   const amp = wide ? 44 : 18;
   const edge = wide ? Math.max(64, (w - 1160) / 2 - 30) : 14;
   const xL = edge;
   const xR = w - edge;
-  const P = (fx, fy) => ({ x: I.left + fx * I.w, y: I.top + fy * I.h });
   const s = Math.sin(t * 0.8);
+  const c = Math.cos(t * 0.65);
+  const low = wide ? Math.max(M(0, 930).y, box.heroBottom - 40) : M(0, 900).y;
   const ctrlL = wide
-    ? [P(0.48, 0.6), P(0.34, 0.82), P(0.16, 0.98), { x: I.left - I.w * 0.45, y: I.bottom + 70 + s * 8 }, { x: xL + 70, y: I.bottom + 120 }, { x: xL, y: I.bottom + 230 }, { x: xL, y: I.bottom + 330 }]
-    : [P(0.46, 0.6), P(0.25, 0.76), P(0.04, 0.88 + s * 0.01), { x: xL + 2, y: I.bottom + 10 }, { x: xL, y: I.bottom + 120 }];
+    ? [M(452, 612), M(420, 740), M(300, 860 + s * 10), { x: I.left - I.w * 0.38, y: low }, { x: xL + 70, y: low + 50 }, { x: xL, y: low + 160 }, { x: xL, y: low + 260 }]
+    : [M(452, 612), M(400, 720), M(200, 800 + s * 10), { x: xL + 4, y: low }, { x: xL, y: low + 110 }];
   const ctrlR = wide
-    ? [P(0.52, 0.6), P(0.74, 0.78), P(0.95, 0.9 + s * 0.01), { x: xR, y: I.bottom + 40 }, { x: xR, y: I.bottom + 160 }]
-    : [P(0.54, 0.6), P(0.75, 0.76), P(0.96, 0.88 - s * 0.01), { x: xR - 2, y: I.bottom + 10 }, { x: xR, y: I.bottom + 120 }];
+    ? [M(480, 612), M(560, 740), M(760, 860 - s * 10), { x: xR, y: low }, { x: xR, y: low + 120 }]
+    : [M(480, 612), M(530, 720), M(720, 800 - s * 10), { x: xR - 4, y: low }, { x: xR, y: low + 110 }];
+  const longBase = 120 * sc + (wide ? 6 : 8);
   const taper = (base) => (u) => 4 + (base - 4) * Math.pow(1 - u, 0.6);
   const mains = [
     { side: 1, ...makeAxis({ ctrl: ctrlL, endY, x0: xL, t, side: 1, amp }) },
     { side: -1, ...makeAxis({ ctrl: ctrlR, endY: endY - 40, x0: xR, t, side: -1, amp }) },
   ];
+
+  // Tentáculos cortos que se enroscan alrededor de la medusa (como en el dibujo original).
+  const short = (ctrl, base, dir, ph, R = 40) => {
+    const pts = spline(
+      ctrl.map(([x, y], i) => M(x + (i > 1 ? Math.sin(t * 0.9 + ph + i) * 8 : 0), y + (i > 1 ? Math.cos(t * 0.8 + ph + i) * 6 : 0))),
+      14,
+    );
+    return buildTentacle(curlTip(pts, dir, R * sc + 3, 2.2 + 0.35 * Math.sin(t * 1.1 + ph)), (u) => 3 + (base * sc - 3) * Math.pow(1 - u, 0.75), dir);
+  };
+  const backs = [
+    short([[370, 585], [260, 610], [150, 660], [80, 740], [70, 820]], 112, -1, 0, 46),
+    short([[560, 585], [670, 610], [780, 660], [845, 740], [840, 820]], 112, 1, 1.7, 46),
+  ];
+  const fronts = [
+    short([[415, 612], [380, 700], [310, 770], [255, 840]], 100, -1, 2.4),
+    short([[515, 612], [555, 700], [625, 770], [675, 840]], 100, 1, 3.1),
+  ];
+  const P2 = (x, y) => {
+    const p = M(x, y);
+    return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  };
+  // Cinturón (sigue el borde de la piel del dibujo) y falda en campana con el borde de abajo ondulado.
+  const beltTop = [[390, 470], [400, 487], [410, 504], [420, 502], [430, 492], [440, 482], [450, 473], [460, 466], [470, 458], [480, 454], [490, 450], [500, 453], [510, 454], [520, 446], [532, 446], [546, 452]];
+  const beltBot = beltTop.map(([x, y]) => [x, y + 22]).reverse();
+  const belt = `M${[...beltTop, ...beltBot].map(([x, y]) => P2(x, y)).join(" L")}Z`;
+  const skirt =
+    `M${P2(388, 488)} L${P2(410, 524)} L${P2(440, 502)} L${P2(480, 474)} L${P2(510, 474)} L${P2(548, 470)} ` +
+    `C${P2(560, 528)} ${P2(592, 566)} ${P2(628, 604)} ` +
+    `Q${P2(590, 644)} ${P2(548, 616)} Q${P2(506, 654)} ${P2(464, 622)} Q${P2(422, 654)} ${P2(382, 616)} Q${P2(340, 644)} ${P2(300, 604)} ` +
+    `C${P2(338, 566)} ${P2(372, 530)} ${P2(388, 488)} Z`;
+  const fold = `M${P2(430, 540)} Q${P2(418, 580)} ${P2(404, 620)} M${P2(500, 520)} Q${P2(514, 570)} ${P2(530, 620)}`;
+
   const arms = targets.map(({ corner, r }, i) => {
     const side = corner[1] === "r" ? -1 : 1;
     const m = mains.find((mm) => mm.side === side);
@@ -138,9 +175,20 @@ export function TentacleTrail() {
   return (
     <div ref={wrap} className="tentacle-trail" aria-hidden="true" style={{ height: h }}>
       <svg className="trail-back" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-        {mains.map((m) => (
-          <TentacleShape key={m.side} geo={buildTentacle(m.pts, taper(thick), -m.side)} />
+        {backs.map((g, i) => (
+          <TentacleShape key={`b${i}`} geo={g} />
         ))}
+        {mains.map((m) => (
+          <TentacleShape key={m.side} geo={buildTentacle(m.pts, taper(longBase), -m.side)} />
+        ))}
+      </svg>
+      <svg className="medusa-front" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+        {fronts.map((g, i) => (
+          <TentacleShape key={`f${i}`} geo={g} />
+        ))}
+        <path d={skirt} className="skirt" />
+        <path d={fold} className="skirt-fold" />
+        <path d={belt} className="belt" />
       </svg>
       <svg className="trail-front" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         {arms.map((a) => (
