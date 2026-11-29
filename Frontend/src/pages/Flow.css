@@ -54,6 +54,10 @@
   padding: 20px;
   box-shadow: var(--shadow-card);
 }
+.flow-curl {
+  right: -30px;
+  top: -70px;
+}
 .code-row {
   display: flex;
   align-items: center;
@@ -481,4 +485,8 @@
   .delivered .art-frame {
     order: 2;
   }
+}
+
+.code-row-gap {
+  margin-bottom: 44px;
 }

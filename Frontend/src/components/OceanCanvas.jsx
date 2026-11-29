@@ -17,7 +17,7 @@ void main(){
   col=mix(col,LN,smoothstep(.55,1.,ry)*rz*.13);
   for(int k=0;k<2;k++){float fk=float(k);vec2 q=px/(70.+fk*50.);q.y-=t*(.32+fk*.18);q.x+=.25*sin(q.y*1.3+fk*4.);
     vec2 id=floor(q);vec2 f=fract(q)-.5;if(h1(id+fk*17.)>.8){vec2 cc=(h2(id+fk)-.5)*.5;float r=.06+.09*h1(id+5.+fk);
-    float b=rg(f,cc,r,.03);float dd=1.-smoothstep(r*.25,r*.35,length(f-cc-vec2(-.35,.35)*r));col=mix(col,LN,(b*.32+dd*.4)*.6);}}
+    float b=rg(f,cc,r,.03);float dd=1.-smoothstep(r*.25,r*.35,length(f-cc-vec2(-.35,.35)*r));col=mix(col,LN,(b*.5+dd*.65)*.8);}}
   vec2 q=px/26.;q.y+=t*.22;q.x+=.3*sin(q.y*.4+t*.2);vec2 id=floor(q);vec2 f=fract(q)-.5;float h=h1(id+9.);
   float s=(1.-smoothstep(.03,.07,length(f-(h2(id)-.5)*.6)))*step(.9,h);
   col=mix(col,LN,s*(.55+.45*sin(t*2.+h*30.))*smoothstep(.5,.9,d)*.5);

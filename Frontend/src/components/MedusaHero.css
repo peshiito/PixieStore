@@ -3,24 +3,24 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding: calc(84px + min(80vw, 400px) * 0.96) 0 34px;
+  justify-content: flex-end;
+  padding: 96px 0 34px;
+  overflow-x: clip;
+  isolation: isolate;
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 40%;
-  background: linear-gradient(to bottom, rgba(11, 58, 85, 0), rgba(11, 58, 85, 0.45));
-  z-index: 0;
-  pointer-events: none;
+  height: 62%;
+  background: linear-gradient(to bottom, rgba(11, 58, 85, 0), rgba(11, 58, 85, 0.88) 45%, rgba(11, 58, 85, 0.98));
+  z-index: -1;
 }
 
 .hero-stage {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  pointer-events: none;
+  z-index: -2;
 }
 .hero-glow {
   position: absolute;
@@ -35,18 +35,22 @@
 .hero-medusa {
   position: absolute;
   left: 50%;
-  top: 64px;
-  width: min(80vw, 400px);
+  top: 62px;
+  width: min(118vw, 560px);
   translate: -50% 0;
+  animation: float 6s ease-in-out infinite alternate;
 }
 .hero-medusa img {
   width: 100%;
   height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  filter: drop-shadow(0 24px 40px rgba(4, 22, 34, 0.55));
 }
 .orb-glow {
   position: absolute;
-  left: 33.9%;
-  top: 56%;
+  left: 34%;
+  top: 26%;
   width: 26%;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -101,7 +105,6 @@
 
 .hero-copy {
   position: relative;
-  z-index: 3;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -206,10 +209,10 @@
   }
   .hero-medusa {
     left: auto;
-    right: 5%;
-    top: 84px;
-    width: min(42vw, 600px);
-    translate: 0 0;
+    right: 2%;
+    top: 50%;
+    width: min(48vw, 700px);
+    translate: 0 -48%;
   }
   .hero-glow {
     left: 72%;
@@ -226,15 +229,5 @@
   }
   .hero-actions {
     max-width: 460px;
-  }
-}
-
-.hero .hero-copy {
-  padding-inline: 40px;
-  z-index: 5;
-}
-@media (min-width: 900px) {
-  .hero .hero-copy {
-    padding-inline: var(--gutter);
   }
 }

@@ -12,7 +12,7 @@ export default function MedusaHero() {
       <div className="hero-stage" aria-hidden="true">
         <div className="hero-glow" />
         <div className="hero-medusa">
-          <img src="/medusa-top.webp" alt="" width="900" height="515" fetchPriority="high" />
+          <img src="/medusa.webp" alt="" width="900" height="966" fetchPriority="high" />
           <span className="orb-glow" />
         </div>
         {Array.from({ length: 12 }).map((_, i) => (
