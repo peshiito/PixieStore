@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import MedusaHero from "../components/MedusaHero";
 import Kraken from "../components/Kraken";
 import ScrollDissolve from "../components/ScrollDissolve";
+import Wrecks from "../components/Wrecks";
 import { Seaweed } from "../components/Tentacles";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
@@ -109,6 +110,97 @@ function Packs() {
   );
 }
 
+const STEPS = [
+  { icon: "gem", title: "Elegí tu paquete", text: "Sumá al carrito los diamantes que quieras. Los precios ya son finales." },
+  { icon: "gamepad", title: "Pegá tu ID de jugador", text: "Lo encontrás en Free Fire tocando tu avatar. No hace falta tu contraseña ni crear cuenta." },
+  { icon: "zap", title: "Pagás y te llega", text: "Pagás con Chytapay y la recarga entra sola en 1 a 3 minutos. Te avisamos cuando está." },
+];
+
+function HowItWorks() {
+  return (
+    <section className="how" aria-labelledby="how-title" data-band="how">
+      <div className="container sec-in">
+        <h2 id="how-title" className="sec-title" data-fx>
+          Cómo funciona
+        </h2>
+        <p className="sec-sub" data-fx>
+          Tres pasos y listo. Sin vueltas.
+        </p>
+        <ol className="how-list">
+          {STEPS.map((st, k) => (
+            <li key={st.title} className="how-step" data-fx>
+              <span className="how-num" aria-hidden="true">
+                {k + 1}
+              </span>
+              <span className="how-ic" aria-hidden="true">
+                <Icon name={st.icon} size={26} />
+              </span>
+              <h3>{st.title}</h3>
+              <p>{st.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+const PERKS = [
+  { icon: "zap", title: "Entrega automática", text: "Sin esperar a que alguien conteste." },
+  { icon: "user", title: "Sin cuenta", text: "Solo tu ID de jugador." },
+  { icon: "lock", title: "Pago seguro", text: "Cobramos con Chytapay." },
+  { icon: "chat", title: "Soporte real", text: "Te respondemos por WhatsApp." },
+];
+
+function Perks() {
+  return (
+    <section className="perks" aria-label="Por qué Pixie Store">
+      <ul className="container perk-list">
+        {PERKS.map((pk) => (
+          <li key={pk.title} className="perk" data-fx>
+            <Icon name={pk.icon} size={22} />
+            <span>
+              <strong>{pk.title}</strong>
+              <small>{pk.text}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const FAQ = [
+  { q: "¿Dónde encuentro mi ID de jugador?", a: "Abrí Free Fire y tocá tu avatar arriba a la izquierda. El número que aparece debajo de tu nombre es tu ID: copialo y pegalo al comprar." },
+  { q: "¿Cuánto tarda en llegar?", a: "Normalmente entre 1 y 3 minutos después de que se confirma el pago. Podés seguir el estado con tu número de pedido." },
+  { q: "¿Qué pasa si puse mal el ID?", a: "Escribinos por WhatsApp con tu número de pedido antes de que se acredite y lo revisamos con vos." },
+  { q: "¿Cómo pago?", a: "Por ahora con Chytapay. Pronto vamos a sumar más medios de pago." },
+  { q: "¿Necesito darles mi contraseña?", a: "No, nunca. Solo usamos tu ID de jugador para mandar la recarga. Si alguien te pide la contraseña, no es Pixie Store." },
+];
+
+function Faq() {
+  return (
+    <section id="ayuda" className="faq" aria-labelledby="faq-title">
+      <div className="container sec-in">
+        <h2 id="faq-title" className="sec-title" data-fx>
+          Preguntas frecuentes
+        </h2>
+        <div className="faq-list">
+          {FAQ.map((f) => (
+            <details key={f.q} className="faq-item" data-fx>
+              <summary>
+                <span>{f.q}</span>
+                <Icon name="plus" size={18} stroke={2.6} className="faq-ic" />
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Seabed() {
   return (
     <div className="seabed" aria-hidden="true">
@@ -134,19 +226,54 @@ export default function Home() {
       <MedusaHero />
       <Reviews />
       <Packs />
-      <Seabed />
+      <div className="abyss">
+        <Wrecks />
+        <HowItWorks />
+        <Perks />
+        <Faq />
+        <Seabed />
+      </div>
       <ScrollDissolve />
       <footer className="footer">
         <div className="container footer-in">
-          <p className="footer-line">
-            <span>Pixie Store · Pagos con Chytapay</span>
-          </p>
-          <nav className="footer-links" aria-label="Ayuda">
-            <Link to="/seguir">Seguir mi pedido</Link>
-            <a href="https://wa.me/" target="_blank" rel="noreferrer">
-              Soporte por WhatsApp
-            </a>
+          <div className="footer-brand">
+            <img src="/logo.webp" alt="" width="48" height="48" />
+            <span>
+              <strong>Pixie Store</strong>
+              <small>Diamantes para Free Fire, directo a tu ID.</small>
+            </span>
+          </div>
+          <nav className="footer-cols" aria-label="Pie de página">
+            <div>
+              <h3>Tienda</h3>
+              <a href="#paquetes">Paquetes</a>
+              <Link to="/seguir">Seguir mi pedido</Link>
+              <a href="#ayuda">Cómo encontrar mi ID</a>
+            </div>
+            <div>
+              <h3>Ayuda</h3>
+              <a href="#ayuda">Preguntas frecuentes</a>
+              <a href="https://wa.me/" target="_blank" rel="noreferrer">
+                WhatsApp
+              </a>
+            </div>
+            <div>
+              <h3>Legal</h3>
+              <a href="#">Términos y condiciones</a>
+              <a href="#">Privacidad</a>
+            </div>
           </nav>
+          <div className="footer-pay">
+            <span className="pay-chip">
+              <Icon name="lock" size={14} /> Pagos con Chytapay
+            </span>
+            <span className="pay-chip">
+              <Icon name="zap" size={14} /> Entrega en 1–3 min
+            </span>
+          </div>
+          <p className="footer-legal">
+            © 2026 Pixie Store. No estamos afiliados a Garena ni a Free Fire; las marcas son de sus dueños.
+          </p>
         </div>
       </footer>
     </main>

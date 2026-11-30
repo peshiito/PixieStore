@@ -1,0 +1,169 @@
+.wrecks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* el agua se vuelve más profunda hacia abajo */
+  background: linear-gradient(to bottom, rgba(8, 44, 66, 0) 0%, rgba(8, 44, 66, 0.55) 45%, rgba(6, 32, 50, 0.92) 100%);
+}
+.wk {
+  position: absolute;
+  will-change: translate;
+}
+.wk-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* colores: siluetas apenas más oscuras que el agua, con borde de luz suave */
+.wk-far {
+  fill: #062237;
+}
+.wk-hull,
+.wk-near {
+  fill: #041a2a;
+  stroke: rgba(132, 179, 206, 0.38);
+  stroke-width: 2.5;
+}
+.wk-sail {
+  fill: #0a2f48;
+  opacity: 0.9;
+}
+.wk-plank {
+  fill: none;
+  stroke: rgba(132, 179, 206, 0.16);
+  stroke-width: 3;
+}
+.wk-plank-fill {
+  fill: #062438;
+}
+.wk-window {
+  fill: #2a6f93;
+  opacity: 0.55;
+}
+.wk-hole {
+  fill: #041d2e;
+}
+.wk-weed {
+  fill: none;
+  stroke: #0e4a63;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.wk-chain {
+  fill: none;
+  stroke: #041a2a;
+  stroke-width: 6;
+}
+.wk-fish {
+  fill: #062237;
+}
+
+/* ubicación (mobile primero) */
+.wk-ship {
+  left: -10%;
+  bottom: 40px;
+  width: 112%;
+}
+.wk-anchor {
+  right: 6%;
+  top: 4%;
+  width: 84px;
+}
+.wk-fish-a {
+  left: 4%;
+  top: 14%;
+  width: 150px;
+  animation: school 26s ease-in-out infinite alternate;
+}
+.wk-fish-b {
+  right: 2%;
+  top: 46%;
+  width: 110px;
+  opacity: 0.7;
+  animation: school 20s ease-in-out infinite alternate-reverse;
+}
+.wk-chest-wrap {
+  left: 6%;
+  bottom: 18px;
+  width: 104px;
+}
+.wk-chest {
+  position: relative;
+}
+.wk-gem {
+  position: absolute;
+  color: var(--mist);
+  filter: drop-shadow(0 0 6px rgba(169, 203, 223, 0.95)) drop-shadow(0 0 16px rgba(132, 179, 206, 0.6));
+  animation: glint 2.6s ease-in-out infinite alternate;
+}
+.wk-gem-0 {
+  left: 26%;
+  top: 20%;
+}
+.wk-gem-1 {
+  left: 42%;
+  top: 6%;
+  animation-delay: -0.8s;
+}
+.wk-gem-2 {
+  left: 62%;
+  top: 18%;
+  animation-delay: -1.6s;
+}
+.wk-gem-3 {
+  left: 52%;
+  top: 30%;
+  animation-delay: -2.2s;
+}
+@keyframes school {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+
+@media (min-width: 900px) {
+  .wk-ship {
+    left: auto;
+    right: -4%;
+    bottom: 140px;
+    width: 640px;
+  }
+  .wk-anchor {
+    right: auto;
+    left: 7%;
+    top: 0;
+    width: 110px;
+  }
+  .wk-fish-a {
+    left: auto;
+    right: 12%;
+    top: 10%;
+    width: 240px;
+  }
+  .wk-fish-b {
+    right: auto;
+    left: 10%;
+    top: 52%;
+    width: 170px;
+  }
+  .wk-chest-wrap {
+    left: 14%;
+    bottom: 40px;
+    width: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-fish-a,
+  .wk-fish-b,
+  .wk-gem {
+    animation: none;
+  }
+}
