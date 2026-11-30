@@ -311,6 +311,15 @@
   font-size: 13px;
   color: #2a5f7c;
 }
+.sheet-jelly {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--venice), var(--abyss) 75%);
+}
 .sheet-empty {
   display: grid;
   justify-items: center;

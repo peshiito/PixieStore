@@ -54,10 +54,6 @@
   padding: 20px;
   box-shadow: var(--shadow-card);
 }
-.flow-curl {
-  right: -30px;
-  top: -70px;
-}
 .code-row {
   display: flex;
   align-items: center;
@@ -111,19 +107,12 @@
   border-top-color: var(--merino);
   animation: spin 1.1s linear infinite;
 }
-.pay-ring img {
-  width: 112px;
-  height: auto;
-  animation: bob 2.4s ease-in-out infinite alternate;
+.pay-ring .jelly {
+  margin-top: 18px;
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@keyframes bob {
-  to {
-    transform: translateY(-6px);
   }
 }
 
@@ -134,11 +123,8 @@
   justify-content: flex-end;
   gap: 6px;
 }
-.medusa-say img {
-  width: 96px;
-  height: auto;
-  animation: bob 2.6s ease-in-out infinite alternate;
-  filter: drop-shadow(0 8px 14px rgba(4, 22, 34, 0.45));
+.medusa-say .jelly {
+  flex: none;
 }
 .bubble {
   background: #fff;

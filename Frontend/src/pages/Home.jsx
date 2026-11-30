@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import MedusaHero from "../components/MedusaHero";
-import Kraken from "../components/Kraken";
+import JellyField from "../components/JellyField";
 import ScrollDissolve from "../components/ScrollDissolve";
 import Wrecks from "../components/Wrecks";
-import { Seaweed } from "../components/Tentacles";
+import { Seaweed } from "../components/Seaweed";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
@@ -222,7 +222,7 @@ function Seabed() {
 export default function Home() {
   return (
     <main className="home">
-      <Kraken />
+      <JellyField />
       <MedusaHero />
       <Reviews />
       <Packs />

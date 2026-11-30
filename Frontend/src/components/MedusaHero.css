@@ -42,55 +42,29 @@
 .hero-medusa {
   position: relative;
   z-index: 1;
-  --mw: min(88vw, 400px);
   width: var(--mw);
-  margin-bottom: calc(var(--mw) * -1.04);
-  animation: float 6s ease-in-out infinite alternate;
+  margin-bottom: calc(var(--mw) * -0.78);
 }
-.hero-medusa img {
+.hero-medusa .jelly {
   position: relative;
-  width: 100%;
-  height: auto;
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 72%);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent 72%);
+  display: block;
 }
 .hero-glow {
   position: absolute;
   left: 50%;
-  top: 34%;
-  width: 115%;
+  top: 24%;
+  width: 150%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(circle, rgba(132, 179, 206, 0.38), rgba(132, 179, 206, 0) 62%);
+  background: radial-gradient(circle, rgba(169, 203, 223, 0.42), rgba(132, 179, 206, 0) 60%);
+  animation: glow 3s ease-in-out infinite alternate;
 }
-.orb-glow {
-  position: absolute;
-  left: 79%;
-  top: 21.5%;
-  width: 34%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(207, 226, 236, 0.45) 35%, rgba(132, 179, 206, 0) 70%);
-  mix-blend-mode: screen;
-  animation: orb 2.8s ease-in-out infinite alternate;
-}
-@keyframes float {
+@keyframes glow {
   from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-12px);
-  }
-}
-@keyframes orb {
-  from {
-    opacity: 0.55;
-    transform: scale(0.9);
+    opacity: 0.6;
   }
   to {
     opacity: 1;
-    transform: scale(1.12);
   }
 }
 
@@ -154,10 +128,6 @@
   .hero {
     padding: 76px 0 70px;
   }
-  .hero-medusa {
-    --mw: min(36vw, 470px);
-    margin-bottom: calc(var(--mw) * -0.95);
-  }
   .hero-sub {
     font-size: 19px;
   }
@@ -165,8 +135,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-rays,
-  .hero-medusa,
-  .orb-glow {
+  .hero-glow {
     animation: none;
   }
 }

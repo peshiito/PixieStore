@@ -1,15 +1,24 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Jelly from "./Jelly";
 import Icon from "./Icon";
 import "./MedusaHero.css";
 
+const heroWidth = () => (window.innerWidth >= 900 ? Math.min(440, window.innerWidth * 0.34) : Math.min(window.innerWidth * 0.8, 340));
+
 export default function MedusaHero() {
+  const [w, setW] = useState(heroWidth);
+  useEffect(() => {
+    const on = () => setW(heroWidth());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
   return (
     <section className="hero" aria-labelledby="hero-title" data-band="hero">
       <div className="hero-rays" aria-hidden="true" />
-      <div className="hero-medusa" aria-hidden="true" data-fx>
+      <div className="hero-medusa" aria-hidden="true" data-fx style={{ "--mw": `${Math.round(w)}px` }}>
         <span className="hero-glow" />
-        <img src="/medusa-gpt.webp" alt="" width="862" height="1667" fetchPriority="high" />
-        <span className="orb-glow" />
+        <Jelly width={Math.round(w)} height={Math.round(w * 1.55)} diamond bell={0.34} tentLen={2.5} />
       </div>
 
       <div className="hero-copy container">

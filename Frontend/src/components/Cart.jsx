@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Jelly from "./Jelly";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../state/store";
 import { fmtAmount, money } from "../data/catalog";
@@ -92,7 +93,9 @@ export function CartSheet() {
 
         {items.length === 0 ? (
           <div className="sheet-empty">
-            <img src="/medusa-chibi.webp" alt="" width="120" height="140" />
+            <span className="sheet-jelly">
+              <Jelly width={96} height={120} tentLen={1.9} />
+            </span>
             <p>Todavía no elegiste ningún paquete.</p>
             <button className="btn btn-dark" onClick={() => setCartOpen(false)}>
               Ver paquetes

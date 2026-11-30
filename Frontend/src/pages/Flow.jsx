@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../state/store";
 import { SAMPLE_ORDERS, fmtAmount, money } from "../data/catalog";
 import Icon, { Star } from "../components/Icon";
-import { Seaweed, TentacleCurl } from "../components/Tentacles";
+import { Seaweed } from "../components/Seaweed";
+import Jelly from "../components/Jelly";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -12,7 +13,7 @@ function Medusa({ say, wink }) {
       <p className="bubble" role="status">
         {say}
       </p>
-      <img src="/medusa-chibi.webp" alt="La medusa de Pixie" width="110" height="129" />
+      <Jelly width={92} height={128} diamond phase={1.3} />
     </div>
   );
 }
@@ -47,9 +48,9 @@ export function Pay() {
   return (
     <main className="flow container flow-center">
       <div className="pay-ring" aria-hidden="true">
-        <img src="/medusa-chibi.webp" alt="" width="120" height="140" />
+        <Jelly width={104} height={134} diamond bell={0.33} tentLen={1.9} />
       </div>
-      <h1 className="flow-title">Preparando el hechizo…</h1>
+      <h1 className="flow-title">Preparando tu pago…</h1>
       <p className="flow-sub">
         Te llevamos a Chytapay para pagar <strong>{money(order.total)}</strong> desde tu banco o billetera. Cuando se confirme, volvés
         acá solo.
@@ -106,7 +107,6 @@ export function Status() {
         </button>
       </p>
       <div className="flow-card timeline-card">
-        <TentacleCurl dir={-1} length={140} width={24} className="flow-curl" />
         <ol className="timeline">
           {STEPS.map((s, i) => {
             const state = i < idx ? "done" : i === idx ? (status === "entregado" ? "done" : "now") : "todo";

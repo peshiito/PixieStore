@@ -1,0 +1,26 @@
+.seaweed {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0.95;
+}
+.seaweed-left {
+  left: -6px;
+}
+.seaweed-right {
+  right: -6px;
+  transform: scaleX(-1);
+}
+.seaweed .blade {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: blade-sway 4.8s ease-in-out infinite alternate;
+}
+@keyframes blade-sway {
+  from {
+    transform: rotate(-5deg) skewX(-3deg);
+  }
+  to {
+    transform: rotate(5deg) skewX(3deg);
+  }
+}
