@@ -159,8 +159,9 @@ export function Delivered() {
   if (!order) return <Missing />;
   return (
     <main className="flow container delivered">
-      <div className="art-frame">
-        <img src="/comision.webp" alt="El personaje de Pixie y Eze" width="900" height="907" />
+      <div className="art-free">
+        <span className="art-glow" aria-hidden="true" />
+        <img src="/personaje.webp" alt="El personaje de Pixie y Eze" width="1000" height="1007" />
         <span className="art-badge">
           <Icon name="check" size={14} stroke={3} /> Pedido entregado
         </span>
