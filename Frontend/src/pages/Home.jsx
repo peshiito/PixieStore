@@ -8,6 +8,8 @@ import { Seaweed } from "../components/Seaweed";
 import Icon, { Star } from "../components/Icon";
 import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
+import { FAQ } from "../data/faq";
+import { BUSINESS } from "../data/business";
 import "./Home.css";
 
 function Reviews() {
@@ -170,13 +172,6 @@ function Perks() {
   );
 }
 
-const FAQ = [
-  { q: "¿Dónde encuentro mi ID de jugador?", a: "Abrí Free Fire y tocá tu avatar arriba a la izquierda. El número que aparece debajo de tu nombre es tu ID: copialo y pegalo al comprar." },
-  { q: "¿Cuánto tarda en llegar?", a: "Normalmente entre 1 y 3 minutos después de que se confirma el pago. Podés seguir el estado con tu número de pedido." },
-  { q: "¿Qué pasa si puse mal el ID?", a: "Escribinos por WhatsApp con tu número de pedido antes de que se acredite y lo revisamos con vos." },
-  { q: "¿Cómo pago?", a: "Por ahora con Chytapay. Pronto vamos a sumar más medios de pago." },
-  { q: "¿Necesito darles mi contraseña?", a: "No, nunca. Solo usamos tu ID de jugador para mandar la recarga. Si alguien te pide la contraseña, no somos nosotros." },
-];
 
 function Faq() {
   return (
@@ -186,7 +181,7 @@ function Faq() {
           Preguntas frecuentes
         </h2>
         <div className="faq-list">
-          {FAQ.map((f) => (
+          {FAQ.slice(0, 5).map((f) => (
             <details key={f.q} className="faq-item" data-fx>
               <summary>
                 <span>{f.q}</span>
@@ -245,19 +240,20 @@ export default function Home() {
               <h3>Tienda</h3>
               <a href="#paquetes">Paquetes</a>
               <Link to="/seguir">Seguir mi pedido</Link>
-              <a href="#ayuda">Cómo encontrar mi ID</a>
+              <Link to="/ayuda#id">Cómo encontrar mi ID</Link>
             </div>
             <div>
               <h3>Ayuda</h3>
-              <a href="#ayuda">Preguntas frecuentes</a>
-              <a href="https://wa.me/" target="_blank" rel="noreferrer">
+              <Link to="/ayuda">Centro de ayuda</Link>
+              <Link to="/devoluciones">Devoluciones</Link>
+              <a href={BUSINESS.whatsappUrl} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
             </div>
             <div>
               <h3>Legal</h3>
-              <a href="#">Términos y condiciones</a>
-              <a href="#">Privacidad</a>
+              <Link to="/terminos">Términos y condiciones</Link>
+              <Link to="/privacidad">Privacidad</Link>
             </div>
           </nav>
           <div className="footer-pay">
@@ -267,6 +263,9 @@ export default function Home() {
             <span className="pay-chip">
               <Icon name="zap" size={14} /> Entrega en 1–3 min
             </span>
+            <Link className="pay-chip regret" to="/arrepentimiento">
+              <Icon name="x" size={14} stroke={2.6} /> Botón de arrepentimiento
+            </Link>
           </div>
           <p className="footer-legal">
             © 2026 Pixie y Eze Recargas. No estamos afiliados a Garena ni a Free Fire; las marcas son de sus dueños.

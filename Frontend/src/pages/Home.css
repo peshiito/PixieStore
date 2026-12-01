@@ -398,6 +398,16 @@
   background: rgba(169, 203, 223, 0.08);
   border: 1px solid rgba(169, 203, 223, 0.2);
 }
+.pay-chip.regret {
+  color: var(--merino);
+  background: rgba(245, 238, 221, 0.14);
+  border-color: rgba(245, 238, 221, 0.5);
+  text-decoration: none;
+  min-height: 36px;
+}
+.pay-chip.regret:hover {
+  background: rgba(245, 238, 221, 0.22);
+}
 .footer-legal {
   padding-top: 16px;
   border-top: 1px solid rgba(169, 203, 223, 0.14);
@@ -603,7 +613,17 @@
     grid-template-columns: repeat(3, 1fr);
   }
   .footer-pay,
-  .footer-legal {
+  .pay-chip.regret {
+  color: var(--merino);
+  background: rgba(245, 238, 221, 0.14);
+  border-color: rgba(245, 238, 221, 0.5);
+  text-decoration: none;
+  min-height: 36px;
+}
+.pay-chip.regret:hover {
+  background: rgba(245, 238, 221, 0.22);
+}
+.footer-legal {
     grid-column: 1 / -1;
   }
   .how {

@@ -1,0 +1,339 @@
+/* Páginas de información (legales y ayuda): modo lectura sobre una hoja crema */
+.info {
+  position: relative;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  max-width: 1040px;
+}
+.info-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.info-head .jelly {
+  flex: none;
+}
+.info-eyebrow {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rock);
+}
+.info-title {
+  font-size: clamp(36px, 9vw, 60px);
+  line-height: 0.98;
+  color: var(--merino);
+  text-wrap: balance;
+  text-shadow: 0 3px 0 var(--trench);
+}
+.info-lead {
+  margin-top: 6px;
+  color: var(--mist);
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.info-grid {
+  display: grid;
+  gap: 16px;
+}
+.info-toc details {
+  border-radius: 20px;
+  background: rgba(8, 44, 66, 0.86);
+  border: 1px solid rgba(169, 203, 223, 0.22);
+}
+.info-toc summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--merino);
+}
+.info-toc summary::-webkit-details-marker {
+  display: none;
+}
+.info-toc ol {
+  margin: 0;
+  padding: 0 18px 14px 36px;
+  display: grid;
+  gap: 2px;
+}
+.info-toc a {
+  display: inline-block;
+  padding: 5px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mist);
+  text-decoration: none;
+}
+.info-toc a:hover {
+  color: var(--merino);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.info-doc {
+  border-radius: 28px;
+  padding: 24px 22px 26px;
+  background: var(--merino);
+  color: var(--ink);
+  box-shadow: 0 18px 44px rgba(3, 18, 30, 0.5);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+.info-doc a {
+  color: var(--venice);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+.info-doc a.btn {
+  color: var(--merino);
+  text-decoration: none;
+  gap: 8px;
+}
+.info-draft {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff4c2;
+  color: #5a4600;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.info-draft svg {
+  flex: none;
+  margin-top: 2px;
+}
+.fill {
+  background: #ffe680;
+  color: #3d3000;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+.info-sec {
+  scroll-margin-top: 96px;
+}
+.info-sec + .info-sec {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1.5px dashed rgba(132, 179, 206, 0.6);
+}
+.info-sec h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 18.5px;
+  line-height: 1.3;
+  color: var(--venice);
+}
+.info-num {
+  color: var(--rock);
+}
+.info-doc p {
+  margin: 0 0 10px;
+}
+.info-doc ul,
+.info-doc ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.info-doc li + li {
+  margin-top: 6px;
+}
+.info-small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #46728c;
+}
+.info-updated {
+  margin: 24px 0 0 !important;
+  font-size: 13px;
+  font-weight: 700;
+  color: #46728c;
+}
+.info-doc .btn {
+  margin-top: 6px;
+}
+
+/* Formulario de arrepentimiento */
+.info-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.info-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.info-form small {
+  font-weight: 600;
+  color: #46728c;
+}
+.info-form input,
+.info-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(132, 179, 206, 0.9);
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+.info-form input:focus,
+.info-form textarea:focus {
+  outline: none;
+  border-color: var(--venice);
+  box-shadow: 0 0 0 4px rgba(132, 179, 206, 0.35);
+}
+.info-form .btn[disabled] {
+  opacity: 0.5;
+}
+.info-done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 10px 0;
+}
+.info-done svg {
+  width: 56px;
+  height: 56px;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--venice);
+  color: var(--merino);
+}
+.info-done h2 {
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--venice);
+}
+
+/* Centro de ayuda */
+.help-steps {
+  list-style: none;
+  padding: 0 !important;
+  display: grid;
+  gap: 10px;
+}
+.help-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.help-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--merino);
+  background: radial-gradient(circle at 32% 26%, var(--rock-soft), var(--rock) 30%, var(--venice) 86%);
+}
+.help-faq {
+  display: grid;
+  gap: 8px;
+}
+.help-faq details {
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid rgba(132, 179, 206, 0.55);
+}
+.help-faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.help-faq summary::-webkit-details-marker {
+  display: none;
+}
+.help-faq summary svg {
+  flex: none;
+  color: var(--venice);
+  transition: rotate 220ms var(--ease-out);
+}
+.help-faq details[open] summary svg {
+  rotate: 45deg;
+}
+.help-faq p {
+  margin: 0 !important;
+  padding: 0 16px 14px;
+  font-size: 14.5px;
+}
+.help-faq summary:focus-visible,
+.info-toc summary:focus-visible {
+  outline: 3px solid var(--rock);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.help-links {
+  padding-left: 0 !important;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.help-links a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+}
+
+.flow.notfound {
+  gap: 14px;
+}
+.notfound .flow-btn {
+  max-width: 340px;
+}
+
+@media (min-width: 900px) {
+  .info {
+    padding-top: 120px;
+  }
+  .info-grid {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+    gap: 28px;
+  }
+  .info-toc {
+    position: sticky;
+    top: 96px;
+  }
+  .info-doc {
+    padding: 36px 44px 34px;
+    font-size: 16px;
+    max-width: 72ch;
+  }
+  .info-grid:not(:has(.info-toc)) {
+    grid-template-columns: 1fr;
+  }
+  .info-grid:not(:has(.info-toc)) .info-doc {
+    margin-inline: auto;
+    width: 100%;
+  }
+}
