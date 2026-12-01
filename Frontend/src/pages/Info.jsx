@@ -489,20 +489,3 @@ export function Help() {
     </InfoPage>
   );
 }
-
-/* ───────── 404 ───────── */
-export function NotFound() {
-  return (
-    <main className="flow container flow-center notfound">
-      <Jelly width={120} height={170} diamond tentLen={2} />
-      <h1 className="flow-title">Esta página se fue a la deriva</h1>
-      <p className="flow-sub">La dirección no existe o cambió. Volvé a la tienda y seguí desde ahí.</p>
-      <Link className="btn btn-primary flow-btn" to="/">
-        Volver a la tienda
-      </Link>
-      <Link className="flow-link" to="/ayuda">
-        <Icon name="help" size={16} /> Centro de ayuda
-      </Link>
-    </main>
-  );
-}

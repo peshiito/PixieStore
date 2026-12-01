@@ -5,7 +5,8 @@ import OceanCanvas from "./components/OceanCanvas";
 import { CartBar, CartSheet } from "./components/Cart";
 import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
-import { Help, NotFound, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
+import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
+import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NetworkToast, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -22,6 +23,7 @@ function ScrollTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <>
       <OceanCanvas />
@@ -30,6 +32,8 @@ export default function App() {
       </a>
       <Navbar />
       <ScrollTop />
+      <NetworkToast />
+      <ErrorBoundary key={pathname}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/pago/:code" element={<Pay />} />
@@ -42,8 +46,17 @@ export default function App() {
         <Route path="/devoluciones" element={<Refunds />} />
         <Route path="/arrepentimiento" element={<Withdrawal />} />
         <Route path="/ayuda" element={<Help />} />
+        <Route path="/pago/:code/rechazado" element={<PayProblem kind="rechazado" />} />
+        <Route path="/pago/:code/cancelado" element={<PayProblem kind="cancelado" />} />
+        <Route path="/pago/:code/vencido" element={<PayProblem kind="vencido" />} />
+        <Route path="/mantenimiento" element={<Maintenance />} />
+        <Route path="/error" element={<ServerError />} />
+        {/* muestra para revisar las pantallas de error (sacar antes de publicar) */}
+        <Route path="/errores" element={<ErrorGallery />} />
+        <Route path="/errores/romper" element={<Crash />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </ErrorBoundary>
       <CartBar />
       <CartSheet />
     </>

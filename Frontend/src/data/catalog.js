@@ -19,6 +19,9 @@ export const REVIEWS = [
 export const SAMPLE_ORDERS = [
   { code: "AB771-244", playerId: "1234567890", amount: 341, total: 3500, date: "12 nov", status: "entregado" },
   { code: "AB702-118", playerId: "1234567890", amount: 110, total: 1200, date: "28 oct", status: "entregado" },
+  // Ejemplos de pedidos con problemas, para ver las pantallas de error
+  { code: "AB805-331", playerId: "1234567890", amount: 572, total: 5800, date: "Hoy", status: "revision" },
+  { code: "AB806-412", playerId: "1234567890", amount: 1166, total: 11500, date: "Hoy", status: "demorado" },
 ];
 
 export const money = (n) => "$ " + n.toLocaleString("es-AR");

@@ -5,6 +5,7 @@ import { SAMPLE_ORDERS, fmtAmount, money } from "../data/catalog";
 import Icon, { Star } from "../components/Icon";
 import { Seaweed } from "../components/Seaweed";
 import Jelly from "../components/Jelly";
+import { OrderIssue, OrderMissing } from "./Errors";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -24,23 +25,11 @@ function useOrder() {
   return orders.find((o) => o.code === code) || SAMPLE_ORDERS.find((o) => o.code === code) || null;
 }
 
-function Missing() {
-  return (
-    <main className="flow container">
-      <h1 className="flow-title">No encontramos ese pedido</h1>
-      <p className="flow-sub">Revisá el número o buscalo por tu ID de jugador.</p>
-      <Link className="btn btn-primary" to="/seguir">
-        Buscar mi pedido
-      </Link>
-    </main>
-  );
-}
-
 export function Pay() {
   const order = useOrder();
   const { updateOrder } = useStore();
   const nav = useNavigate();
-  if (!order) return <Missing />;
+  if (!order) return <OrderMissing />;
   const approve = () => {
     updateOrder(order.code, { status: "pendiente" });
     nav(`/pedido/${order.code}`);
@@ -62,6 +51,10 @@ export function Pay() {
         Ya pagué <Icon name="arrow" size={18} />
       </button>
       <p className="flow-note">Demo: este botón simula que Chytapay aprobó el pago.</p>
+      <p className="flow-note">
+        Simular otro resultado: <Link to={`/pago/${order.code}/rechazado`}>rechazado</Link> ·{" "}
+        <Link to={`/pago/${order.code}/cancelado`}>cancelado</Link> · <Link to={`/pago/${order.code}/vencido`}>vencido</Link>
+      </p>
     </main>
   );
 }
@@ -80,13 +73,14 @@ export function Status() {
   const status = order?.status;
 
   useEffect(() => {
-    if (!order || status === "entregado") return;
+    if (!order || !ORDER.includes(status) || status === "entregado") return;
     const next = ORDER[ORDER.indexOf(status) + 1];
     const t = setTimeout(() => updateOrder(order.code, { status: next }), status === "pago" ? 1800 : 4200);
     return () => clearTimeout(t);
   }, [order, status, updateOrder]);
 
-  if (!order) return <Missing />;
+  if (!order) return <OrderMissing />;
+  if (status === "revision" || status === "demorado") return <OrderIssue order={order} />;
   const idx = ORDER.indexOf(status);
   const copy = async () => {
     try {
@@ -156,7 +150,7 @@ export function Status() {
 
 export function Delivered() {
   const order = useOrder();
-  if (!order) return <Missing />;
+  if (!order) return <OrderMissing />;
   return (
     <main className="flow container delivered">
       <div className="art-free">
@@ -196,7 +190,7 @@ export function Review() {
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
   const [sent, setSent] = useState(false);
-  if (!order) return <Missing />;
+  if (!order) return <OrderMissing />;
   const labels = ["", "Muy mal", "Mal", "Regular", "¡Muy bien!", "¡Excelente!"];
   if (sent)
     return (
@@ -266,7 +260,7 @@ export function Track() {
   const results = done
     ? all.filter((o) => (mode === "id" ? o.playerId === q.trim() : o.code.toLowerCase() === q.trim().toLowerCase()))
     : [];
-  const label = { pago: "En pago", pendiente: "Pendiente", entregado: "Entregado" };
+  const label = { pago: "En pago", pendiente: "Pendiente", entregado: "Entregado", revision: "En revisión", demorado: "Demorado" };
   return (
     <main className="flow container">
       <h1 className="flow-title">Seguí tu pedido</h1>

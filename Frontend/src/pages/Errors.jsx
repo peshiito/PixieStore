@@ -1,0 +1,309 @@
+import { Component, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import ErrorScreen from "../components/ErrorScreen";
+import Icon from "../components/Icon";
+import { money } from "../data/catalog";
+import { BUSINESS } from "../data/business";
+
+/* ───────── 404: la dirección no existe ───────── */
+export function NotFound() {
+  return (
+    <ErrorScreen
+      icon="compass"
+      label="Error 404"
+      title="Esta página se fue a la deriva"
+      text="La dirección no existe o cambió. Volvé a la tienda y seguí desde ahí."
+      actions={
+        <>
+          <Link className="btn btn-primary" to="/">
+            Volver a la tienda
+          </Link>
+          <Link className="btn btn-ghost" to="/ayuda">
+            <Icon name="help" size={18} /> Centro de ayuda
+          </Link>
+        </>
+      }
+      help={false}
+    />
+  );
+}
+
+/* ───────── Pedido que no existe (link mal copiado, número equivocado) ───────── */
+export function OrderMissing() {
+  const { code } = useParams();
+  return (
+    <ErrorScreen
+      icon="search"
+      label="Pedido no encontrado"
+      title="No encontramos ese pedido"
+      text="Puede que el número tenga un error. Buscalo de nuevo o mirá tu historial con tu ID de jugador."
+      actions={
+        <Link className="btn btn-primary" to="/seguir">
+          <Icon name="search" size={18} /> Buscar mi pedido
+        </Link>
+      }
+    >
+      {code && (
+        <p className="err-chip">
+          Buscaste <strong>{code}</strong>
+        </p>
+      )}
+    </ErrorScreen>
+  );
+}
+
+/* ───────── Pago rechazado, cancelado o vencido ───────── */
+const PAY = {
+  rechazado: {
+    icon: "card",
+    label: "Pago rechazado",
+    title: "El pago no se aprobó",
+    text: "Tu banco o billetera no aprobó el pago, así que no te cobramos nada. Podés intentar de nuevo.",
+    why: ["No había saldo suficiente.", "Algún dato de la tarjeta o cuenta no coincidía.", "Tu banco bloqueó el pago por seguridad: a veces hay que autorizarlo en su app."],
+  },
+  cancelado: {
+    icon: "x",
+    label: "Pago cancelado",
+    title: "Cancelaste el pago",
+    text: "No te cobramos nada. Tu pedido sigue guardado por si querés pagarlo ahora.",
+  },
+  vencido: {
+    icon: "clock",
+    label: "Pago vencido",
+    title: "Se venció el tiempo para pagar",
+    text: "El link de pago dura un rato por seguridad y ya expiró. No te cobramos nada: generá uno nuevo y listo.",
+  },
+};
+
+export function PayProblem({ kind }) {
+  const { code } = useParams();
+  const c = PAY[kind];
+  return (
+    <ErrorScreen
+      icon={c.icon}
+      label={c.label}
+      title={c.title}
+      text={c.text}
+      actions={
+        <>
+          <Link className="btn btn-primary" to={code ? `/pago/${code}` : "/"}>
+            <Icon name="refresh" size={18} /> Intentar de nuevo
+          </Link>
+          <Link className="btn btn-ghost" to="/">
+            Volver a la tienda
+          </Link>
+        </>
+      }
+    >
+      {code && (
+        <p className="err-chip">
+          Pedido <strong>{code}</strong>
+        </p>
+      )}
+      {c.why && (
+        <div className="err-box">
+          <h2>Qué pudo pasar</h2>
+          <ul>
+            {c.why.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </ErrorScreen>
+  );
+}
+
+/* ───────── Problemas con un pedido ya pagado (se muestran en "Estado de tu compra") ───────── */
+export function OrderIssue({ order }) {
+  const review = order.status === "revision";
+  return (
+    <ErrorScreen
+      icon={review ? "shield" : "clock"}
+      label={review ? "Pago en revisión" : "Entrega demorada"}
+      title={review ? "Estamos revisando tu pago" : "Tu recarga está tardando más de lo normal"}
+      text={
+        review
+          ? "Chytapay no nos confirmó el pago de forma automática, así que lo revisamos a mano. Te escribimos por WhatsApp apenas esté."
+          : "El pago está confirmado, pero el juego o el proveedor está demorando la entrega. Seguimos intentando; si no se acredita, te devolvemos la plata."
+      }
+      actions={
+        <Link className="btn btn-primary" to="/seguir">
+          <Icon name="search" size={18} /> Ver mis pedidos
+        </Link>
+      }
+    >
+      <p className="err-chip">
+        Pedido <strong>{order.code}</strong> · {money(order.total)}
+      </p>
+      <div className="err-box">
+        <h2>{review ? "Qué tenés que hacer" : "Mientras tanto"}</h2>
+        <ul>
+          {review ? (
+            <>
+              <li>Nada: no pagues de nuevo, así no se cobra dos veces.</li>
+              <li>Si tenés el comprobante, mandalo por WhatsApp y lo resolvemos más rápido.</li>
+            </>
+          ) : (
+            <>
+              <li>No hace falta que vuelvas a comprar.</li>
+              <li>Si pasan más de {BUSINESS.plazoEntregaMax.replace(/[[\]]/g, "")} sin que llegue, te devolvemos el dinero.</li>
+            </>
+          )}
+        </ul>
+      </div>
+    </ErrorScreen>
+  );
+}
+
+/* ───────── Mantenimiento y error del servidor (los va a usar el backend, Etapa 3) ───────── */
+export function Maintenance() {
+  return (
+    <ErrorScreen
+      icon="wrench"
+      label="Mantenimiento"
+      title="Estamos acomodando la tienda"
+      text="Volvé en un ratito. Los pedidos que ya pagaste se entregan igual."
+      actions={
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          <Icon name="refresh" size={18} /> Probar de nuevo
+        </button>
+      }
+    />
+  );
+}
+
+export function ServerError() {
+  return (
+    <ErrorScreen
+      icon="alert"
+      label="Error 500"
+      title="Algo falló de nuestro lado"
+      text="No es tu culpa ni de tu conexión. Probá de nuevo en unos segundos; si pagaste, tu pedido no se pierde."
+      actions={
+        <>
+          <button className="btn btn-primary" onClick={() => window.location.reload()}>
+            <Icon name="refresh" size={18} /> Probar de nuevo
+          </button>
+          <Link className="btn btn-ghost" to="/seguir">
+            Seguir mi pedido
+          </Link>
+        </>
+      }
+    />
+  );
+}
+
+/* ───────── Error inesperado: si una pantalla se rompe, en vez de quedar en blanco ───────── */
+export class ErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    console.error("Pantalla rota:", error);
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <ErrorScreen
+        icon="alert"
+        label="Error inesperado"
+        title="Uy, algo se rompió"
+        text="Esta pantalla tuvo un problema. Recargá la página; si estabas pagando, tu pedido no se pierde: lo podés ver con su número."
+        actions={
+          <>
+            <button className="btn btn-primary" onClick={() => window.location.reload()}>
+              <Icon name="refresh" size={18} /> Recargar la página
+            </button>
+            <a className="btn btn-ghost" href="/">
+              Volver a la tienda
+            </a>
+          </>
+        }
+      />
+    );
+  }
+}
+
+/* ───────── Sin conexión: aviso arriba mientras no hay internet ───────── */
+export function NetworkToast() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [back, setBack] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const up = () => {
+      setOnline(true);
+      setBack(true);
+      clearTimeout(t);
+      t = setTimeout(() => setBack(false), 2600);
+    };
+    const down = () => {
+      setOnline(false);
+      setBack(false);
+    };
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+  if (online && !back) return null;
+  return (
+    <div className="net-toast" role="status" aria-live="polite">
+      <Icon name={online ? "check" : "wifiOff"} size={18} stroke={2.4} />
+      {online ? (
+        <span>Volviste a tener conexión</span>
+      ) : (
+        <span>
+          Sin conexión <small>· revisá tu internet; tu carrito no se pierde</small>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ───────── Muestra de todas las pantallas (para revisarlas con el cliente; sacar antes de publicar) ───────── */
+const GALLERY = [
+  ["compass", "Página que no existe (404)", "Una dirección mal escrita", "/esto-no-existe"],
+  ["search", "Pedido no encontrado", "Número de pedido equivocado", "/pedido/ZZ000-000"],
+  ["card", "Pago rechazado", "El banco no aprobó el pago", "/pago/AB771-244/rechazado"],
+  ["x", "Pago cancelado", "La persona canceló en Chytapay", "/pago/AB771-244/cancelado"],
+  ["clock", "Pago vencido", "Se venció el link de pago", "/pago/AB771-244/vencido"],
+  ["shield", "Pago en revisión manual", "Chytapay no confirmó solo", "/pedido/AB805-331"],
+  ["clock", "Entrega demorada", "El juego o el proveedor tarda", "/pedido/AB806-412"],
+  ["wrench", "Mantenimiento", "La tienda está en pausa", "/mantenimiento"],
+  ["alert", "Error del servidor (500)", "Falla de nuestro lado", "/error"],
+  ["alert", "Error inesperado", "Una pantalla se rompe", "/errores/romper"],
+];
+
+export function ErrorGallery() {
+  return (
+    <main className="container err-gallery">
+      <h1>Pantallas de error</h1>
+      <p>Muestra para revisar. El aviso de «Sin conexión» aparece solo cuando el teléfono se queda sin internet.</p>
+      <ul className="err-list">
+        {GALLERY.map(([ic, t, d, to]) => (
+          <li key={to}>
+            <Link to={to}>
+              <span className="e-ic">
+                <Icon name={ic} size={20} />
+              </span>
+              <span>
+                <strong>{t}</strong>
+                <small>{d}</small>
+              </span>
+              <Icon name="chevronR" size={18} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+export function Crash() {
+  throw new Error("Prueba de pantalla rota");
+}

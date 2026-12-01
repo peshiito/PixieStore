@@ -31,6 +31,11 @@
   font-size: 12.5px;
   color: var(--rock-soft);
 }
+.flow-note a {
+  color: var(--merino);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
 .flow-note.dark {
   color: #2a5f7c;
   text-align: center;

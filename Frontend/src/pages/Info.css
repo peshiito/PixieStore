@@ -304,13 +304,6 @@
   align-items: center;
 }
 
-.flow.notfound {
-  gap: 14px;
-}
-.notfound .flow-btn {
-  max-width: 340px;
-}
-
 @media (min-width: 900px) {
   .info {
     padding-top: 120px;
