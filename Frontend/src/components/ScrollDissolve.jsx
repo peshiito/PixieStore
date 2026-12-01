@@ -13,10 +13,11 @@ export default function ScrollDissolve() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let dpr = 1;
     let W = 0;
     let H = 0;
     const resize = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       W = innerWidth;
       H = innerHeight;
       canvas.width = W * dpr;
@@ -58,9 +59,10 @@ export default function ScrollDissolve() {
       lastY = scrollY;
       for (const el of els) {
         const r = el.getBoundingClientRect();
-        const c = r.top + r.height / 2;
-        const top = clamp((c - 70) / (vh * 0.18), 0, 1);
-        const bot = clamp((vh - c) / (vh * 0.2), 0, 1);
+        // se mide desde el borde que se va (no desde el centro), así los bloques altos no quedan apagados
+        const half = Math.min(r.height, 80) / 2;
+        const top = clamp((r.bottom - half - 70) / (vh * 0.18), 0, 1);
+        const bot = clamp((vh - r.top - half) / (vh * 0.2), 0, 1);
         const vis = Math.min(top, bot);
         const leavingTop = top < bot;
         const p = prev.get(el) ?? vis;
@@ -134,12 +136,16 @@ export default function ScrollDissolve() {
     };
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick);
+    // también cuando la página se reacomoda (p. ej. al pasar de PC a celular la medusa cambia de tamaño)
+    const ro = new ResizeObserver(kick);
+    ro.observe(document.body);
     // primer estado sin burbujas
     update();
     kick();
 
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
       window.removeEventListener("resize", resize);

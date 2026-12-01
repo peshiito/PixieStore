@@ -52,10 +52,19 @@ export default function OceanCanvas() {
     const u = Object.fromEntries(["R", "T", "A", "B", "S"].map((k) => [k, gl.getUniformLocation(prog, k)]));
 
     let raf = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let scale = 1;
+    let wide = false;
+    // El agua es suave: en pantallas grandes se calcula con menos píxeles y se estira (no se nota y la PC respira).
+    // Se recalcula al cambiar tamaño o densidad (p. ej. al pasar a modo celular en el navegador).
+    const MAX_PX = 700000;
     const resize = () => {
-      canvas.width = Math.round(window.innerWidth * dpr);
-      canvas.height = Math.round(window.innerHeight * dpr);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      wide = w >= 900;
+      scale = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (w * h * scale * scale > MAX_PX) scale = Math.sqrt(MAX_PX / (w * h));
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     resize();
@@ -69,11 +78,16 @@ export default function OceanCanvas() {
       gl.uniform1f(u.T, ms / 1000);
       gl.uniform1f(u.A, top);
       gl.uniform1f(u.B, top + 0.2);
-      gl.uniform1f(u.S, dpr);
+      gl.uniform1f(u.S, scale);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
+    let last = 0;
     const loop = (ms) => {
-      if (!document.hidden) draw(ms);
+      // en PC alcanza con 30 cuadros por segundo para un agua que se mueve lento
+      if (!document.hidden && (!wide || ms - last > 32)) {
+        draw(ms);
+        last = ms;
+      }
       raf = requestAnimationFrame(loop);
     };
     if (reduce) {

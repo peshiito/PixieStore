@@ -26,13 +26,14 @@ const LAYOUT = {
 };
 
 export default function JellyField() {
-  const ref = useRef(null);
+  const farRef = useRef(null);
+  const nearRef = useRef(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // dos capas: las lejanas van en un canvas con blur por CSS (lo hace la GPU), las cercanas nítidas
+    const layers = [farRef.current, nearRef.current].map((c) => ({ c, ctx: c.getContext("2d") }));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let dpr = 1;
     let W = 0;
     let H = 0;
     let jellies = [];
@@ -40,8 +41,14 @@ export default function JellyField() {
     const measure = () => {
       W = innerWidth;
       H = innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
+      // pantallas grandes: menos densidad (las medusas son suaves, no se nota) para no castigar la PC
+      dpr = Math.min(window.devicePixelRatio || 1, W >= 900 ? 1 : 2);
+      // la capa lejana va desenfocada: alcanza con media resolución
+      layers.forEach((l, i) => {
+        l.k = i === 0 ? dpr * 0.5 : dpr;
+        l.c.width = Math.round(W * l.k);
+        l.c.height = Math.round(H * l.k);
+      });
       const wide = W >= 900;
       const scale = wide ? 1.7 : 1;
       jellies = [];
@@ -60,15 +67,16 @@ export default function JellyField() {
     };
 
     const frame = (t) => {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      for (const { ctx, k } of layers) {
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+      }
       for (const j of jellies) {
         const p = 0.82 + j.d * 0.18; // las lejanas se mueven más lento (parallax)
         const sx = j.x + Math.sin(t * 0.21 + j.phase) * j.r * 0.6;
         const sy = (j.y - scrollY) * p + (1 - p) * H * 0.5 + Math.sin(t * 0.35 + j.phase) * j.r * 0.5;
         if (sy < -j.r * 2 || sy > H + j.r * 4) continue;
-        ctx.filter = j.d < 0.4 ? "blur(1.5px)" : "none";
-        drawJelly(ctx, {
+        drawJelly(layers[j.d < 0.4 ? 0 : 1].ctx, {
           x: sx,
           y: sy,
           r: j.r,
@@ -79,24 +87,30 @@ export default function JellyField() {
           tilt: Math.sin(t * 0.3 + j.phase) * 0.12,
         });
       }
-      ctx.filter = "none";
     };
 
     measure();
-    const onResize = () => measure();
+    let pending = 0;
+    const onResize = () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        measure();
+        if (reduce) frame(0.6);
+      });
+    };
     window.addEventListener("resize", onResize);
     const ro = new ResizeObserver(onResize);
     ro.observe(document.body);
 
     let raf = 0;
     let last = 0;
-    const onScroll = () => reduce && frame(0.6);
+    const onScroll = () => frame(0.6);
     if (reduce) {
       frame(0.6);
       window.addEventListener("scroll", onScroll, { passive: true });
     } else {
       const loop = (ms) => {
-        if (ms - last > 30) {
+        if (!document.hidden && ms - last > 33) {
           frame(ms / 1000);
           last = ms;
         }
@@ -106,11 +120,17 @@ export default function JellyField() {
     }
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(pending);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  return <canvas ref={ref} className="jelly-field" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={farRef} className="jelly-field jelly-far" aria-hidden="true" />
+      <canvas ref={nearRef} className="jelly-field" aria-hidden="true" />
+    </>
+  );
 }

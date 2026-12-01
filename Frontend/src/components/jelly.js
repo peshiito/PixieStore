@@ -18,8 +18,13 @@ function gem(ctx, cx, cy, s, alpha) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(s, s);
-  ctx.shadowColor = `rgba(255,255,255,${0.9 * alpha})`;
-  ctx.shadowBlur = 24 / Math.max(0.2, s / 40);
+  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.95);
+  halo.addColorStop(0, `rgba(255,255,255,${0.75 * alpha})`);
+  halo.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.95, 0, Math.PI * 2);
+  ctx.fill();
   const g = ctx.createLinearGradient(0, -0.4, 0, 0.46);
   g.addColorStop(0, `rgba(255,255,255,${alpha})`);
   g.addColorStop(0.45, `rgba(207,226,236,${alpha})`);
@@ -29,7 +34,6 @@ function gem(ctx, cx, cy, s, alpha) {
   ctx.closePath();
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.shadowBlur = 0;
   ctx.lineWidth = 0.035;
   ctx.strokeStyle = `rgba(22,88,123,${0.55 * alpha})`;
   ctx.beginPath();
@@ -47,7 +51,7 @@ function gem(ctx, cx, cy, s, alpha) {
   ctx.restore();
 }
 
-export function drawJelly(ctx, { x, y, r, t, phase = 0, alpha = 1, diamond = false, tentacles = 12, tentLen = 2.6, armLen = 1.5, tilt = 0 }) {
+export function drawJelly(ctx, { x, y, r, t, phase = 0, alpha = 1, diamond = false, tentacles = 12, tentLen = 2.6, armLen = 1.5, tilt = 0, glow = 1.75 }) {
   const k = 0.5 + 0.5 * Math.sin(t * 1.5 + phase);
   const c = k * k; // contracción
   const bw = r * (1 - 0.13 * c);
@@ -119,13 +123,16 @@ export function drawJelly(ctx, { x, y, r, t, phase = 0, alpha = 1, diamond = fal
   bg.addColorStop(0.32, `rgba(207,226,236,${0.7 * alpha})`);
   bg.addColorStop(0.72, `rgba(132,179,206,${0.5 * alpha})`);
   bg.addColorStop(1, `rgba(22,88,123,${0.35 * alpha})`);
-  ctx.save();
-  ctx.shadowColor = `rgba(169,203,223,${0.75 * alpha})`;
-  ctx.shadowBlur = r * 0.6;
+  // halo de luz (degradado, mucho más barato que shadowBlur); `glow` = radio en múltiplos de r
+  const gR = r * glow;
+  const halo = ctx.createRadialGradient(0, -bh * 0.45, r * 0.3, 0, -bh * 0.45, gR);
+  halo.addColorStop(0, `rgba(169,203,223,${0.42 * alpha})`);
+  halo.addColorStop(1, "rgba(169,203,223,0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(-gR, -bh * 0.45 - gR, gR * 2, gR * 2);
   bell();
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.restore();
 
   // pliegues internos (las "flores" de la medusa)
   ctx.strokeStyle = `rgba(245,238,221,${0.5 * alpha})`;
