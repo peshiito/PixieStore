@@ -22,6 +22,7 @@ export default function MedusaHero() {
       </div>
 
       <div className="hero-copy container">
+        <img className="hero-logo" src="/logo-pixie-eze.webp" alt="Pixie y Eze Recargas" width="900" height="662" data-fx />
         <h1 id="hero-title" className="hero-title" data-fx>
           Los precios que buscás, <span>con la mejor tienda</span>
         </h1>

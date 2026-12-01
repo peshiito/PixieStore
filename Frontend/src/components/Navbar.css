@@ -25,17 +25,9 @@
   text-decoration: none;
 }
 .nav-logo img {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid rgba(245, 238, 221, 0.8);
-  object-fit: cover;
-}
-.nav-brand {
-  display: none;
-  font-family: var(--font-display);
-  font-size: 26px;
-  color: var(--merino);
+  width: auto;
+  height: 58px;
+  filter: drop-shadow(0 3px 8px rgba(4, 22, 34, 0.45));
 }
 .nav-pill {
   display: flex;

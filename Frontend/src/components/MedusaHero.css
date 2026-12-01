@@ -43,7 +43,7 @@
   position: relative;
   z-index: 1;
   width: var(--mw);
-  margin-bottom: calc(var(--mw) * -0.78);
+  margin-bottom: calc(var(--mw) * -0.95);
 }
 .hero-medusa .jelly {
   position: relative;
@@ -76,8 +76,15 @@
   align-items: center;
   gap: 14px;
 }
+/* logo de la marca: lo sostienen los tentáculos de la medusa */
+.hero-logo {
+  width: min(66vw, 260px);
+  height: auto;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 10px 22px rgba(4, 22, 34, 0.55));
+}
 .hero-title {
-  font-size: clamp(40px, 11vw, 84px);
+  font-size: clamp(34px, 9.6vw, 72px);
   line-height: 0.95;
   color: var(--merino);
   text-wrap: balance;
@@ -125,6 +132,12 @@
 }
 
 @media (min-width: 900px) {
+  .hero-medusa {
+    margin-bottom: calc(var(--mw) * -1);
+  }
+  .hero-logo {
+    width: 340px;
+  }
   .hero {
     padding: 76px 0 70px;
   }

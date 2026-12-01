@@ -45,7 +45,7 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 | Venice Blue | `#16587B` | Texto, botones |
 
 - Títulos: fuente burbuja (referencia: "Simple Bubble" de Sahira Studio, comercial). Por ahora una gratuita de Google Fonts parecida.
-- Logo: placeholder `assets/logo-shop-pixie.png` hasta el rediseño (será solo letras).
+- **Logo nuevo (30/11): `assets/logo-pixie-eze.png`** — letras burbuja celestes "Pixie y Eze recargas" con diamante y bolsita (fondo transparente, 2048 px). Web: `public/logo-pixie-eze.webp` (900 px, hero/pie/entregado) y `public/logo-pixie-eze-sm.webp` (menú); favicon = el diamante del logo. Nombre en textos: **"Pixie y Eze Recargas"** (antes "Pixie Store"). El logo viejo `assets/logo-shop-pixie.png` queda solo como referencia.
 - Referencias: mikasoff.store (logo en el header, estructura), gamefast.lat.
 
 ## Decisiones de diseño (Etapa 1)

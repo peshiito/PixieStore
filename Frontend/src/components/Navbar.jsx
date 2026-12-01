@@ -27,9 +27,8 @@ export default function Navbar() {
   return (
     <header className={`nav ${scrolled ? "nav-solid" : ""}`}>
       <div className="nav-inner container">
-        <Link to="/" className="nav-logo" aria-label="Pixie Store, inicio">
-          <img src="/logo.webp" alt="" width="44" height="44" />
-          <span className="nav-brand">Pixie Store</span>
+        <Link to="/" className="nav-logo" aria-label="Pixie y Eze Recargas, inicio">
+          <img src="/logo-pixie-eze-sm.webp" alt="" width="260" height="191" />
         </Link>
         <nav className="nav-pill glass" aria-label="Principal">
           <NavLink to="/" end className={() => (pathname === "/" ? "active" : "")}>

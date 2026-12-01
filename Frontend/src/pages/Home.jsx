@@ -154,7 +154,7 @@ const PERKS = [
 
 function Perks() {
   return (
-    <section className="perks" aria-label="Por qué Pixie Store">
+    <section className="perks" aria-label="Por qué Pixie y Eze">
       <ul className="container perk-list">
         {PERKS.map((pk) => (
           <li key={pk.title} className="perk" data-fx>
@@ -175,7 +175,7 @@ const FAQ = [
   { q: "¿Cuánto tarda en llegar?", a: "Normalmente entre 1 y 3 minutos después de que se confirma el pago. Podés seguir el estado con tu número de pedido." },
   { q: "¿Qué pasa si puse mal el ID?", a: "Escribinos por WhatsApp con tu número de pedido antes de que se acredite y lo revisamos con vos." },
   { q: "¿Cómo pago?", a: "Por ahora con Chytapay. Pronto vamos a sumar más medios de pago." },
-  { q: "¿Necesito darles mi contraseña?", a: "No, nunca. Solo usamos tu ID de jugador para mandar la recarga. Si alguien te pide la contraseña, no es Pixie Store." },
+  { q: "¿Necesito darles mi contraseña?", a: "No, nunca. Solo usamos tu ID de jugador para mandar la recarga. Si alguien te pide la contraseña, no somos nosotros." },
 ];
 
 function Faq() {
@@ -237,11 +237,8 @@ export default function Home() {
       <footer className="footer">
         <div className="container footer-in">
           <div className="footer-brand">
-            <img src="/logo.webp" alt="" width="48" height="48" />
-            <span>
-              <strong>Pixie Store</strong>
-              <small>Diamantes para Free Fire, directo a tu ID.</small>
-            </span>
+            <img src="/logo-pixie-eze.webp" alt="Pixie y Eze Recargas" width="900" height="662" loading="lazy" />
+            <small>Diamantes para Free Fire, directo a tu ID.</small>
           </div>
           <nav className="footer-cols" aria-label="Pie de página">
             <div>
@@ -272,7 +269,7 @@ export default function Home() {
             </span>
           </div>
           <p className="footer-legal">
-            © 2026 Pixie Store. No estamos afiliados a Garena ni a Free Fire; las marcas son de sus dueños.
+            © 2026 Pixie y Eze Recargas. No estamos afiliados a Garena ni a Free Fire; las marcas son de sus dueños.
           </p>
         </div>
       </footer>

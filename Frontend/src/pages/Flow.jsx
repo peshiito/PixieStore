@@ -159,15 +159,15 @@ export function Delivered() {
   if (!order) return <Missing />;
   return (
     <main className="flow container delivered">
-      <div className="art-frame">
-        <img src="/logo.webp" alt="Logo de Pixie Store" width="256" height="256" />
+      <div className="art-frame art-logo">
+        <img src="/logo-pixie-eze.webp" alt="Logo de Pixie y Eze Recargas" width="900" height="662" />
         <p className="art-note">Acá va la comisión del personaje</p>
         <span className="art-badge">
           <Icon name="check" size={14} stroke={3} /> Pedido entregado
         </span>
       </div>
       <div className="delivered-copy">
-        <h1 className="flow-title">¡Gracias por confiar en Pixie!</h1>
+        <h1 className="flow-title">¡Gracias por confiar en Pixie y{"\u00a0"}Eze!</h1>
         <p className="flow-sub">
           Tus {fmtAmount(order.amount)} diamantes ya están en la cuenta {order.playerId}. Que los disfrutes, y cuando quieras volver,
           tus datos te esperan.
