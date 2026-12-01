@@ -161,6 +161,7 @@ export function Delivered() {
     <main className="flow container delivered">
       <div className="art-free">
         <span className="art-glow" aria-hidden="true" />
+        <img className="art-echo" src="/personaje.webp" alt="" aria-hidden="true" width="1000" height="1007" />
         <img src="/personaje.webp" alt="El personaje de Pixie y Eze" width="1000" height="1007" />
         <span className="art-badge">
           <Icon name="check" size={14} stroke={3} /> Pedido entregado
