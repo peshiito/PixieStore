@@ -8,6 +8,7 @@ export default function MedusaHero() {
       <div className="hero-rays" aria-hidden="true" />
       <div className="hero-art" data-fx>
         <span className="hero-glow" aria-hidden="true" />
+        <img className="hero-echo" src="/personaje.webp" alt="" aria-hidden="true" width="1000" height="1007" />
         <img src="/personaje.webp" alt="El personaje de Pixie y Eze" width="1000" height="1007" fetchPriority="high" />
       </div>
 

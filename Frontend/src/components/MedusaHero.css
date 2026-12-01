@@ -56,6 +56,26 @@
   mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 66%, transparent 97%);
   filter: drop-shadow(0 18px 34px rgba(4, 22, 34, 0.5));
 }
+/* El "reflejo" del arte original (igual que en el agradecimiento): copia grande, corrida y con trama de puntitos */
+.hero-art img.hero-echo {
+  position: absolute;
+  left: 22%;
+  top: -10%;
+  width: 135%;
+  max-width: none;
+  opacity: 0.34;
+  filter: saturate(0.6) brightness(1.5);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 40%, transparent 78%),
+    radial-gradient(circle, #000 1.5px, transparent 2.1px);
+  -webkit-mask-size: 100% 100%, 5px 5px;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 40%, transparent 78%),
+    radial-gradient(circle, #000 1.5px, transparent 2.1px);
+  mask-size: 100% 100%, 5px 5px;
+  mask-composite: intersect;
+}
 .hero-glow {
   position: absolute;
   left: 50%;
