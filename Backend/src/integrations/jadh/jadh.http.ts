@@ -43,7 +43,12 @@ export async function jadhRequest<T>(
   }
   const data = schema.safeParse(json);
   if (!data.success) {
-    throw new JadhError('unknown_outcome', res.status, 'INVALID_RESPONSE', 'Respuesta inesperada de JADH');
+    throw new JadhError(
+      'unknown_outcome',
+      res.status,
+      'INVALID_RESPONSE',
+      'Respuesta inesperada de JADH',
+    );
   }
   return { status: res.status, data: data.data };
 }

@@ -12,14 +12,18 @@ const orderResponse = z.preprocess(
 
 /** Endpoints que la documentación que tenemos no detalla todavía. */
 const notDocumented = (what: string) => () =>
-  Promise.reject(new JadhError('invalid', 0, 'NOT_DOCUMENTED', `Falta la documentación de ${what}`));
+  Promise.reject(
+    new JadhError('invalid', 0, 'NOT_DOCUMENTED', `Falta la documentación de ${what}`),
+  );
 
 /** Cliente real de JADH Store (https://jadh.co/api/v1). */
 export function createHttpJadhClient(config: JadhHttpConfig): JadhClient {
   return {
     mode: 'live',
-    getBalance: async () => (await jadhRequest(config, 'GET', '/balance', jadhBalanceSchema)).data.user.balance,
-    getProducts: async () => (await jadhRequest(config, 'GET', '/products', jadhProductsSchema)).data.products,
+    getBalance: async () =>
+      (await jadhRequest(config, 'GET', '/balance', jadhBalanceSchema)).data.user.balance,
+    getProducts: async () =>
+      (await jadhRequest(config, 'GET', '/products', jadhProductsSchema)).data.products,
     verifyName: notDocumented('POST /verify-name'),
     recharge: async (input) => {
       const { status, data } = await jadhRequest(config, 'POST', '/recharge', orderResponse, {

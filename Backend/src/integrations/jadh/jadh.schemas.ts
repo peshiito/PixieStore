@@ -31,7 +31,13 @@ export const jadhProductsSchema = z.object({
   products: z.array(jadhProductSchema),
 });
 
-export const JADH_ORDER_STATUS = ['en_cola', 'procesando', 'en_revision', 'completada', 'fallida'] as const;
+export const JADH_ORDER_STATUS = [
+  'en_cola',
+  'procesando',
+  'en_revision',
+  'completada',
+  'fallida',
+] as const;
 
 /** Orden de JADH. El formato exacto falta en la documentación: se aceptan campos de más. */
 export const jadhOrderSchema = z
@@ -45,7 +51,12 @@ export const jadhOrderSchema = z
   .loose();
 
 export const jadhErrorBodySchema = z
-  .object({ ok: z.boolean().optional(), error: z.string().optional(), error_code: z.string().optional(), code: z.string().optional() })
+  .object({
+    ok: z.boolean().optional(),
+    error: z.string().optional(),
+    error_code: z.string().optional(),
+    code: z.string().optional(),
+  })
   .loose();
 
 export type JadhProduct = z.infer<typeof jadhProductSchema>;

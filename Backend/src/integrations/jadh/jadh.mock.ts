@@ -28,16 +28,31 @@ export function createMockJadhClient(startBalance = 100): JadhClient {
       const known = byExternal.get(input.externalOrderId);
       if (known) return { httpStatus: 200, order: orders.get(known) as JadhOrder }; // idempotencia
       const scenario = mockScenario(input.playerId);
-      if (scenario === 'invalid') throw new JadhError('invalid', 422, 'INVALID_PLAYER_ID', 'ID inválido');
-      const price = MOCK_PRODUCTS.flatMap((p) => p.packages).find((k) => k.package_id === input.packageId)?.price ?? 1;
+      if (scenario === 'invalid')
+        throw new JadhError('invalid', 422, 'INVALID_PLAYER_ID', 'ID inválido');
+      const price =
+        MOCK_PRODUCTS.flatMap((p) => p.packages).find((k) => k.package_id === input.packageId)
+          ?.price ?? 1;
       if (scenario === 'no_balance' || balance < price) {
-        throw new JadhError('insufficient_balance', 402, 'INSUFFICIENT_BALANCE', 'Saldo insuficiente');
+        throw new JadhError(
+          'insufficient_balance',
+          402,
+          'INSUFFICIENT_BALANCE',
+          'Saldo insuficiente',
+        );
       }
       balance -= price;
       const id = `MOCK-${++seq}`;
-      const final = scenario === 'fail' ? 'fallida' : scenario === 'review' ? 'en_revision' : 'completada';
+      const final =
+        scenario === 'fail' ? 'fallida' : scenario === 'review' ? 'en_revision' : 'completada';
       const instant = scenario === 'ok';
-      const order = { order_id: id, external_order_id: input.externalOrderId, status: instant ? final : 'procesando', checks: 0, final } as const;
+      const order = {
+        order_id: id,
+        external_order_id: input.externalOrderId,
+        status: instant ? final : 'procesando',
+        checks: 0,
+        final,
+      } as const;
       orders.set(id, { ...order });
       byExternal.set(input.externalOrderId, id);
       if (final === 'fallida' && instant) balance += price;
