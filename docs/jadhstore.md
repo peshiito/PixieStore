@@ -86,3 +86,8 @@ Además hay otros juegos (Bloodstrike, Mobile Legends, Honor of Kings, PUBG, Mar
 - Probar solo lectura (`/balance`, `/products`, `/verify-name` cuando sepamos el formato). **No llamar a `/recharge` sin permiso explícito.**
 - Guardar en nuestra base cada orden enviada con su `external_order_id` y la respuesta completa.
 - Un pedido del cliente con varios paquetes = varias órdenes (una por paquete), cada una con `external_order_id` propio (ej. `AB790-803-1`).
+
+## Estado de la integración (3/12/2026)
+- Etapas A–D listas y probadas contra el **JADH simulado** (`JADH_MODE=mock`): pedidos, verificación del ID, recarga automática con cola, seguimiento, reintentos idempotentes y todos los estados (al toque, 202 lenta, revisión, fallida, sin saldo, ID inválido). Código en `Backend/src/integrations/jadh/` y `Backend/src/modules/fulfillment/`.
+- Con el JADH real solo se probó lectura (`npm run jadh:check`).
+- **Etapa E (primera recarga real) bloqueada hasta tener:** formato de `/verify-name`, ruta de consulta de una orden, confirmación del producto para Argentina y **permiso explícito** para gastar saldo. Sin `/verify-name` el motor no recarga (por seguridad, nunca se recarga un ID sin verificar).

@@ -11,6 +11,7 @@ const order = {
   diamonds: 110,
   totalArs: 1200,
   status: 'PENDIENTE' as const,
+  isDemo: false,
   paidAt: new Date(),
   deliveredAt: null,
   createdAt: new Date('2026-12-01T10:00:00Z'),

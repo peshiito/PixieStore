@@ -24,17 +24,19 @@ const SAMPLES: { code: string; pack: string; status: OrderStatus; daysAgo: numbe
 ];
 
 async function main(): Promise<void> {
+  const production = process.env['NODE_ENV'] === 'production';
   for (const [i, p] of PACKAGES.entries()) {
     const data = { ...p, sortOrder: i, jadhProductId: 63, popular: p.popular ?? false };
     await prisma.package.upsert({ where: { id: p.id }, create: data, update: data });
   }
-  for (const s of SAMPLES) {
+  // Los pedidos de muestra nunca van a la base real.
+  for (const s of production ? [] : SAMPLES) {
     const pack = PACKAGES.find((p) => p.id === s.pack);
     if (!pack) throw new Error(`Falta el paquete ${s.pack}`);
     const createdAt = new Date(Date.now() - s.daysAgo * 86_400_000);
     await prisma.order.upsert({
       where: { code: s.code },
-      update: { status: s.status },
+      update: { status: s.status, isDemo: true },
       create: {
         code: s.code,
         name: 'Pedido de muestra',
@@ -43,6 +45,7 @@ async function main(): Promise<void> {
         diamonds: pack.diamonds,
         totalArs: pack.priceArs,
         status: s.status,
+        isDemo: true,
         createdAt,
         paidAt: s.status === 'REVISION' ? null : createdAt,
         deliveredAt: s.status === 'ENTREGADO' ? createdAt : null,

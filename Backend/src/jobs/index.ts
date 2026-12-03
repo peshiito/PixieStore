@@ -1,6 +1,8 @@
 import { env } from '../config/env.js';
 import { scheduleJob } from '../lib/scheduler.js';
 import { deliverFakeOrders } from '../modules/fulfillment/fake-fulfillment.js';
+import { kickJadhFulfillment } from '../modules/fulfillment/jadh-fulfillment.js';
+import { onOrderPaid } from '../modules/fulfillment/fulfillment-trigger.js';
 import { syncJadhCatalog } from '../modules/providers/jadh-catalog.js';
 import { refreshJadhBalance } from '../modules/providers/jadh-balance.js';
 
@@ -12,7 +14,12 @@ export function startJobs(): () => void {
     scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance()),
     ...(env.FULFILLMENT_MODE === 'fake'
       ? [scheduleJob('fake-fulfillment', 2000, () => deliverFakeOrders())]
-      : []),
+      : [
+          // Recarga automática con JADH (real o simulado según JADH_MODE).
+          scheduleJob('jadh-fulfillment', 5000, () => kickJadhFulfillment()),
+          // Al pagarse un pedido no se espera al próximo ciclo.
+          onOrderPaid(() => void kickJadhFulfillment().catch(() => undefined)),
+        ]),
   ];
   return () => stops.forEach((stop) => stop());
 }

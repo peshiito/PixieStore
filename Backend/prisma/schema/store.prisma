@@ -45,6 +45,8 @@ model Order {
   diamonds    Int
   totalArs    Int
   status      OrderStatus     @default(PAGO)
+  /// Pedido de muestra (pantallas de seguimiento y error). El motor de recargas NUNCA lo toca.
+  isDemo      Boolean         @default(false)
   paidAt      DateTime?
   deliveredAt DateTime?
   createdAt   DateTime        @default(now())
