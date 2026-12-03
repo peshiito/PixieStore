@@ -373,24 +373,39 @@ export function Track() {
                 : "No encontramos pedidos con ese dato."}
           </p>
           <ul className="history">
-            {results.map((o) => (
-              <li key={o.code}>
-                <Link to={o.status === "entregado" ? `/entregado/${o.code}` : `/pedido/${o.code}`} className="history-row">
+            {results.map((o) => {
+              const row = (
+                <>
                   <span className={`h-ic ${o.status !== "entregado" ? "live" : ""}`} aria-hidden="true">
                     <Icon name={o.status === "entregado" ? "check" : "loader"} size={18} />
                   </span>
                   <span className="h-txt">
-                    <strong>{o.code}</strong>
+                    <strong>{o.code || o.ref}</strong>
                     <small>
                       {fmtAmount(o.amount)} diamantes · {shortDate(o.createdAt)}
                     </small>
                   </span>
                   <span className={`h-pill ${o.status === "entregado" ? "" : "live"}`}>{label[o.status]}</span>
-                  <Icon name="chevronR" size={18} />
-                </Link>
-              </li>
-            ))}
+                </>
+              );
+              // Por ID de jugador el código viene enmascarado (el ID es público): no abre el pedido.
+              return (
+                <li key={o.code || `${o.ref}-${o.createdAt}`}>
+                  {o.code ? (
+                    <Link to={o.status === "entregado" ? `/entregado/${o.code}` : `/pedido/${o.code}`} className="history-row">
+                      {row}
+                      <Icon name="chevronR" size={18} />
+                    </Link>
+                  ) : (
+                    <div className="history-row">{row}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
+          {mode === "id" && results.length > 0 && (
+            <p className="flow-note">Por seguridad, para ver el detalle de un pedido buscalo con su número completo.</p>
+          )}
         </section>
       )}
       <Seaweed side="right" height={190} className="flow-weed" />

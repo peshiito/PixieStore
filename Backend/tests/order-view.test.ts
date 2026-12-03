@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toOrderView } from '../src/modules/orders/order-view.js';
+import { toOrderSummary, toOrderView } from '../src/modules/orders/order-view.js';
 
 const order = {
   id: 1,
@@ -27,5 +27,15 @@ describe('vista pública del pedido', () => {
 
   it('manda el estado en minúsculas como espera el frontend', () => {
     expect(toOrderView(order).status).toBe('pendiente');
+  });
+});
+
+describe('historial por ID de jugador', () => {
+  it('no deja ver el código completo (que abre el pedido) ni datos privados', () => {
+    const json = JSON.stringify(toOrderSummary(order));
+    expect(json).not.toContain('AB790-803');
+    expect(json).not.toContain('Nombre Privado');
+    expect(json).not.toContain('1199998888');
+    expect(toOrderSummary(order).ref).toBe('AB•••-••3');
   });
 });

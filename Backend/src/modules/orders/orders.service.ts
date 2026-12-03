@@ -3,7 +3,7 @@ import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { generateOrderCode } from './order-code.js';
 import type { CreateOrderInput } from './orders.schemas.js';
-import { toOrderView, type OrderView } from './order-view.js';
+import { toOrderSummary, toOrderView, type OrderSummary, type OrderView } from './order-view.js';
 
 const withLines = { lines: true } as const;
 
@@ -50,13 +50,12 @@ export async function getOrder(code: string): Promise<OrderView> {
   return toOrderView(order);
 }
 
-/** Historial por ID de jugador (últimos 20). */
-export async function ordersByPlayer(playerId: string): Promise<OrderView[]> {
+/** Historial por ID de jugador (últimos 20), sin códigos completos ni datos privados. */
+export async function ordersByPlayer(playerId: string): Promise<OrderSummary[]> {
   const rows = await prisma.order.findMany({
     where: { playerId },
     orderBy: { createdAt: 'desc' },
     take: 20,
-    include: withLines,
   });
-  return rows.map(toOrderView);
+  return rows.map(toOrderSummary);
 }
