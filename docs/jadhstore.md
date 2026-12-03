@@ -1,23 +1,88 @@
-# JADH Store — proveedor de recargas (Etapa 5)
+# JADH Store — API del proveedor de recargas (Etapa 5)
 
-Estado al 3/12/2026: **sin documentación todavía; no se hizo ninguna compra ni llamada de compra.**
+Fuente: documentación del panel de JADH (pegada por el usuario el 3/12/2026). Probado el 3/12 **solo con endpoints de lectura** (`/balance` y `/products`): responden bien con nuestra clave. **No se hizo ninguna recarga.**
 
-## Lo que sabemos
-- El cliente pasó una **clave de API** (prefijo `jadh_`). Está en `PixieShop/.env` como `JADH_API_KEY` (archivo ignorado por Git: el repo es público, **nunca** subir la clave).
-- El sitio del proveedor es **`https://jadh.shop`** (el dominio resuelve a `187.124.230.146`). `jadhstore.com` no existe.
-- Desde nuestra conexión **`jadh.shop` no responde** (timeout en 443 y 80). Posibles causas: caído, o solo acepta IPs habilitadas (como RecargasAmérica, que tiene `IP_NOT_ALLOWED`).
-- No hay documentación pública de la API en internet.
+- **URL base:** `https://jadh.co/api/v1` (solo HTTPS). Ojo: no es `jadh.shop` (ese es el sitio web, que además no responde desde acá).
+- **Auth:** header `X-API-Key: <clave>` (también acepta `Authorization: Bearer <clave>`). La clave está en `PixieShop/.env` como `JADH_API_KEY` (ignorado por Git; **nunca** subirla: el repo es público). Va solo en el backend.
+- La API usa **el mismo saldo y precios** que la cuenta en la web. Los precios del catálogo son de costo (moneda de la cuenta, aparentemente USD): **no copiarlos al repo**.
 
-## Referencia encontrada (no oficial)
-Un proyecto público (`github.com/leomarbriceno25-a11y/gamersrevender`, archivo `jadh_api.py`) se integra con `jadh.shop` **sin API**: inicia sesión con email/contraseña (`POST /login`) y compra **pines** de Free Fire (`POST /purchase` con `item_id` y `package_id`, ej. ítem 32 = "freefire-chile", paquetes 150–155 para 100–5000 diamantes) leyendo los códigos de la página de confirmación. Eso es scraping: **no lo usamos**. Sirve solo para saber que JADH vende Free Fire (al menos como pines) y que hay paquetes por ID.
+## Endpoints
 
-## Qué falta pedir al proveedor / a Ezequiel
-1. La documentación de la API (URL base, cómo se manda la clave, endpoints).
-2. Si hay que habilitar la IP del servidor (lista blanca).
-3. Si la recarga es **directa por ID de jugador** o por **pines** (código que después se canjea). Cambia el flujo de entrega.
-4. Endpoints de solo lectura para probar sin gastar: saldo, catálogo/precios, consultar estado de un pedido, validar ID.
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/balance` | `{ ok, user: { user_id, name, balance } }` |
+| GET | `/products` | Catálogo habilitado para la cuenta, con nuestro precio de costo. `products[]`: `product_id`, `name`, `slug`, `category`, `mode`, `fields[]`, `packages[]` (`package_id`, `name`, `price`, `available`, `stock?`) |
+| POST | `/verify-name` | Verificar el ID de jugador **antes** de recargar (límite 15/min). Formato del cuerpo: pendiente de documentación |
+| POST | `/recharge` | Crea una orden (ver abajo). **Gasta saldo** |
+| GET | estado de una orden | Ruta pendiente de documentación. Consultar cada 2–3 s como mínimo |
 
-## Reglas al integrar (Etapa 5)
-- La clave va solo en el backend (variable de entorno), nunca en el frontend.
-- Probar primero solo endpoints de lectura. **No comprar nada** sin permiso explícito.
-- Guardar en nuestra base cada pedido al proveedor con su respuesta completa e idempotencia (ver `../StarPage/docs/recargasamerica-api.md` como modelo).
+`mode`: `"id"` recarga directa a un ID de jugador · `"pin"` entrega códigos · `"solicitud"` lo procesa un operador.
+`fields` dice qué mandar. `player_id2` (zona/servidor) es obligatorio si aparece. Un campo con `options` solo acepta uno de sus `value`. Un campo `fields.clave` va dentro del objeto `fields`. `available: false` = sin stock o pausado → la recarga se rechaza.
+
+### POST /recharge
+| Campo | Tipo | Requerido | Notas |
+|---|---|---|---|
+| `package_id` | number | Sí | del catálogo |
+| `product_id` | number | Recomendado | valida que el paquete sea de ese producto |
+| `player_id` | string | en `mode: "id"` | solo números, 5–20 dígitos |
+| `player_id2` | string | si el producto lo pide | zona/servidor |
+| `quantity` | number | No | solo `pin`, 1–20 |
+| `external_order_id` | string | **Siempre** | nuestra referencia única (letras, números, `_ . : -`, máx. 64). Da idempotencia: reintentar con el mismo valor devuelve la orden original sin cobrar dos veces. Usar nuestro código de pedido (`AB790-803`) |
+| `fields` | object | en `solicitud` | |
+| `wait` | boolean | No | `false` = 202 inmediato sin esperar |
+
+Respuesta: si termina en menos de 8 s → **200** con el resultado; si no → **202** y se consulta el estado. **Nunca reenviar una orden que recibió 202.** Saldo insuficiente (contando lo que ya está en cola) → **402**.
+
+## Cómo funciona la cola
+- Cada recarga entra a una cola y se procesa en orden. Las recargas por ID del mismo juego van **de a una por cuenta**.
+- El saldo se descuenta cuando la orden sale de la cola. Si falla, se **reembolsa solo**.
+- Tiempo máximo en cola: 15 min (después se cancela sin cobro).
+
+## Estados de una orden → nuestros estados
+| JADH | Significado | En Pixie y Eze |
+|---|---|---|
+| `en_cola` | esperando turno, todavía sin cobrar | Pedido pendiente |
+| `procesando` | en proceso con el proveedor | Pedido pendiente |
+| `en_revision` | el proveedor no confirmó; se revisa a mano y termina en completada o fallida. **No reenviar** | Entrega demorada (`demorado`) |
+| `completada` | entregada | Pedido entregado |
+| `fallida` | no se hizo; ver `error_code`; si se cobró, `refunded: true` | Revisar: reintentar o devolver el dinero al cliente |
+
+## Límites (por cuenta salvo que diga IP)
+| Límite | Valor |
+|---|---|
+| Solicitudes totales | 60/min |
+| Recargas (`POST /recharge`) | 20/min |
+| Órdenes en cola o en proceso | 30 a la vez |
+| Solicitudes simultáneas | 3 |
+| Recargas con ID inválido | 10 cada 10 min → **pausa las recargas por ID de la cuenta** |
+| Verificación de nombre | 15/min |
+| Por IP | 120/min |
+| Autenticación fallida | 20 cada 5 min por IP → bloqueo temporal |
+| Cuerpo | 4096 bytes JSON |
+
+Al pasarse: **429** con `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`.
+⚠️ Como 10 IDs inválidos pausan toda la cuenta, **siempre** llamar a `/verify-name` antes de `/recharge` y no dejar pasar IDs que no verifiquen.
+
+## Catálogo de Free Fire (3/12/2026)
+Los 6 paquetes de la tienda (110, 341, 572, 1166, 2398, 6160) existen en JADH. Productos de Free Fire disponibles:
+
+| product_id | Nombre | mode | package_id (110 → 6160) |
+|---|---|---|---|
+| 63 | Freefire Automático | id | 314, 315, 316, 317, 318, 319 |
+| 59 | Freefire Latam | id | 277, 278, 279, 280, 281, 282 (+ Pase Booyah, tarjetas semanal/mensual, pases de nivel) |
+| 57 | Freefire Recargas Directas | id | 269–274 (100+10, 310+31, 520+52, 1060+106, 2160+218, 5600+560) |
+| 55 | Freefire Paquetes | id | 262 Tarjeta Semanal, 263 Tarjeta Mensual |
+| 32 | Freefire Chile | **pin** | 150–155 (códigos, con stock) |
+
+Además hay otros juegos (Bloodstrike, Mobile Legends, Honor of Kings, PUBG, Marvel Rivals, Arena Breakout) y gift cards (Netflix, Nintendo, Razer, Roblox, Steam).
+
+## Pendiente de confirmar con el proveedor
+1. **Cuál producto de Free Fire sirve para cuentas de Argentina** (región/servidor): "Automático" (63), "Latam" (59) o "Recargas Directas" (57). Diferencias entre los tres.
+2. Formato de `POST /verify-name` y ruta para consultar una orden.
+3. Moneda de los precios y del saldo.
+4. Si hay que habilitar la IP del servidor.
+
+## Reglas al integrar
+- Probar solo lectura (`/balance`, `/products`, `/verify-name` cuando sepamos el formato). **No llamar a `/recharge` sin permiso explícito.**
+- Guardar en nuestra base cada orden enviada con su `external_order_id` y la respuesta completa.
+- Un pedido del cliente con varios paquetes = varias órdenes (una por paquete), cada una con `external_order_id` propio (ej. `AB790-803-1`).

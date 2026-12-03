@@ -12,7 +12,7 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 - Diseño: primero **Pencil** (`pixie-store.pen`, solo vía MCP `pencil`; exports en `design/exports/`); si no convence, **Stitch**.
 
 ## Proveedor de recargas: JADH Store
-- Notas en `docs/jadhstore.md`. Sitio `https://jadh.shop`. Clave en `.env` (`JADH_API_KEY`, ignorado por Git; **nunca** subirla, el repo es público). Sin documentación todavía. **No comprar nada** sin permiso explícito del usuario; probar solo endpoints de lectura.
+- Referencia completa en `docs/jadhstore.md`. API `https://jadh.co/api/v1`, header `X-API-Key`. Clave en `.env` (`JADH_API_KEY`, ignorado por Git; **nunca** subirla, el repo es público; tampoco precios de costo ni el nombre del titular). **No llamar a `POST /recharge` sin permiso explícito**; solo lectura (`/balance`, `/products`). Siempre `external_order_id` = nuestro código de pedido y `/verify-name` antes de recargar (10 IDs inválidos pausan la cuenta).
 
 ## Etapas
 1. Diseño de pantallas (Pencil) ✔
