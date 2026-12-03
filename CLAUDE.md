@@ -11,6 +11,9 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 - En tareas de diseño/UI cargar las skills de diseño (`impeccable`, `frontend-design`, `emil-design-eng`, `apple-design`, `ui-ux-pro-max`, `web-interface-guidelines`, etc.).
 - Diseño: primero **Pencil** (`pixie-store.pen`, solo vía MCP `pencil`; exports en `design/exports/`); si no convence, **Stitch**.
 
+## Proveedor de recargas: JADH Store
+- Notas en `docs/jadhstore.md`. Sitio `https://jadh.shop`. Clave en `.env` (`JADH_API_KEY`, ignorado por Git; **nunca** subirla, el repo es público). Sin documentación todavía. **No comprar nada** sin permiso explícito del usuario; probar solo endpoints de lectura.
+
 ## Etapas
 1. Diseño de pantallas (Pencil) ✔
 2. Frontend de la tienda ← siguiente
