@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
 import { PACKS } from "../data/catalog";
+import { api } from "../lib/api";
 
 const StoreContext = createContext(null);
 
@@ -40,28 +41,28 @@ function cartReducer(state, action) {
   }
 }
 
-const newOrderCode = () => {
-  const L = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const pick = () => L[Math.floor(Math.random() * L.length)];
-  const n = (d) => String(Math.floor(Math.random() * 10 ** d)).padStart(d, "0");
-  return `${pick()}${pick()}${n(3)}-${n(3)}`;
-};
-
 export function StoreProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, {});
   const [cartOpen, setCartOpen] = useState(false);
   const [buyer, setBuyerState] = useState(() => safeRead("pixie.buyer", null));
-  const [orders, setOrders] = useState(() => safeRead("pixie.orders", []));
+  // Paquetes y precios del servidor; los de catalog.js son solo el respaldo mientras cargan.
+  const [packs, setPacks] = useState(PACKS);
 
-  useEffect(() => safeWrite("pixie.orders", orders), [orders]);
+  useEffect(() => {
+    api("/packages")
+      .then(setPacks)
+      .catch(() => {
+        /* sin API: quedan los de respaldo */
+      });
+  }, []);
 
   const items = useMemo(
     () =>
       Object.entries(cart).map(([id, qty]) => {
-        const pack = PACKS.find((p) => p.id === id);
-        return { ...pack, qty };
-      }),
-    [cart],
+        const pack = packs.find((p) => p.id === id);
+        return pack ? { ...pack, qty } : null;
+      }).filter(Boolean),
+    [cart, packs],
   );
   const count = items.reduce((s, i) => s + i.qty, 0);
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
@@ -72,23 +73,15 @@ export function StoreProvider({ children }) {
     safeWrite("pixie.buyer", remember ? data : null);
   };
 
-  const placeOrder = (data) => {
-    const order = {
-      code: newOrderCode(),
-      playerId: data.playerId,
-      name: data.name,
-      amount: diamonds,
-      total,
-      items: items.map(({ id, amount, qty }) => ({ id, amount, qty })),
-      date: "Hoy",
-      status: "pago",
-    };
-    setOrders((o) => [order, ...o]);
+  /** Crea el pedido en el servidor (que calcula el precio) y vacía el carrito. */
+  const placeOrder = async (data) => {
+    const order = await api("/orders", {
+      method: "POST",
+      body: { ...data, items: items.map(({ id, qty }) => ({ id, qty })) },
+    });
     dispatch({ type: "clear" });
     return order;
   };
-
-  const updateOrder = (code, patch) => setOrders((o) => o.map((x) => (x.code === code ? { ...x, ...patch } : x)));
 
   const value = {
     items,
@@ -101,9 +94,8 @@ export function StoreProvider({ children }) {
     setCartOpen,
     buyer,
     rememberBuyer,
-    orders,
+    packs,
     placeOrder,
-    updateOrder,
   };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

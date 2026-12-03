@@ -34,6 +34,8 @@ export function CartSheet() {
   const [form, setForm] = useState({ name: "", phone: "", playerId: "" });
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const sheetRef = useRef(null);
   const nav = useNavigate();
 
@@ -58,8 +60,9 @@ export function CartSheet() {
   if (!cartOpen) return null;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const err = {};
     if (!form.name.trim()) err.name = "Escribí tu nombre.";
     if (form.phone.replace(/\D/g, "").length < 8) err.phone = "Revisá el teléfono: faltan números.";
@@ -67,9 +70,25 @@ export function CartSheet() {
     setErrors(err);
     if (Object.keys(err).length) return;
     rememberBuyer(form, remember);
-    const order = placeOrder(form);
-    setCartOpen(false);
-    nav(`/pago/${order.code}`);
+    setSending(true);
+    setSendError("");
+    try {
+      const order = await placeOrder(form);
+      setCartOpen(false);
+      nav(`/pago/${order.code}`);
+    } catch (err) {
+      setSendError(
+        err.code === "NETWORK"
+          ? "No pudimos conectarnos. Revisá tu internet y probá de nuevo."
+          : err.code === "PACKAGE_UNAVAILABLE"
+            ? "Uno de los paquetes se quedó sin stock. Sacalo del carrito y probá de nuevo."
+            : err.code === "RATE_LIMITED"
+              ? "Hiciste muchos pedidos seguidos. Esperá un minuto y probá de nuevo."
+              : "No pudimos crear el pedido. Probá de nuevo en unos segundos.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -168,8 +187,13 @@ export function CartSheet() {
               <span>Total</span>
               <strong>{money(total)}</strong>
             </div>
-            <button className="btn btn-dark sheet-pay" type="submit">
-              <Icon name="lock" size={17} /> Pagar {money(total)}
+            {sendError && (
+              <p className="sheet-error" role="alert">
+                {sendError}
+              </p>
+            )}
+            <button className="btn btn-dark sheet-pay" type="submit" disabled={sending} aria-busy={sending}>
+              <Icon name={sending ? "loader" : "lock"} size={17} /> {sending ? "Creando tu pedido…" : `Pagar ${money(total)}`}
             </button>
             <p className="sheet-safe">
               <Icon name="shield" size={14} /> Pago seguro con Chytapay

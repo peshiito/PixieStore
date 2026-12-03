@@ -1,4 +1,4 @@
-// Datos de ejemplo hasta que exista el backend (Etapa 3). No son precios reales.
+// Respaldo mientras cargan los paquetes del servidor (GET /api/packages). Precios de ejemplo.
 export const PACKS = [
   { id: "110", amount: 110, price: 1200 },
   { id: "341", amount: 341, price: 3500 },
@@ -16,13 +16,6 @@ export const REVIEWS = [
   { id: 5, name: "Tomi L.", stars: 5, pack: 2398, text: "La mejor página para cargar, rápida y simple." },
 ];
 
-export const SAMPLE_ORDERS = [
-  { code: "AB771-244", playerId: "1234567890", amount: 341, total: 3500, date: "12 nov", status: "entregado" },
-  { code: "AB702-118", playerId: "1234567890", amount: 110, total: 1200, date: "28 oct", status: "entregado" },
-  // Ejemplos de pedidos con problemas, para ver las pantallas de error
-  { code: "AB805-331", playerId: "1234567890", amount: 572, total: 5800, date: "Hoy", status: "revision" },
-  { code: "AB806-412", playerId: "1234567890", amount: 1166, total: 11500, date: "Hoy", status: "demorado" },
-];
 
 export const money = (n) => "$ " + n.toLocaleString("es-AR");
 export const fmtAmount = (n) => n.toLocaleString("es-AR");

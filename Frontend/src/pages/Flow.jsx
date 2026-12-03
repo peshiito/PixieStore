@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../state/store";
-import { SAMPLE_ORDERS, fmtAmount, money } from "../data/catalog";
+import { fmtAmount, money } from "../data/catalog";
+import { api, shortDate } from "../lib/api";
 import Icon, { Star } from "../components/Icon";
 import { Seaweed } from "../components/Seaweed";
 import Jelly from "../components/Jelly";
-import { OrderIssue, OrderMissing } from "./Errors";
+import { OrderIssue, OrderMissing, ServerError } from "./Errors";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -19,19 +19,61 @@ function Medusa({ say, wink }) {
   );
 }
 
-function useOrder() {
+// Estados que todavía pueden cambiar: mientras tanto se vuelve a consultar el pedido.
+const LIVE = ["pago", "pendiente", "revision", "demorado"];
+
+/** Trae el pedido del servidor. Con `poll`, lo vuelve a pedir cada 3 s mientras siga en curso. */
+function useOrder({ poll = false } = {}) {
   const { code } = useParams();
-  const { orders } = useStore();
-  return orders.find((o) => o.code === code) || SAMPLE_ORDERS.find((o) => o.code === code) || null;
+  const [state, setState] = useState({ order: null, error: null, loading: true });
+  const load = useCallback(
+    () =>
+      api(`/orders/${encodeURIComponent(code)}`)
+        .then((order) => setState({ order, error: null, loading: false }))
+        .catch((error) => setState((s) => ({ order: s.order, error, loading: false }))),
+    [code],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+  const status = state.order?.status;
+  useEffect(() => {
+    if (!poll || !LIVE.includes(status)) return;
+    const t = setInterval(load, 3000);
+    return () => clearInterval(t);
+  }, [poll, status, load]);
+  return { ...state, reload: load };
+}
+
+/** Lo que se muestra mientras carga o si falla, antes de tener el pedido. */
+function orderFallback({ order, error, loading }) {
+  if (order) return null;
+  if (loading)
+    return (
+      <main className="flow container flow-center" aria-busy="true">
+        <Jelly width={96} height={130} tentLen={1.9} />
+        <p className="flow-sub">Buscando tu pedido…</p>
+      </main>
+    );
+  if (error?.code === "NOT_FOUND" || error?.code === "VALIDATION_ERROR") return <OrderMissing />;
+  return <ServerError />;
 }
 
 export function Pay() {
-  const order = useOrder();
-  const { updateOrder } = useStore();
+  const result = useOrder();
   const nav = useNavigate();
-  if (!order) return <OrderMissing />;
-  const approve = () => {
-    updateOrder(order.code, { status: "pendiente" });
+  const [paying, setPaying] = useState(false);
+  const fallback = orderFallback(result);
+  if (fallback) return fallback;
+  const { order } = result;
+  // Demo: simula que Chytapay aprobó el pago (en la Etapa 4 lo hace el aviso de Chytapay).
+  const approve = async () => {
+    setPaying(true);
+    try {
+      await api(`/dev/orders/${order.code}/pay`, { method: "POST" });
+    } catch {
+      /* ya estaba pagado u otro error: el estado lo muestra igual */
+    }
     nav(`/pedido/${order.code}`);
   };
   return (
@@ -47,8 +89,8 @@ export function Pay() {
       <p className="chip-code">
         Pedido <strong>{order.code}</strong>
       </p>
-      <button className="btn btn-primary flow-btn" onClick={approve}>
-        Ya pagué <Icon name="arrow" size={18} />
+      <button className="btn btn-primary flow-btn" onClick={approve} disabled={paying}>
+        {paying ? "Confirmando…" : "Ya pagué"} <Icon name="arrow" size={18} />
       </button>
       <p className="flow-note">Demo: este botón simula que Chytapay aprobó el pago.</p>
       <p className="flow-note">
@@ -67,20 +109,13 @@ const STEPS = [
 const ORDER = ["pago", "pendiente", "entregado"];
 
 export function Status() {
-  const order = useOrder();
-  const { updateOrder } = useStore();
+  const result = useOrder({ poll: true });
   const [copied, setCopied] = useState(false);
-  const status = order?.status;
-
-  useEffect(() => {
-    if (!order || !ORDER.includes(status) || status === "entregado") return;
-    const next = ORDER[ORDER.indexOf(status) + 1];
-    const t = setTimeout(() => updateOrder(order.code, { status: next }), status === "pago" ? 1800 : 4200);
-    return () => clearTimeout(t);
-  }, [order, status, updateOrder]);
-
-  if (!order) return <OrderMissing />;
-  if (status === "revision" || status === "demorado") return <OrderIssue order={order} />;
+  const fallback = orderFallback(result);
+  if (fallback) return fallback;
+  const { order } = result;
+  const status = order.status;
+  if (status === "revision" || status === "demorado" || status === "fallido") return <OrderIssue order={order} />;
   const idx = ORDER.indexOf(status);
   const copy = async () => {
     try {
@@ -149,8 +184,10 @@ export function Status() {
 }
 
 export function Delivered() {
-  const order = useOrder();
-  if (!order) return <OrderMissing />;
+  const result = useOrder();
+  const fallback = orderFallback(result);
+  if (fallback) return fallback;
+  const { order } = result;
   return (
     <main className="flow container delivered">
       <div className="art-free">
@@ -185,12 +222,14 @@ export function Delivered() {
 }
 
 export function Review() {
-  const order = useOrder();
+  const result = useOrder();
   const [stars, setStars] = useState(0);
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
   const [sent, setSent] = useState(false);
-  if (!order) return <OrderMissing />;
+  const fallback = orderFallback(result);
+  if (fallback) return fallback;
+  const { order } = result;
   const labels = ["", "Muy mal", "Mal", "Regular", "¡Muy bien!", "¡Excelente!"];
   if (sent)
     return (
@@ -252,15 +291,40 @@ export function Review() {
 }
 
 export function Track() {
-  const { orders } = useStore();
   const [mode, setMode] = useState("id");
   const [q, setQ] = useState("");
   const [done, setDone] = useState(false);
-  const all = [...orders, ...SAMPLE_ORDERS];
-  const results = done
-    ? all.filter((o) => (mode === "id" ? o.playerId === q.trim() : o.code.toLowerCase() === q.trim().toLowerCase()))
-    : [];
-  const label = { pago: "En pago", pendiente: "Pendiente", entregado: "Entregado", revision: "En revisión", demorado: "Demorado" };
+  const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const label = {
+    pago: "En pago",
+    pendiente: "Pendiente",
+    entregado: "Entregado",
+    revision: "En revisión",
+    demorado: "Demorado",
+    fallido: "Con problema",
+  };
+  const search = async () => {
+    const value = q.trim();
+    if (!value) return;
+    setSearching(true);
+    setFailed(false);
+    try {
+      const data =
+        mode === "id"
+          ? await api(`/orders?playerId=${encodeURIComponent(value)}`)
+          : [await api(`/orders/${encodeURIComponent(value)}`)];
+      setResults(data);
+    } catch (err) {
+      setResults([]);
+      // "no existe" o un dato mal escrito es "sin resultados"; lo demás es un error de verdad
+      setFailed(!["NOT_FOUND", "VALIDATION_ERROR"].includes(err.code));
+    } finally {
+      setSearching(false);
+      setDone(true);
+    }
+  };
   return (
     <main className="flow container">
       <h1 className="flow-title">Seguí tu pedido</h1>
@@ -279,7 +343,7 @@ export function Track() {
         className="search"
         onSubmit={(e) => {
           e.preventDefault();
-          setDone(true);
+          search();
         }}
       >
         <label className="sr-only" htmlFor="q">
@@ -295,14 +359,18 @@ export function Track() {
             inputMode={mode === "id" ? "numeric" : "text"}
           />
         </div>
-        <button className="btn btn-primary btn-icon" aria-label="Buscar">
-          <Icon name="search" size={20} />
+        <button className="btn btn-primary btn-icon" aria-label="Buscar" disabled={searching}>
+          <Icon name={searching ? "loader" : "search"} size={20} />
         </button>
       </form>
       {done && (
         <section aria-live="polite">
           <p className="eyebrow-note">
-            {results.length ? `${results.length} ${results.length === 1 ? "pedido" : "pedidos"}` : "No encontramos pedidos con ese dato."}
+            {failed
+              ? "No pudimos buscar ahora. Probá de nuevo en unos segundos."
+              : results.length
+                ? `${results.length} ${results.length === 1 ? "pedido" : "pedidos"}`
+                : "No encontramos pedidos con ese dato."}
           </p>
           <ul className="history">
             {results.map((o) => (
@@ -314,7 +382,7 @@ export function Track() {
                   <span className="h-txt">
                     <strong>{o.code}</strong>
                     <small>
-                      {fmtAmount(o.amount)} diamantes · {o.date}
+                      {fmtAmount(o.amount)} diamantes · {shortDate(o.createdAt)}
                     </small>
                   </span>
                   <span className={`h-pill ${o.status === "entregado" ? "" : "live"}`}>{label[o.status]}</span>

@@ -6,7 +6,7 @@ import ScrollDissolve from "../components/ScrollDissolve";
 import Wrecks from "../components/Wrecks";
 import { Seaweed } from "../components/Seaweed";
 import Icon, { Star } from "../components/Icon";
-import { PACKS, REVIEWS, fmtAmount, money } from "../data/catalog";
+import { REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
 import { FAQ } from "../data/faq";
 import { BUSINESS } from "../data/business";
@@ -73,7 +73,7 @@ function Reviews() {
 }
 
 function Packs() {
-  const { add, items } = useStore();
+  const { add, items, packs } = useStore();
   const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
     <section id="paquetes" className="packs" aria-labelledby="packs-title" data-band="packs">
@@ -83,20 +83,22 @@ function Packs() {
         </h2>
         <p className="sec-sub" data-fx>Precios finales en pesos. Se acredita directo en tu ID.</p>
         <ul className="pack-list">
-          {PACKS.map((p) => {
+          {packs.map((p) => {
             const q = inCart(p.id);
+            const off = p.available === false;
             return (
-              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""}`} data-fx>
+              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""} ${off ? "pack-off" : ""}`} data-fx>
                 {p.popular && <em className="pack-tag">Más pedido</em>}
                 <Icon name="gem" size={22} className="pack-gem" />
                 <span className="pack-amount">
                   {fmtAmount(p.amount)} <small>diamantes</small>
                 </span>
-                <span className="pack-price">{money(p.price)}</span>
+                <span className="pack-price">{off ? "Sin stock" : money(p.price)}</span>
                 <button
                   className="pack-add"
                   onClick={() => add(p.id)}
-                  aria-label={`Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}
+                  disabled={off}
+                  aria-label={off ? `${fmtAmount(p.amount)} diamantes: sin stock por ahora` : `Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}
                 >
                   {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} stroke={2.6} />}
                 </button>

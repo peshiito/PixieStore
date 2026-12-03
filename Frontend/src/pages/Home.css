@@ -244,6 +244,13 @@
   outline: 3px solid var(--rock);
   outline-offset: 2px;
 }
+.pack-off {
+  opacity: 0.6;
+}
+.pack-add[disabled] {
+  background: #46728c;
+  cursor: not-allowed;
+}
 .pack-q {
   font-weight: 900;
   font-size: 16px;

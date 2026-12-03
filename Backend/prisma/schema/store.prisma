@@ -1,0 +1,108 @@
+/// Estados del pedido que ve el comprador (los del boceto + los de error).
+enum OrderStatus {
+  /// Esperando el pago ("Pago en verificación").
+  PAGO
+  /// Pagado: se está cargando la recarga ("Pedido pendiente").
+  PENDIENTE
+  /// Todas las recargas entregadas.
+  ENTREGADO
+  /// El pago no se confirmó solo: lo revisa una persona.
+  REVISION
+  /// Pagado, pero la recarga tarda más de lo normal (o el proveedor la tiene en revisión).
+  DEMORADO
+  /// La recarga no se pudo hacer: hay que devolver el dinero.
+  FALLIDO
+}
+
+/// Paquete que vende la tienda. El precio es el de venta (ARS) y lo decide Ezequiel.
+model Package {
+  /// Mismo id que usa el frontend ("110", "572"…).
+  id            String        @id @db.VarChar(20)
+  diamonds      Int
+  priceArs      Int
+  popular       Boolean       @default(false)
+  active        Boolean       @default(true)
+  sortOrder     Int           @default(0)
+  /// Producto y paquete en JADH Store (provisorio hasta que JADH confirme el de Argentina).
+  jadhProductId Int?
+  jadhPackageId Int?
+  /// false si JADH lo marcó sin stock o pausado (lo actualiza el job del catálogo).
+  jadhAvailable Boolean       @default(true)
+  lines         OrderLine[]
+  units         ProviderOrder[]
+}
+
+/// Pedido del comprador. Nombre y teléfono son privados: nunca salen en la vista pública.
+model Order {
+  id          Int             @id @default(autoincrement())
+  /// Código público, formato AB790-803.
+  code        String          @unique @db.VarChar(12)
+  name        String          @db.VarChar(60)
+  phone       String          @db.VarChar(20)
+  playerId    String          @db.VarChar(20)
+  /// Nick que devolvió la verificación del ID (Etapa C).
+  playerName  String?         @db.VarChar(60)
+  diamonds    Int
+  totalArs    Int
+  status      OrderStatus     @default(PAGO)
+  paidAt      DateTime?
+  deliveredAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  lines       OrderLine[]
+  units       ProviderOrder[]
+
+  @@index([playerId, createdAt])
+  @@index([status, updatedAt])
+}
+
+/// Un paquete del carrito y cuántas veces. Precio congelado al comprar.
+model OrderLine {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  packageId String  @db.VarChar(20)
+  quantity  Int     @db.TinyInt
+  unitArs   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  package   Package @relation(fields: [packageId], references: [id])
+
+  @@index([orderId])
+}
+
+/// Estado de una recarga en el proveedor.
+enum UnitStatus {
+  /// Creada en nuestra base, todavía no se mandó a JADH.
+  QUEUED
+  /// Reclamada por el envío (evita mandarla dos veces).
+  SENDING
+  /// JADH la tiene (en_cola / procesando): hay que consultarla.
+  PROCESSING
+  /// JADH la tiene en revisión manual.
+  REVIEW
+  COMPLETED
+  FAILED
+}
+
+/// Una recarga al proveedor (una por unidad del carrito). Se guarda ANTES de llamar a JADH.
+model ProviderOrder {
+  id              Int        @id @default(autoincrement())
+  orderId         Int
+  packageId       String     @db.VarChar(20)
+  /// Nuestra referencia única para JADH (idempotencia): AB790-803-1, AB790-803-2…
+  externalOrderId String     @unique @db.VarChar(64)
+  jadhOrderId     String?    @db.VarChar(64)
+  status          UnitStatus @default(QUEUED)
+  attempts        Int        @default(0)
+  checks          Int        @default(0)
+  nextCheckAt     DateTime?
+  lastError       String?    @db.VarChar(120)
+  /// Última respuesta completa de JADH (sin la clave).
+  response        Json?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  order           Order      @relation(fields: [orderId], references: [id])
+  package         Package    @relation(fields: [packageId], references: [id])
+
+  @@index([status, nextCheckAt])
+  @@index([orderId])
+}

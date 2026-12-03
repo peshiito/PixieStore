@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import ErrorScreen from "../components/ErrorScreen";
 import Icon from "../components/Icon";
 import { money } from "../data/catalog";
-import { BUSINESS } from "../data/business";
 
 /* ───────── 404: la dirección no existe ───────── */
 export function NotFound() {
@@ -115,18 +114,41 @@ export function PayProblem({ kind }) {
 }
 
 /* ───────── Problemas con un pedido ya pagado (se muestran en "Estado de tu compra") ───────── */
+const ISSUE = {
+  revision: {
+    icon: "shield",
+    label: "Pago en revisión",
+    title: "Estamos revisando tu pago",
+    text: "Chytapay no nos confirmó el pago de forma automática, así que lo revisamos a mano. Te escribimos por WhatsApp apenas esté.",
+    box: "Qué tenés que hacer",
+    tips: ["Nada: no pagues de nuevo, así no se cobra dos veces.", "Si tenés el comprobante, mandalo por WhatsApp y lo resolvemos más rápido."],
+  },
+  demorado: {
+    icon: "clock",
+    label: "Entrega demorada",
+    title: "Tu recarga está tardando más de lo normal",
+    text: "El pago está confirmado, pero el juego o el proveedor está demorando la entrega. Seguimos intentando; si no se acredita, te devolvemos la plata.",
+    box: "Mientras tanto",
+    tips: ["No hace falta que vuelvas a comprar.", "Esta pantalla se actualiza sola: cuando llegue, lo vas a ver acá."],
+  },
+  fallido: {
+    icon: "alert",
+    label: "Recarga no realizada",
+    title: "No pudimos hacer tu recarga",
+    text: "El proveedor no pudo acreditar los diamantes. No perdés nada: te devolvemos el dinero.",
+    box: "Qué sigue",
+    tips: ["Escribinos por WhatsApp con tu número de pedido para coordinar la devolución.", "Si querés, después podés volver a comprar."],
+  },
+};
+
 export function OrderIssue({ order }) {
-  const review = order.status === "revision";
+  const c = ISSUE[order.status] || ISSUE.demorado;
   return (
     <ErrorScreen
-      icon={review ? "shield" : "clock"}
-      label={review ? "Pago en revisión" : "Entrega demorada"}
-      title={review ? "Estamos revisando tu pago" : "Tu recarga está tardando más de lo normal"}
-      text={
-        review
-          ? "Chytapay no nos confirmó el pago de forma automática, así que lo revisamos a mano. Te escribimos por WhatsApp apenas esté."
-          : "El pago está confirmado, pero el juego o el proveedor está demorando la entrega. Seguimos intentando; si no se acredita, te devolvemos la plata."
-      }
+      icon={c.icon}
+      label={c.label}
+      title={c.title}
+      text={c.text}
       actions={
         <Link className="btn btn-primary" to="/seguir">
           <Icon name="search" size={18} /> Ver mis pedidos
@@ -137,19 +159,11 @@ export function OrderIssue({ order }) {
         Pedido <strong>{order.code}</strong> · {money(order.total)}
       </p>
       <div className="err-box">
-        <h2>{review ? "Qué tenés que hacer" : "Mientras tanto"}</h2>
+        <h2>{c.box}</h2>
         <ul>
-          {review ? (
-            <>
-              <li>Nada: no pagues de nuevo, así no se cobra dos veces.</li>
-              <li>Si tenés el comprobante, mandalo por WhatsApp y lo resolvemos más rápido.</li>
-            </>
-          ) : (
-            <>
-              <li>No hace falta que vuelvas a comprar.</li>
-              <li>Si pasan más de {BUSINESS.plazoEntregaMax.replace(/[[\]]/g, "")} sin que llegue, te devolvemos el dinero.</li>
-            </>
-          )}
+          {c.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
         </ul>
       </div>
     </ErrorScreen>
