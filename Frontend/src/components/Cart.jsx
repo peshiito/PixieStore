@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Jelly from "./Jelly";
+import { api } from "../lib/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../state/store";
 import { fmtAmount, money } from "../data/catalog";
@@ -36,6 +37,8 @@ export function CartSheet() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  // Verificación del ID con el proveedor: idle | checking | valid | invalid | unavailable
+  const [player, setPlayer] = useState({ status: "idle", name: null });
   const sheetRef = useRef(null);
   const nav = useNavigate();
 
@@ -57,6 +60,26 @@ export function CartSheet() {
     };
   }, [cartOpen, setCartOpen]);
 
+  const playerId = form.playerId.trim();
+  useEffect(() => {
+    if (!cartOpen || !PLAYER_ID.test(playerId)) {
+      setPlayer({ status: "idle", name: null });
+      return;
+    }
+    let alive = true;
+    setPlayer({ status: "checking", name: null });
+    // Espera a que se deje de escribir para no consultar por cada número.
+    const t = setTimeout(() => {
+      api("/players/verify", { method: "POST", body: { playerId } })
+        .then((r) => alive && setPlayer({ status: r.status, name: r.name ?? null }))
+        .catch(() => alive && setPlayer({ status: "unavailable", name: null }));
+    }, 600);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [cartOpen, playerId]);
+
   if (!cartOpen) return null;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -67,6 +90,7 @@ export function CartSheet() {
     if (!form.name.trim()) err.name = "Escribí tu nombre.";
     if (form.phone.replace(/\D/g, "").length < 8) err.phone = "Revisá el teléfono: faltan números.";
     if (!PLAYER_ID.test(form.playerId.trim())) err.playerId = "El ID de jugador tiene solo números (entre 6 y 12).";
+    else if (player.status === "invalid") err.playerId = "No encontramos ese ID. Revisalo en tu perfil de Free Fire.";
     setErrors(err);
     if (Object.keys(err).length) return;
     rememberBuyer(form, remember);
@@ -80,7 +104,9 @@ export function CartSheet() {
       setSendError(
         err.code === "NETWORK"
           ? "No pudimos conectarnos. Revisá tu internet y probá de nuevo."
-          : err.code === "PACKAGE_UNAVAILABLE"
+          : err.code === "PLAYER_NOT_FOUND"
+            ? "No encontramos ese ID de jugador. Revisalo en tu perfil de Free Fire."
+            : err.code === "PACKAGE_UNAVAILABLE"
             ? "Uno de los paquetes se quedó sin stock. Sacalo del carrito y probá de nuevo."
             : err.code === "RATE_LIMITED"
               ? "Hiciste muchos pedidos seguidos. Esperá un minuto y probá de nuevo."
@@ -167,7 +193,9 @@ export function CartSheet() {
               icon="gamepad"
               value={form.playerId}
               onChange={set("playerId")}
-              error={errors.playerId}
+              error={errors.playerId || (player.status === "invalid" ? "No encontramos ese ID. Revisalo en tu perfil de Free Fire." : "")}
+              ok={player.status === "valid" ? player.name || "ID verificado" : null}
+              checking={player.status === "checking"}
               inputMode="numeric"
               placeholder="Ej: 1234567890"
               hint="Lo ves en tu perfil de Free Fire, debajo de tu nombre."
@@ -205,7 +233,15 @@ export function CartSheet() {
   );
 }
 
-function Field({ id, label, icon, error, hint, ...rest }) {
+function Field({ id, label, icon, error, hint, ok, checking, ...rest }) {
+  if (ok || checking)
+    hint = ok ? (
+      <span className="field-ok">
+        <Icon name="check" size={14} stroke={3} /> Cuenta: <strong>{ok}</strong>
+      </span>
+    ) : (
+      "Buscando la cuenta…"
+    );
   return (
     <div className={`field ${error ? "field-err" : ""}`}>
       <label htmlFor={id}>{label}</label>
@@ -214,7 +250,7 @@ function Field({ id, label, icon, error, hint, ...rest }) {
         <input id={id} name={id} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-msg` : undefined} {...rest} />
       </div>
       {(error || hint) && (
-        <p id={`${id}-msg`} className={error ? "field-error" : "field-hint"}>
+        <p id={`${id}-msg`} className={error ? "field-error" : "field-hint"} aria-live="polite">
           {error || hint}
         </p>
       )}

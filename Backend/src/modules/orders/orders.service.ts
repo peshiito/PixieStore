@@ -2,6 +2,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { generateOrderCode } from './order-code.js';
+import { verifyPlayer } from '../players/players.service.js';
 import type { CreateOrderInput } from './orders.schemas.js';
 import { toOrderSummary, toOrderView, type OrderSummary, type OrderView } from './order-view.js';
 
@@ -18,10 +19,17 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderView> {
     }
     return { packageId: p.id, quantity: item.qty, unitArs: p.priceArs, diamonds: p.diamonds };
   });
+  // Nunca un pedido para un ID que JADH dice que no existe (si no se pudo preguntar, se vuelve a
+  // verificar antes de recargar).
+  const player = await verifyPlayer(input.playerId);
+  if (player.status === 'invalid') {
+    throw new AppError(422, 'PLAYER_NOT_FOUND', 'No encontramos ese ID de jugador');
+  }
   const data = {
     name: input.name,
     phone: input.phone,
     playerId: input.playerId,
+    playerName: player.status === 'valid' ? player.name : null,
     diamonds: lines.reduce((s, l) => s + l.diamonds * l.quantity, 0),
     totalArs: lines.reduce((s, l) => s + l.unitArs * l.quantity, 0),
     lines: {

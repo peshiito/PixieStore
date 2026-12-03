@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'RATE_LIMITED'
   | 'PACKAGE_UNAVAILABLE'
+  | 'PLAYER_NOT_FOUND'
   | 'INVALID_ORDER_STATE'
   | 'INTERNAL_ERROR';
 

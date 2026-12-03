@@ -363,3 +363,14 @@
   opacity: 0.7;
   cursor: progress;
 }
+
+.field-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1d6b3a;
+  font-weight: 700;
+}
+.field-ok strong {
+  color: var(--ink);
+}

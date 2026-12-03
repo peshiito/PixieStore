@@ -7,6 +7,7 @@ import { logger } from './lib/logger.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { packagesRouter } from './modules/packages/packages.routes.js';
 import { ordersRouter } from './modules/orders/orders.routes.js';
+import { playersRouter } from './modules/players/players.routes.js';
 import { devRouter } from './modules/dev/dev.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
@@ -25,6 +26,7 @@ export function createApp(): express.Express {
   app.use('/api/health', healthRouter);
   app.use('/api/packages', packagesRouter);
   app.use('/api/orders', ordersRouter);
+  app.use('/api/players', playersRouter);
   // Pago simulado: nunca existe en producción ni fuera del modo mock.
   if (env.PAYMENTS_MODE === 'mock' && env.NODE_ENV !== 'production') {
     app.use('/api/dev', devRouter);
