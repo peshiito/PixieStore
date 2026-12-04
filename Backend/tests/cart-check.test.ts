@@ -6,4 +6,12 @@ describe('chequeo del carrito', () => {
     expect(() => cartCheckSchema.parse({ items: [{ id: '110', qty: 11 }] })).toThrow();
     expect(cartCheckSchema.parse({ items: [{ id: '110', qty: 10 }] }).items[0]?.qty).toBe(10);
   });
+
+  it('no acepta el mismo paquete dos veces', () => {
+    const items = [
+      { id: '110', qty: 1 },
+      { id: '110', qty: 1 },
+    ];
+    expect(() => cartCheckSchema.parse({ items })).toThrow();
+  });
 });

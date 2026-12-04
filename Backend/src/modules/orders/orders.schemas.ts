@@ -11,7 +11,8 @@ export const MAX_QTY = 10;
 export const cartItemsSchema = z
   .array(z.object({ id: z.string().max(20), qty: z.number().int().min(1).max(MAX_QTY) }))
   .min(1)
-  .max(10);
+  .max(10)
+  .refine((items) => new Set(items.map((i) => i.id)).size === items.length, 'Paquete repetido');
 export const createOrderSchema = z.object({
   name: z.string().trim().min(1).max(60),
   phone: z

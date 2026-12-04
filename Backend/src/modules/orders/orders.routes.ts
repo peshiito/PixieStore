@@ -16,8 +16,9 @@ ordersRouter.post('/', createRateLimiter(5), async (req, res) => {
   sendOk(res, await createOrder(createOrderSchema.parse(req.body)), 201);
 });
 
-// Antes de sumar al carrito: ¿alcanza el stock para todo el carrito? (sí/no, nunca el número)
-ordersRouter.post('/check', createRateLimiter(60), async (req, res) => {
+// Antes de sumar al carrito: ¿alcanza el stock para todo el carrito? (sí/no, nunca el número).
+// Límite bajo para que no sirva de "oráculo" del saldo probando combinaciones.
+ordersRouter.post('/check', createRateLimiter(30), async (req, res) => {
   sendOk(res, await checkCart(cartCheckSchema.parse(req.body).items));
 });
 
