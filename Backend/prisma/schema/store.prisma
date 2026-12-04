@@ -12,6 +12,8 @@ enum OrderStatus {
   DEMORADO
   /// La recarga no se pudo hacer: hay que devolver el dinero.
   FALLIDO
+  /// No se pagó a tiempo (el cobro de Chytapay venció).
+  VENCIDO
 }
 
 /// Paquete que vende la tienda. El precio es el de venta (ARS) y lo decide Ezequiel.
@@ -47,14 +49,20 @@ model Order {
   status      OrderStatus     @default(PAGO)
   /// Pedido de muestra (pantallas de seguimiento y error). El motor de recargas NUNCA lo toca.
   isDemo      Boolean         @default(false)
+  /// Cobro de Chytapay del pedido (su referenceId es el código del pedido).
+  paymentRequestId String?    @db.VarChar(64)
+  /// Hasta cuándo se puede pagar (después hay unos minutos de gracia).
+  expiresAt   DateTime        @default(now())
   paidAt      DateTime?
   deliveredAt DateTime?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   lines       OrderLine[]
   units       ProviderOrder[]
+  payments    Payment[]
 
   @@index([playerId, createdAt])
+  @@index([status, expiresAt])
   @@index([status, updatedAt])
 }
 

@@ -13,7 +13,7 @@
 
 ## Etapas que siguen
 - **E · Primera recarga real** (cuando lleguen los puntos 1–3): completar `/verify-name` y la consulta de orden en `Backend/src/integrations/jadh/jadh.client.ts`, probar con el simulador y que el usuario haga una recarga de 110 💎.
-- **Etapa 4 · Pagos con Chytapay**: reemplazar el botón de prueba "Ya pagué" por el cobro real y su aviso (webhook). Reutilizar `../StarPage/docs/chytapay.md` y `../StarPage/Backend/src/integrations/chytapay/`. Al confirmarse el pago se llama a `markPaid` (ya existe).
+- **Etapa 4 · Pagos con Chytapay**: ✔ hecho en modo **simulado** (cobro por pedido, avisos firmados, revisión de montos, vencimiento). Falta solo lo real: credenciales del Portal de Ezequiel (sandbox para probar sin plata, después live), conexión OAuth de su cuenta y el widget de pago (copiar de StarPage). **Un cobro real mueve plata: nos frenamos ahí.**
 - **Etapa 6 · Reseñas**: guardarlas en la base (hoy el formulario es de muestra), con captura opcional; 1–3 estrellas a moderación, 4–5 se publican solas.
 - **Etapa 7 · Panel de administración**: pedidos, pagos en revisión, pedidos FALLIDO para devolver la plata, saldo de JADH, precios de venta y moderación de reseñas (multiusuario con permisos).
 - **Etapa 8 · Deploy**: servidor, dominio, HTTPS (Caddy como en StarPage), base en producción sin permisos globales y backups.

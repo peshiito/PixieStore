@@ -9,6 +9,7 @@ import { packagesRouter } from './modules/packages/packages.routes.js';
 import { ordersRouter } from './modules/orders/orders.routes.js';
 import { playersRouter } from './modules/players/players.routes.js';
 import { devRouter } from './modules/dev/dev.routes.js';
+import { chytapayWebhookRouter } from './modules/payments/webhook.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 
@@ -20,6 +21,8 @@ export function createApp(): express.Express {
   app.set('trust proxy', env.TRUST_PROXY);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN.split(',') }));
+  // Antes de express.json: la firma de Chytapay es sobre el cuerpo crudo.
+  app.use('/api/webhooks/chytapay', chytapayWebhookRouter);
   app.use(express.json({ limit: '16kb' }));
   app.use(pinoHttp({ logger }));
 
@@ -27,8 +30,8 @@ export function createApp(): express.Express {
   app.use('/api/packages', packagesRouter);
   app.use('/api/orders', ordersRouter);
   app.use('/api/players', playersRouter);
-  // Pago simulado: nunca existe en producción ni fuera del modo mock.
-  if (env.PAYMENTS_MODE === 'mock' && env.NODE_ENV !== 'production') {
+  // Simulador de Chytapay: nunca existe en producción ni fuera del modo mock.
+  if (env.CHYTAPAY_MODE === 'mock' && env.NODE_ENV !== 'production') {
     app.use('/api/dev', devRouter);
   }
 

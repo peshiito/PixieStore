@@ -14,6 +14,7 @@ export function toOrderView(o: Order & { lines: OrderLine[] }) {
     total: o.totalArs,
     items: o.lines.map((l) => ({ id: l.packageId, qty: l.quantity, unit: l.unitArs })),
     createdAt: o.createdAt.toISOString(),
+    expiresAt: o.expiresAt.toISOString(),
     deliveredAt: o.deliveredAt?.toISOString() ?? null,
   };
 }

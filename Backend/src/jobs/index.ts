@@ -4,11 +4,14 @@ import { deliverFakeOrders } from '../modules/fulfillment/fake-fulfillment.js';
 import { kickJadhFulfillment } from '../modules/fulfillment/jadh-fulfillment.js';
 import { onOrderPaid } from '../modules/fulfillment/fulfillment-trigger.js';
 import { syncJadhCatalog } from '../modules/providers/jadh-catalog.js';
+import { expireOverdueOrders } from '../modules/payments/expiry.service.js';
 import { refreshJadhBalance } from '../modules/providers/jadh-balance.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
   const stops = [
+    // Pedidos que no se pagaron a tiempo (más la gracia) → VENCIDO.
+    scheduleJob('order-expiry', 60_000, () => expireOverdueOrders()),
     // JADH: paquetes sin stock o pausados (15 min) y saldo (1 min). Simulado con JADH_MODE=mock.
     scheduleJob('jadh-catalog', 15 * 60_000, () => syncJadhCatalog()),
     scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance()),

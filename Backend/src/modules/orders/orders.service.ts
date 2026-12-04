@@ -3,6 +3,8 @@ import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { generateOrderCode } from './order-code.js';
 import { verifyPlayer } from '../players/players.service.js';
+import { createCheckoutFor } from '../payments/checkout.service.js';
+import { env } from '../../config/env.js';
 import type { CreateOrderInput } from './orders.schemas.js';
 import { toOrderSummary, toOrderView, type OrderSummary, type OrderView } from './order-view.js';
 
@@ -30,6 +32,7 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderView> {
     phone: input.phone,
     playerId: input.playerId,
     playerName: player.status === 'valid' ? player.name : null,
+    expiresAt: new Date(Date.now() + env.ORDER_PAY_MINUTES * 60_000),
     diamonds: lines.reduce((s, l) => s + l.diamonds * l.quantity, 0),
     totalArs: lines.reduce((s, l) => s + l.unitArs * l.quantity, 0),
     lines: {
@@ -43,6 +46,7 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderView> {
         data: { ...data, code: generateOrderCode() },
         include: withLines,
       });
+      await createCheckoutFor(order);
       return toOrderView(order);
     } catch (err) {
       const duplicate = err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';

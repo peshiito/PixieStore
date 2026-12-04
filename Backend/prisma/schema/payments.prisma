@@ -1,0 +1,26 @@
+/// Plata que entró para un pedido (por ahora solo avisos de Chytapay).
+model Payment {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  amountArs Int
+  /// Tipo de pago según Chytapay (total_payment, partial_payment…).
+  kind      String   @db.VarChar(40)
+  /// Solo "CUIL …1234": nunca el número completo.
+  payer     String?  @db.VarChar(40)
+  webhookId String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+/// Avisos de Chytapay ya recibidos: un reenvío (mismo id o misma firma) no se procesa dos veces.
+model ChytapayWebhook {
+  id          Int      @id @default(autoincrement())
+  webhookId   String   @unique @db.VarChar(100)
+  /// La firma (v1) no se puede inventar: frena reenvíos del mismo aviso con otro id.
+  signature   String   @unique @db.Char(64)
+  event       String   @db.VarChar(60)
+  referenceId String?  @db.VarChar(100)
+  receivedAt  DateTime @default(now())
+}

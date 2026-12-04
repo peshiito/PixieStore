@@ -70,13 +70,17 @@ const PAY = {
     icon: "clock",
     label: "Pago vencido",
     title: "Se venció el tiempo para pagar",
-    text: "El link de pago dura un rato por seguridad y ya expiró. No te cobramos nada: generá uno nuevo y listo.",
+    text: "El pago dura un rato por seguridad y ya expiró. No te cobramos nada: armá el pedido de nuevo y listo.",
+    // Un pedido vencido no se puede pagar: se hace uno nuevo.
+    retry: { to: "/#paquetes", label: "Hacer el pedido de nuevo" },
   },
 };
 
-export function PayProblem({ kind }) {
-  const { code } = useParams();
+export function PayProblem({ kind, code: codeProp }) {
+  const params = useParams();
+  const code = codeProp || params.code;
   const c = PAY[kind];
+  const retry = c.retry || { to: code ? `/pago/${code}` : "/", label: "Intentar de nuevo" };
   return (
     <ErrorScreen
       icon={c.icon}
@@ -85,8 +89,8 @@ export function PayProblem({ kind }) {
       text={c.text}
       actions={
         <>
-          <Link className="btn btn-primary" to={code ? `/pago/${code}` : "/"}>
-            <Icon name="refresh" size={18} /> Intentar de nuevo
+          <Link className="btn btn-primary" to={retry.to}>
+            <Icon name="refresh" size={18} /> {retry.label}
           </Link>
           <Link className="btn btn-ghost" to="/">
             Volver a la tienda

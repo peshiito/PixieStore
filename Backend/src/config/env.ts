@@ -11,8 +11,13 @@ const envSchema = z.object({
   /** Cuántos proxies hay delante (Caddy = 1). Sin esto todas las visitas parecen de la misma IP. */
   TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
   DATABASE_URL: z.string().startsWith('mysql://'),
-  /** mock = botón "Ya pagué" de prueba. Chytapay llega en la Etapa 4. */
-  PAYMENTS_MODE: z.enum(['mock']).default('mock'),
+  /** mock = Chytapay simulado (no cobra nada). sandbox/live necesitan las credenciales del Portal. */
+  CHYTAPAY_MODE: z.enum(['mock', 'sandbox', 'live']).default('mock'),
+  /** Secreto de los avisos (whsec_). En mock se usa uno de prueba que nunca vale en producción. */
+  CHYTAPAY_WEBHOOK_SECRET: optional(z.string().startsWith('whsec_')),
+  /** Minutos para pagar un pedido y minutos de gracia antes de darlo por vencido. */
+  ORDER_PAY_MINUTES: z.coerce.number().int().min(3).max(60).default(15),
+  ORDER_GRACE_MINUTES: z.coerce.number().int().min(0).max(60).default(15),
   /** fake = se marca entregado solo a los segundos; jadh = recarga real o simulada con JADH. */
   FULFILLMENT_MODE: z.enum(['fake', 'jadh']).default('fake'),
   /** mock = JADH simulado (no gasta saldo); live = API real. */
@@ -39,6 +44,9 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
   }
   if (data.JADH_MODE === 'live' && data.JADH_LIVE_CONFIRM !== 'si') {
     throw new Error('JADH_MODE=live gasta saldo real: confirmalo con JADH_LIVE_CONFIRM=si');
+  }
+  if (data.CHYTAPAY_MODE !== 'mock') {
+    throw new Error('Chytapay real todavía no está conectado: usar CHYTAPAY_MODE=mock');
   }
   return data;
 }

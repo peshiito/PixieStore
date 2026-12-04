@@ -12,6 +12,8 @@ const order = {
   totalArs: 1200,
   status: 'PENDIENTE' as const,
   isDemo: false,
+  paymentRequestId: null,
+  expiresAt: new Date('2026-12-01T10:15:00Z'),
   paidAt: new Date(),
   deliveredAt: null,
   createdAt: new Date('2026-12-01T10:00:00Z'),

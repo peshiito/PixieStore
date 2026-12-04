@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { fmtAmount, money } from "../data/catalog";
 import { api, shortDate } from "../lib/api";
 import Icon, { Star } from "../components/Icon";
 import { Seaweed } from "../components/Seaweed";
 import Jelly from "../components/Jelly";
-import { OrderIssue, OrderMissing, ServerError } from "./Errors";
+import { OrderIssue, OrderMissing, PayProblem, ServerError } from "./Errors";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -66,16 +66,20 @@ export function Pay() {
   const fallback = orderFallback(result);
   if (fallback) return fallback;
   const { order } = result;
-  // Demo: simula que Chytapay aprobó el pago (en la Etapa 4 lo hace el aviso de Chytapay).
-  const approve = async () => {
+  if (order.status === "vencido") return <PayProblem kind="vencido" code={order.code} />;
+  if (order.status !== "pago") return <Navigate to={`/pedido/${order.code}`} replace />;
+  const until = new Date(order.expiresAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  // Demo (Chytapay simulado): manda el mismo aviso firmado que mandaría Chytapay. No cobra nada.
+  const simulate = async (kind, to) => {
     setPaying(true);
     try {
-      await api(`/dev/orders/${order.code}/pay`, { method: "POST" });
+      await api("/dev/chytapay/simulate", { method: "POST", body: { code: order.code, kind } });
     } catch {
-      /* ya estaba pagado u otro error: el estado lo muestra igual */
+      /* el estado del pedido lo muestra igual */
     }
-    nav(`/pedido/${order.code}`);
+    nav(to);
   };
+  const approve = () => simulate("total", `/pedido/${order.code}`);
   return (
     <main className="flow container flow-center">
       <div className="pay-ring" aria-hidden="true">
@@ -89,13 +93,23 @@ export function Pay() {
       <p className="chip-code">
         Pedido <strong>{order.code}</strong>
       </p>
+      <p className="flow-note">
+        <Icon name="clock" size={13} /> Tenés hasta las {until} para pagar.
+      </p>
       <button className="btn btn-primary flow-btn" onClick={approve} disabled={paying}>
         {paying ? "Confirmando…" : "Ya pagué"} <Icon name="arrow" size={18} />
       </button>
-      <p className="flow-note">Demo: este botón simula que Chytapay aprobó el pago.</p>
+      <p className="flow-note">Demo: este botón simula que Chytapay aprobó el pago (no cobra nada).</p>
       <p className="flow-note">
-        Simular otro resultado: <Link to={`/pago/${order.code}/rechazado`}>rechazado</Link> ·{" "}
-        <Link to={`/pago/${order.code}/cancelado`}>cancelado</Link> · <Link to={`/pago/${order.code}/vencido`}>vencido</Link>
+        Simular otro resultado:{" "}
+        <button className="link-btn" onClick={() => simulate("partial", `/pedido/${order.code}`)} disabled={paying}>
+          pago parcial
+        </button>{" "}
+        ·{" "}
+        <button className="link-btn" onClick={() => simulate("expired", `/pedido/${order.code}`)} disabled={paying}>
+          vencido
+        </button>{" "}
+        · <Link to={`/pago/${order.code}/rechazado`}>rechazado</Link> · <Link to={`/pago/${order.code}/cancelado`}>cancelado</Link>
       </p>
     </main>
   );
@@ -115,6 +129,7 @@ export function Status() {
   if (fallback) return fallback;
   const { order } = result;
   const status = order.status;
+  if (status === "vencido") return <PayProblem kind="vencido" code={order.code} />;
   if (status === "revision" || status === "demorado" || status === "fallido") return <OrderIssue order={order} />;
   const idx = ORDER.indexOf(status);
   const copy = async () => {
@@ -304,6 +319,7 @@ export function Track() {
     revision: "En revisión",
     demorado: "Demorado",
     fallido: "Con problema",
+    vencido: "Vencido",
   };
   const search = async () => {
     const value = q.trim();
