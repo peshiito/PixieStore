@@ -14,11 +14,12 @@
 ## Etapas que siguen
 - **E · Primera recarga real** (cuando lleguen los puntos 1–3): completar `/verify-name` y la consulta de orden en `Backend/src/integrations/jadh/jadh.client.ts`, probar con el simulador y que el usuario haga una recarga de 110 💎.
 - **Etapa 4 · Pagos con Chytapay**: ✔ hecho en modo **simulado** (cobro por pedido, avisos firmados, revisión de montos, vencimiento). Falta solo lo real: credenciales del Portal de Ezequiel (sandbox para probar sin plata, después live), conexión OAuth de su cuenta y el widget de pago (copiar de StarPage). **Un cobro real mueve plata: nos frenamos ahí.**
-- **Etapa 6 · Reseñas**: ✔ se guardan en la base con captura opcional; 1–3 estrellas a moderación, 4–5 se publican solas. Falta moderarlas desde el panel (Etapa 7).
-- **Etapa 7 · Panel de administración**: pedidos, pagos en revisión, pedidos FALLIDO para devolver la plata, saldo de JADH, precios de venta y moderación de reseñas (multiusuario con permisos).
+- **Etapa 6 · Reseñas**: ✔ se guardan en la base con captura opcional; 1–3 estrellas a moderación (desde el panel), 4–5 se publican solas.
+- **Etapa 7 · Panel de administración**: ✔ hecho en `/panel` (pedidos, pagos en revisión, fallidos para devolver o reintentar, saldo de JADH, precios, reseñas, arrepentimientos y equipo con permisos). Falta crear el usuario real de Ezequiel con `npm run admin:create -- --email … --name Ezequiel --owner` (lo hace él, con su contraseña).
 - **Etapa 8 · Deploy**: servidor, dominio, HTTPS (Caddy como en StarPage), base en producción sin permisos globales y backups.
 
 ## Antes de publicar
+- Borrar el usuario de prueba del panel (`dueno@prueba.local`, solo existe en la base local) y usar una dirección del panel difícil de adivinar.
 - Sacar la página `/errores`, `/errores/romper` y los enlaces "Simular otro resultado" del pago.
 - Quitar el aviso de borrador de las páginas legales cuando estén revisadas.
 - Revisar que los pedidos de muestra no estén en la base de producción (el seed ya no los crea con `NODE_ENV=production`).
