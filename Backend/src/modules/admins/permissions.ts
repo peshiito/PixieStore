@@ -7,6 +7,7 @@ export const PERMISSIONS = {
   'packages.edit': 'Cambiar precios y pausar paquetes',
   'provider.view': 'Ver el saldo del proveedor (JADH)',
   'finance.view': 'Ver costos, ganancias, métricas y el Excel',
+  'metrics.view': 'Ver métricas de ventas (sin costos ni ganancias)',
   'store.manage': 'Mantenimiento, cargas automáticas, dólar y comisión',
 } as const;
 

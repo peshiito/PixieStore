@@ -1,5 +1,6 @@
 import { orderProfit, unitCostArs, type UnitCostInput } from './profit.calc.js';
 import { arDay } from './report-range.js';
+import { arHour } from './metrics.calc.js';
 
 /** Un pedido pagado, con lo necesario para el informe. */
 export interface ReportOrder {
@@ -57,6 +58,7 @@ export function aggregateReport(orders: ReportOrder[]) {
     return {
       code: o.code,
       day: arDay(o.paidAt),
+      hour: arHour(o.paidAt),
       status: o.status,
       refunded: Boolean(o.refundedAt),
       ...p,

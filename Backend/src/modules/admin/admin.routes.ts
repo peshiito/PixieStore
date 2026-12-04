@@ -10,6 +10,7 @@ import { summaryRouterHandler } from './summary.routes.js';
 import { teamAdminRouter } from './team-admin.routes.js';
 import { settingsAdminRouter } from '../settings/settings-admin.routes.js';
 import { financeAdminRouter } from '../finance/finance-admin.routes.js';
+import { metricsAdminRouter } from '../finance/metrics-admin.routes.js';
 import { providerAdminRouter } from '../providers/provider-admin.routes.js';
 
 /** /api/admin: todo exige sesión del panel y, lo que modifica, el header anti-CSRF. */
@@ -24,5 +25,7 @@ adminRouter.use('/revocations', revocationsAdminRouter);
 adminRouter.use('/packages', packagesAdminRouter);
 adminRouter.use('/team', teamAdminRouter);
 adminRouter.use('/settings', settingsAdminRouter);
+// Antes que /finance (que exige finance.view): las métricas aceptan también metrics.view.
+adminRouter.use('/finance/metrics', metricsAdminRouter);
 adminRouter.use('/finance', financeAdminRouter);
 adminRouter.use('/provider', providerAdminRouter);

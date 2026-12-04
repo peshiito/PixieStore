@@ -12,6 +12,7 @@ const lastMonth = () => {
 export const PRESETS = [
   { key: "hoy", label: "Hoy", range: () => ({ from: arToday(), to: arToday() }) },
   { key: "7d", label: "7 días", range: () => ({ from: arToday(-6), to: arToday() }) },
+  { key: "30d", label: "30 días", range: () => ({ from: arToday(-29), to: arToday() }) },
   { key: "mes", label: "Este mes", range: () => ({ from: `${arToday().slice(0, 7)}-01`, to: arToday() }) },
   { key: "pasado", label: "Mes pasado", range: lastMonth },
 ];

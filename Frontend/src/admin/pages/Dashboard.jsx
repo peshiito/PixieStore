@@ -4,6 +4,7 @@ import { useMe } from "../AdminApp";
 import { Card, ErrorLine, PageHead, useLoad } from "../ui";
 import { Banner } from "../kit";
 import { arToday, usd } from "../format";
+import { Delta } from "../finance/metrics";
 
 // Lo que necesita a una persona: cada fila lleva a donde se resuelve.
 const ATTENTION = [
@@ -50,7 +51,9 @@ export default function Dashboard() {
   const { data, error } = useLoad(() => adminApi("/summary"), []);
   const { data: settings } = useLoad(() => (me.can("store.manage") ? adminApi("/settings") : Promise.resolve(null)), []);
   const { data: provider } = useLoad(() => (me.can("provider.view") ? adminApi("/provider") : Promise.resolve(null)), []);
-  const { data: today } = useLoad(() => (me.can("finance.view") ? adminApi(`/finance/report?from=${arToday()}&to=${arToday()}`) : Promise.resolve(null)), []);
+  // Hoy contra ayer (mismo endpoint de las métricas: un día se compara con el anterior).
+  const seesMetrics = me.can("finance.view") || me.can("metrics.view");
+  const { data: today } = useLoad(() => (seesMetrics ? adminApi(`/finance/metrics?from=${arToday()}&to=${arToday()}`) : Promise.resolve(null)), []);
   const { data: pending } = useLoad(() => (me.can("orders.view") ? adminApi("/orders/pending") : Promise.resolve([])), []);
   const items = ATTENTION.filter((a) => me.can(a.perm));
   const count = data ? items.reduce((s, a) => s + (data.attention[a.key] || 0), 0) : 0;
@@ -64,11 +67,18 @@ export default function Dashboard() {
           <Card className="adm-metric">
             <span>Pedidos de hoy</span>
             <strong className="mono">{data.ordersToday}</strong>
+            {today && <Delta delta={today.totals.orders.delta} vs="que ayer" />}
           </Card>
           <Card className="adm-metric">
             <span>Vendido hoy</span>
             <strong className="mono">{money(data.salesToday)}</strong>
-            {today && <small>Ganancia {money(today.totals.profit)} · <Link to="/panel/finanzas">Finanzas</Link></small>}
+            {today && <Delta delta={today.totals.revenue.delta} vs="que ayer" />}
+            {today && (
+              <small>
+                {today.totals.profit && <>Ganancia {money(today.totals.profit.value)} · </>}
+                <Link to="/panel/finanzas">Ver métricas</Link>
+              </small>
+            )}
           </Card>
           {provider && (
             <Card className={`adm-metric ${provider.low ? "is-bad" : ""}`}>

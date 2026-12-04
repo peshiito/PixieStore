@@ -17,6 +17,7 @@ import StoreSettings from "./pages/StoreSettings";
 import MobileMore from "./components/MobileMore";
 import "./admin.css";
 import "./admin-finance.css";
+import "./admin-metrics.css";
 
 const MeContext = createContext(null);
 export const useMe = () => useContext(MeContext);
@@ -27,7 +28,7 @@ const NAV = [
   { to: "/panel", label: "Inicio", icon: "zap", end: true, main: true },
   { to: "/panel/sin-entregar", label: "Sin entregar", icon: "clock", perm: "orders.view", main: true, count: true },
   { to: "/panel/pedidos", label: "Pedidos", icon: "package", perm: "orders.view", main: true },
-  { to: "/panel/finanzas", label: "Finanzas", icon: "chart", perm: "finance.view", main: true },
+  { to: "/panel/finanzas", label: "Finanzas", icon: "chart", perm: ["finance.view", "metrics.view"], main: true },
   { to: "/panel/tienda", label: "Tienda", icon: "store", perm: "store.manage" },
   { to: "/panel/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
   { to: "/panel/resenas", label: "Reseñas", icon: "chat", perm: "reviews.manage" },
@@ -60,7 +61,7 @@ export default function AdminApp() {
 
   if (me === undefined) return <div className="adm adm-loading">Cargando…</div>;
   if (me === null) return <Login onDone={load} />;
-  const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || me.permissions.includes(n.perm));
+  const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || [n.perm].flat().some((p) => me.permissions.includes(p)));
   return (
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
       <div className="adm adm-shell">
