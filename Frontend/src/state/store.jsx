@@ -34,6 +34,11 @@ function cartReducer(state, action) {
       else next[action.id] = qty;
       return next;
     }
+    case "drop": {
+      const next = { ...state };
+      delete next[action.id];
+      return next;
+    }
     case "clear":
       return {};
     default:
@@ -48,12 +53,14 @@ export function StoreProvider({ children }) {
   // Paquetes y precios del servidor; los de catalog.js son solo el respaldo mientras cargan.
   const [packs, setPacks] = useState(PACKS);
 
+  /** Vuelve a pedir paquetes y stock; devuelve la lista nueva (o null si no hay conexión). */
   const refreshPacks = () =>
     api("/packages")
-      .then(setPacks)
-      .catch(() => {
-        /* sin API: quedan los de respaldo */
-      });
+      .then((list) => {
+        setPacks(list);
+        return list;
+      })
+      .catch(() => null);
   useEffect(() => {
     refreshPacks();
     // Al volver a la pestaña se actualiza el stock, para no vender algo que ya no hay.
@@ -71,6 +78,8 @@ export function StoreProvider({ children }) {
     [cart, packs],
   );
   const count = items.reduce((s, i) => s + i.qty, 0);
+  // Paquetes del carrito que se quedaron sin stock mientras el comprador elegía.
+  const soldOut = items.filter((i) => i.available === false);
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
   const diamonds = items.reduce((s, i) => s + i.qty * i.amount, 0);
 
@@ -96,6 +105,8 @@ export function StoreProvider({ children }) {
     diamonds,
     add: (id) => dispatch({ type: "add", id }),
     remove: (id) => dispatch({ type: "remove", id }),
+    drop: (id) => dispatch({ type: "drop", id }),
+    soldOut,
     cartOpen,
     setCartOpen,
     buyer,

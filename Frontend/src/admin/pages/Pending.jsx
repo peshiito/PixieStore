@@ -6,8 +6,6 @@ import { Badge, Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
 import { ago } from "../format";
 import { ReasonActions } from "../components/OrderActions";
 
-const TONE = { esperar: "info", aprobar_o_devolver: "warn", reintentar_o_devolver: "bad", cargar_a_mano: "warn" };
-
 /** Pedidos pagos que todavía no llegaron: por qué y qué hacer. Del más viejo al más nuevo. */
 export default function Pending() {
   const me = useMe();
@@ -32,7 +30,7 @@ export default function Pending() {
       <ul className="adm-stack" aria-live="polite">
         {data?.map((o) => (
           <li key={o.code}>
-            <Card className={`adm-pending tone-edge-${TONE[o.reason.action]}`}>
+            <Card className="adm-pending">
               <div className="adm-pending-head">
                 <Link to={`/panel/pedidos/${o.code}`} className="mono adm-pending-code">
                   {o.code}

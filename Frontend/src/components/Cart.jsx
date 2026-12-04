@@ -8,15 +8,23 @@ import Icon from "./Icon";
 import "./Cart.css";
 
 export function CartBar() {
-  const { count, total, setCartOpen, cartOpen } = useStore();
+  const { count, total, setCartOpen, cartOpen, soldOut } = useStore();
   const { pathname } = useLocation();
   if (!count || cartOpen || pathname !== "/") return null;
   return (
     <div className="cartbar-wrap">
-      <button className="cartbar" onClick={() => setCartOpen(true)}>
+      <button className={`cartbar ${soldOut.length ? "has-issue" : ""}`} onClick={() => setCartOpen(true)}>
         <span className="cartbar-sum">
           <small>
-            {count} {count === 1 ? "paquete" : "paquetes"}
+            {soldOut.length ? (
+              <>
+                <Icon name="alert" size={13} stroke={2.6} /> {soldOut.length === 1 ? "1 sin stock" : `${soldOut.length} sin stock`}
+              </>
+            ) : (
+              <>
+                {count} {count === 1 ? "paquete" : "paquetes"}
+              </>
+            )}
           </small>
           <strong>{money(total)}</strong>
         </span>
@@ -31,14 +39,18 @@ export function CartBar() {
 const PLAYER_ID = /^\d{6,12}$/;
 
 export function CartSheet() {
-  const { items, total, add, remove, cartOpen, setCartOpen, buyer, rememberBuyer, placeOrder, refreshPacks } = useStore();
+  const { items, total, add, remove, cartOpen, setCartOpen, buyer, rememberBuyer, placeOrder, refreshPacks, drop, soldOut } = useStore();
   const [form, setForm] = useState({ name: "", phone: "", playerId: "" });
   const [remember, setRemember] = useState(true);
   // Si el proveedor no puede verificar el ID (Free Fire en JADH), el comprador confirma que lo revisó.
   const [idChecked, setIdChecked] = useState(false);
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState("");
+  // El error del último intento queda atado al carrito de ese momento: si cambia, ya no aplica.
+  const [failed, setFailed] = useState({ msg: "", key: "" });
+  const cartKey = items.map((i) => `${i.id}:${i.qty}`).join();
+  const sendError = failed.key === cartKey ? failed.msg : "";
+  const setSendError = (msg) => setFailed({ msg, key: cartKey });
   // Verificación del ID con el proveedor: idle | checking | valid | invalid | unverifiable | unavailable
   const [player, setPlayer] = useState({ status: "idle", name: null });
   const sheetRef = useRef(null);
@@ -112,12 +124,18 @@ export function CartSheet() {
         return nav("/mantenimiento");
       }
       if (err.code === "PACKAGE_UNAVAILABLE") {
-        refreshPacks();
-        const gone = items.find((i) => i.id === err.details?.packageId);
+        // Con la lista nueva, el paquete agotado queda marcado y el aviso de arriba de "Pagar" explica
+        // qué hacer. Si sigue a la venta, lo que no alcanza es la cantidad.
+        const fresh = await refreshPacks();
+        const id = err.details?.packageId;
+        const line = items.find((i) => i.id === id);
+        const still = fresh?.find((p) => p.id === id)?.available;
         return setSendError(
-          gone
-            ? `El paquete de ${fmtAmount(gone.amount)} diamantes se quedó sin stock. Sacalo del carrito y probá de nuevo.`
-            : "Uno de los paquetes se quedó sin stock. Sacalo del carrito y probá de nuevo.",
+          still && line?.qty > 1
+            ? `No hay stock para ${line.qty} paquetes de ${fmtAmount(line.amount)} diamantes. Bajá la cantidad y probá de nuevo.`
+            : still === false
+              ? ""
+              : "Uno de los paquetes se quedó sin stock. Revisá el carrito y probá de nuevo.",
         );
       }
       setSendError(
@@ -125,8 +143,6 @@ export function CartSheet() {
           ? "No pudimos conectarnos. Revisá tu internet y probá de nuevo."
           : err.code === "PLAYER_NOT_FOUND"
             ? "No encontramos ese ID de jugador. Revisalo en tu perfil de Free Fire."
-            : err.code === "PACKAGE_UNAVAILABLE"
-            ? "Uno de los paquetes se quedó sin stock. Sacalo del carrito y probá de nuevo."
             : err.code === "RATE_LIMITED"
               ? "Hiciste muchos pedidos seguidos. Esperá un minuto y probá de nuevo."
               : "No pudimos crear el pedido. Probá de nuevo en unos segundos.",
@@ -169,14 +185,19 @@ export function CartSheet() {
           <form className="sheet-form" onSubmit={submit} noValidate>
             <ul className="sheet-items">
               {items.map((i) => (
-                <li key={i.id} className="sheet-item">
+                <li key={i.id} className={`sheet-item ${i.available === false ? "is-out" : ""}`}>
                   <span className="sheet-thumb" aria-hidden="true">
                     <Icon name="gem" size={22} />
                   </span>
                   <span className="sheet-item-txt">
                     <strong>{fmtAmount(i.amount)} diamantes</strong>
-                    {i.available === false ? <small className="sheet-nostock">Sin stock: sacalo del carrito</small> : <small>{money(i.price)} c/u</small>}
+                    {i.available === false ? <small className="sheet-nostock">Se quedó sin stock</small> : <small>{money(i.price)} c/u</small>}
                   </span>
+                  {i.available === false ? (
+                    <button type="button" className="sheet-drop" onClick={() => drop(i.id)}>
+                      Sacar
+                    </button>
+                  ) : (
                   <span className="stepper">
                     <button type="button" onClick={() => remove(i.id)} aria-label={`Quitar uno de ${fmtAmount(i.amount)}`}>
                       <Icon name="minus" size={16} />
@@ -186,6 +207,7 @@ export function CartSheet() {
                       <Icon name="plus" size={16} />
                     </button>
                   </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -247,12 +269,32 @@ export function CartSheet() {
               <span>Total</span>
               <strong>{money(total)}</strong>
             </div>
-            {sendError && (
-              <p className="sheet-error" role="alert">
-                {sendError}
-              </p>
-            )}
-            <button className="btn btn-dark sheet-pay" type="submit" disabled={sending} aria-busy={sending}>
+            <div aria-live="polite">
+              {soldOut.length > 0 ? (
+                <div className="sheet-notice">
+                  <Icon name="alert" size={18} />
+                  <p>
+                    <strong>
+                      {soldOut.length === 1
+                        ? `El de ${fmtAmount(soldOut[0].amount)} diamantes se quedó sin stock`
+                        : `${soldOut.length} paquetes se quedaron sin stock`}
+                    </strong>
+                    Sacalo para pagar el resto. Vuelve apenas haya stock.
+                  </p>
+                  <button type="button" className="sheet-drop" onClick={() => soldOut.forEach((i) => drop(i.id))}>
+                    Sacar
+                  </button>
+                </div>
+              ) : (
+                sendError && (
+                  <p className="sheet-error" role="alert">
+                    <Icon name="alert" size={18} />
+                    <span>{sendError}</span>
+                  </p>
+                )
+              )}
+            </div>
+            <button className="btn btn-dark sheet-pay" type="submit" disabled={sending || soldOut.length > 0} aria-busy={sending}>
               <Icon name={sending ? "loader" : "lock"} size={17} /> {sending ? "Creando tu pedido…" : `Pagar ${money(total)}`}
             </button>
             <p className="sheet-safe">

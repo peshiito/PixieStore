@@ -91,7 +91,7 @@ function Reviews() {
 }
 
 function Packs() {
-  const { add, items, packs } = useStore();
+  const { add, drop, items, packs } = useStore();
   const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
     <section id="paquetes" className="packs" aria-labelledby="packs-title" data-band="packs">
@@ -105,21 +105,35 @@ function Packs() {
             const q = inCart(p.id);
             const off = p.available === false;
             return (
-              <li key={p.id} className={`pack ${p.popular ? "pack-hot" : ""} ${off ? "pack-off" : ""}`} data-fx>
-                {p.popular && <em className="pack-tag">Más pedido</em>}
+              <li key={p.id} className={`pack ${p.popular && !off ? "pack-hot" : ""} ${off ? "pack-off" : ""}`} data-fx>
+                {p.popular && !off && <em className="pack-tag">Más pedido</em>}
                 <Icon name="gem" size={22} className="pack-gem" />
                 <span className="pack-amount">
                   {fmtAmount(p.amount)} <small>diamantes</small>
                 </span>
-                <span className="pack-price">{off ? "Sin stock" : money(p.price)}</span>
-                <button
-                  className="pack-add"
-                  onClick={() => add(p.id)}
-                  disabled={off}
-                  aria-label={off ? `${fmtAmount(p.amount)} diamantes: sin stock por ahora` : `Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}
-                >
-                  {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} stroke={2.6} />}
-                </button>
+                {off ? (
+                  <span className="pack-price pack-soldout">
+                    <strong>Sin stock</strong>
+                    <small>{money(p.price)}</small>
+                  </span>
+                ) : (
+                  <span className="pack-price">{money(p.price)}</span>
+                )}
+                {off ? (
+                  q > 0 ? (
+                    <button className="pack-add pack-drop" onClick={() => drop(p.id)} aria-label={`Sacar ${fmtAmount(p.amount)} diamantes del carrito: no hay stock`}>
+                      <Icon name="x" size={18} stroke={2.6} />
+                    </button>
+                  ) : (
+                    <span className="pack-add pack-wait" role="img" aria-label={`${fmtAmount(p.amount)} diamantes: sin stock por ahora`}>
+                      <Icon name="clock" size={18} />
+                    </span>
+                  )
+                ) : (
+                  <button className="pack-add" onClick={() => add(p.id)} aria-label={`Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}>
+                    {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} stroke={2.6} />}
+                  </button>
+                )}
               </li>
             );
           })}

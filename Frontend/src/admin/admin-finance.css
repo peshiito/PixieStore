@@ -302,16 +302,6 @@ ul.adm-stack {
 .adm-pending {
   display: grid;
   gap: 8px;
-  border-left-width: 3px;
-}
-.tone-edge-info {
-  border-left-color: var(--a-accent);
-}
-.tone-edge-warn {
-  border-left-color: #d49a1c;
-}
-.tone-edge-bad {
-  border-left-color: #c23b2a;
 }
 .adm-pending-head {
   display: flex;

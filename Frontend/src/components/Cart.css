@@ -35,6 +35,13 @@
   font-weight: 700;
   font-size: 12px;
 }
+.cartbar-sum small svg {
+  vertical-align: -2px;
+}
+.cartbar.has-issue .cartbar-sum small {
+  color: var(--merino);
+  font-weight: 900;
+}
 .cartbar-sum strong {
   font-weight: 900;
   font-size: 18px;
@@ -350,14 +357,86 @@
   }
 }
 
-.sheet-error {
+.sheet-error,
+.sheet-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+@starting-style {
+  .sheet-error,
+  .sheet-notice {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.sheet-error > svg,
+.sheet-notice > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.sheet-error {
   background: #fde8e4;
   color: #7a2416;
-  font-size: 14px;
   font-weight: 700;
+}
+/* Sin stock no es un error del comprador: va en el azul de la tienda, con la salida al lado. */
+.sheet-notice {
+  align-items: center;
+  background: rgba(132, 179, 206, 0.28);
+  color: var(--ink);
+}
+.sheet-notice p {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.sheet-notice strong {
+  display: block;
+  font-weight: 900;
+}
+.sheet-drop {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--merino);
+  font-weight: 900;
+  font-size: 14px;
+  transition: transform 160ms var(--ease-out);
+}
+.sheet-drop:active {
+  transform: scale(0.97);
+}
+.sheet-drop:focus-visible {
+  outline: 3px solid var(--rock);
+  outline-offset: 2px;
+}
+.sheet-item.is-out {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 88, 123, 0.18);
+}
+.sheet-item.is-out .sheet-thumb {
+  background: #b9cfdc;
+  color: #f5eedd;
+}
+.sheet-item.is-out .sheet-item-txt strong {
+  color: #46728c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-error,
+  .sheet-notice {
+    transition: opacity 200ms var(--ease-out);
+  }
 }
 .sheet-pay[disabled] {
   opacity: 0.7;
@@ -385,7 +464,7 @@
   border-color: #c0392b;
 }
 
-.sheet-nostock {
-  color: #a12a1b;
-  font-weight: 700;
+.sheet-item-txt .sheet-nostock {
+  color: var(--ink);
+  font-weight: 800;
 }
