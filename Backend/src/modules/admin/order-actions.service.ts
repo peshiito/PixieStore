@@ -1,6 +1,6 @@
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../shared/errors/app-error.js';
-import { markPaid } from '../orders/order-payment.js';
+import { emitOrderPaid } from '../fulfillment/fulfillment-trigger.js';
 import { kickJadhFulfillment } from '../fulfillment/jadh-fulfillment.js';
 import { audit } from './admin-audit.js';
 
@@ -17,47 +17,59 @@ const find = async (code: string) => {
 };
 const badState = (msg: string) => new AppError(409, 'INVALID_ORDER_STATE', msg);
 
-/** Pago en revisión que el equipo confirmó (miró que la plata entró completa) → arranca la recarga. */
+/**
+ * Pago en revisión que el equipo confirmó → arranca la recarga. Chequeo y cambio en UNA sola
+ * operación: si otra persona lo reembolsó o aprobó al mismo tiempo, esta no pasa.
+ */
 export async function approvePayment(code: string, adminId: number): Promise<void> {
-  const order = await find(code);
-  if (order.status !== 'REVISION' || order.refundedAt)
-    throw badState('Solo se aprueba un pago en revisión');
-  await markPaid(code);
+  const { count } = await prisma.order.updateMany({
+    where: { code, status: 'REVISION', refundedAt: null },
+    data: { status: 'PENDIENTE', paidAt: new Date() },
+  });
+  if (count !== 1) throw badState('Solo se aprueba un pago en revisión (y sin reembolsar)');
+  emitOrderPaid(code);
   await audit(adminId, 'order.approve_payment', code);
 }
 
-/** La plata se devolvió (por fuera: transferencia o Chytapay). Queda registrado y sale de pendientes. */
+/** La plata se devolvió (por fuera). Atómico: no se marca dos veces ni pisa una aprobación. */
 export async function markRefunded(code: string, adminId: number, note?: string): Promise<void> {
-  const order = await find(code);
-  if (!['FALLIDO', 'REVISION', 'VENCIDO'].includes(order.status) || order.refundedAt) {
+  const { count } = await prisma.order.updateMany({
+    where: { code, status: { in: ['FALLIDO', 'REVISION', 'VENCIDO'] }, refundedAt: null },
+    data: { refundedAt: new Date() },
+  });
+  if (count !== 1)
     throw badState('Solo se marca reembolsado un pedido fallido, en revisión o vencido');
-  }
-  await prisma.order.update({ where: { id: order.id }, data: { refundedAt: new Date() } });
   await audit(adminId, 'order.refunded', code, note ? { note } : undefined);
 }
 
 /**
- * Reintenta las recargas fallidas de un pedido. Cada una sale con una referencia NUEVA (…-R1, -R2):
- * con la misma, JADH devolvería la orden fallida original. Las que ya se entregaron no se tocan.
+ * Reintenta las recargas fallidas. Primero pasa el pedido de FALLIDO (sin reembolsar) a PENDIENTE en
+ * una sola operación, y en la misma transacción les da a las recargas una referencia NUEVA (…-R1):
+ * con la misma, JADH devolvería la orden fallida original. Las entregadas no se tocan.
  */
 export async function retryRecharge(code: string, adminId: number): Promise<number> {
   const order = await find(code);
-  if (order.status !== 'FALLIDO' || order.refundedAt)
-    throw badState('Solo se reintenta un pedido fallido sin reembolsar');
-  const failed = await prisma.providerOrder.findMany({
-    where: { orderId: order.id, status: 'FAILED' },
-  });
-  for (const unit of failed) {
-    await prisma.providerOrder.update({
-      where: { id: unit.id },
-      data: {
-        externalOrderId: nextRetryReference(unit.externalOrderId),
-        ...{ status: 'QUEUED', jadhOrderId: null, nextCheckAt: null, lastError: null, checks: 0 },
-      },
+  const retried = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({
+      where: { id: order.id, status: 'FALLIDO', refundedAt: null },
+      data: { status: 'PENDIENTE' },
     });
-  }
-  await prisma.order.update({ where: { id: order.id }, data: { status: 'PENDIENTE' } });
-  await audit(adminId, 'order.retry_recharge', code, { units: failed.length });
+    if (count !== 1) throw badState('Solo se reintenta un pedido fallido sin reembolsar');
+    const failed = await tx.providerOrder.findMany({
+      where: { orderId: order.id, status: 'FAILED' },
+    });
+    for (const unit of failed) {
+      await tx.providerOrder.update({
+        where: { id: unit.id },
+        data: {
+          externalOrderId: nextRetryReference(unit.externalOrderId),
+          ...{ status: 'QUEUED', jadhOrderId: null, nextCheckAt: null, lastError: null, checks: 0 },
+        },
+      });
+    }
+    return failed.length;
+  });
+  await audit(adminId, 'order.retry_recharge', code, { units: retried });
   void kickJadhFulfillment().catch(() => undefined);
-  return failed.length;
+  return retried;
 }

@@ -8,7 +8,8 @@ import { emitOrderPaid } from '../fulfillment/fulfillment-trigger.js';
  */
 export async function markPaid(code: string): Promise<void> {
   const { count } = await prisma.order.updateMany({
-    where: { code, status: { in: ['PAGO', 'REVISION'] } },
+    // Un pedido ya reembolsado nunca vuelve a pagarse.
+    where: { code, status: { in: ['PAGO', 'REVISION'] }, refundedAt: null },
     data: { status: 'PENDIENTE', paidAt: new Date() },
   });
   if (count === 0) {
