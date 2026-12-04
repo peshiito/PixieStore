@@ -37,12 +37,18 @@ export const watchSchema = z.object({
   downMinutes: z.number().int().min(1).max(10).default(3),
 });
 
+/** Aviso de stock bajo: cuando el saldo cubre menos de N recargas del paquete más vendido (0 = no). */
+export const stockSchema = z.object({
+  lowStockRecharges: z.number().int().min(0).max(500).default(10),
+});
+
 export const SETTINGS = {
   fulfillment: fulfillmentSchema,
   maintenance: maintenanceSchema,
   usd_rate: usdRateSchema,
   fees: feesSchema,
   watch: watchSchema,
+  stock: stockSchema,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

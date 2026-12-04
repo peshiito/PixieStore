@@ -9,6 +9,7 @@ import { refreshJadhBalance } from '../modules/providers/jadh-balance.js';
 import { refreshUsdRate } from '../modules/finance/usd-rate.js';
 import { refreshChyHealth } from '../modules/payments/chy-health.js';
 import { watchStore } from '../modules/maintenance/store-watch.js';
+import { refreshStock } from '../modules/providers/stock-state.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
@@ -16,8 +17,11 @@ export function startJobs(): () => void {
     // Pedidos que no se pagaron a tiempo (más la gracia) → VENCIDO.
     scheduleJob('order-expiry', 60_000, () => expireOverdueOrders()),
     // JADH: paquetes sin stock o pausados (15 min) y saldo (1 min). Simulado con JADH_MODE=mock.
-    scheduleJob('jadh-catalog', 15 * 60_000, () => syncJadhCatalog()),
-    scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance()),
+    // Después de cada lectura se recalcula el stock según el saldo libre.
+    scheduleJob('jadh-catalog', 15 * 60_000, () => syncJadhCatalog().then(refreshStock)),
+    scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance().then(refreshStock)),
+    // Un pedido pagado reserva saldo: el stock baja al toque.
+    onOrderPaid(() => void refreshStock().catch(() => undefined)),
     // Dólar automático (USDT en Binance P2P) para pasar los costos a pesos.
     scheduleJob('usd-rate', 10 * 60_000, () => refreshUsdRate()),
     // ¿Chytapay responde? y mantenimiento automático si JADH o Chytapay están caídos unos minutos.

@@ -10,6 +10,10 @@ import { signatureHeader } from '../../integrations/chytapay/chy.signature.js';
 import { handleChytapayWebhook } from '../payments/webhook.service.js';
 import { orderCodeSchema } from '../orders/orders.schemas.js';
 import { simulatedOutage } from '../../integrations/simulated-outage.js';
+import { mockJadhControls } from '../../integrations/jadh/jadh.mock.js';
+import { jadhClient } from '../../integrations/jadh/jadh.factory.js';
+import { refreshJadhBalance } from '../providers/jadh-balance.js';
+import { refreshStock } from '../providers/stock-state.js';
 
 /**
  * SOLO desarrollo con CHYTAPAY_MODE=mock: hace de Chytapay y manda un aviso FIRMADO al mismo servicio
@@ -61,4 +65,13 @@ devRouter.post('/outage', (req, res) => {
     .parse(req.body);
   simulatedOutage[body.service] = body.down;
   sendOk(res, simulatedOutage);
+});
+
+/** Cambia el saldo del JADH SIMULADO (para probar "se acabó el saldo"). Con JADH real no existe. */
+devRouter.post('/jadh-balance', async (req, res) => {
+  if (jadhClient.mode !== 'mock') throw new AppError(404, 'ROUTE_NOT_FOUND', 'No existe');
+  const { balance } = z.object({ balance: z.number().min(0).max(100_000) }).parse(req.body);
+  mockJadhControls.setBalance(balance);
+  await refreshJadhBalance();
+  sendOk(res, await refreshStock());
 });

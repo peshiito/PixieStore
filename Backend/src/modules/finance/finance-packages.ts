@@ -2,16 +2,18 @@ import { prisma } from '../../lib/prisma.js';
 import { readSetting } from '../settings/settings.store.js';
 import { packageMargin, priceForMargin } from './profit.calc.js';
 import { currentUsdRate } from './usd-rate.js';
+import { refreshStock, sellableStock } from '../providers/stock-state.js';
 
 /** Margen por debajo del cual el panel avisa ("deja poco"). */
 export const LOW_MARGIN = 10;
 
 /** Precios, costos y ganancia de cada paquete con el dólar y la comisión de hoy. */
 export async function financePackages(targetMargin?: number) {
-  const [packages, rate, fees] = await Promise.all([
+  const [packages, rate, fees, stock] = await Promise.all([
     prisma.package.findMany({ orderBy: { sortOrder: 'asc' } }),
     currentUsdRate(),
     readSetting('fees'),
+    refreshStock(),
   ]);
   const rows = packages.map((p) => {
     const m = packageMargin(p.priceArs, p.jadhCostUsd, rate?.value ?? null, fees);
@@ -36,9 +38,12 @@ export async function financePackages(targetMargin?: number) {
       stock: {
         active: p.active,
         jadhAvailable: p.jadhAvailable,
-        onSale: p.active && p.jadhAvailable,
+        /** Cuántas recargas de este paquete paga el saldo libre (null = sin límite o sin datos). */
+        byBalance: sellableStock(p.jadhCostUsd),
+        onSale: p.active && p.jadhAvailable && sellableStock(p.jadhCostUsd) !== 0,
       },
     };
   });
-  return { rate, fees, rows };
+  const balance = { free: stock.free, reserved: stock.reserved, limited: stock.limited };
+  return { rate, fees, balance, rows };
 }

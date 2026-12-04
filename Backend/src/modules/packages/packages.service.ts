@@ -1,4 +1,5 @@
 import { prisma } from '../../lib/prisma.js';
+import { sellableStock } from '../providers/stock-state.js';
 
 /** Vista pública de un paquete (lo que necesita el frontend; nada del proveedor). */
 export interface PackageView {
@@ -20,6 +21,7 @@ export async function listPackages(): Promise<PackageView[]> {
     amount: p.diamonds,
     price: p.priceArs,
     popular: p.popular,
-    available: p.jadhAvailable,
+    // Sin stock si JADH lo pausó o si el saldo libre no alcanza (el número de stock no se publica).
+    available: p.jadhAvailable && sellableStock(p.jadhCostUsd) !== 0,
   }));
 }

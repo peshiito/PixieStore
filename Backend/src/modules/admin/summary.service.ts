@@ -1,5 +1,6 @@
 import { prisma } from '../../lib/prisma.js';
 import { jadhState } from '../providers/jadh-balance.js';
+import { refreshStock } from '../providers/stock-state.js';
 import type { Permission } from '../admins/permissions.js';
 
 /** Inicio del panel: lo que necesita atención y cómo viene el día. */
@@ -20,12 +21,16 @@ export async function adminSummary(permissions: Permission[]) {
       prisma.review.count({ where: { status: 'HELD' } }),
       prisma.revocationRequest.count({ where: { handled: false } }),
     ]);
+  const stock = permissions.includes('provider.view') ? await refreshStock() : null;
   return {
     ordersToday,
     salesToday: salesToday._sum.totalArs ?? 0,
     attention: { review, failed, slow, heldReviews, revocations },
     provider: permissions.includes('provider.view')
-      ? { balance: jadhState.balance, low: jadhState.low, checkedAt: jadhState.checkedAt }
+      ? {
+          ...{ balance: jadhState.balance, low: jadhState.low, checkedAt: jadhState.checkedAt },
+          ...{ free: stock?.free ?? null, lowStock: stock?.low ?? false, top: stock?.top ?? null },
+        }
       : null,
   };
 }

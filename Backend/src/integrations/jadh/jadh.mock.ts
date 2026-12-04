@@ -8,8 +8,14 @@ import { MOCK_PRODUCTS, mockScenario } from './jadh.mock-data.js';
  * escenario (ver jadh.mock-data.ts) para probar cada caso: entrega al toque, demora, revisión,
  * falla con reembolso, ID inválido y sin saldo.
  */
+/** Solo para pruebas locales (POST /api/dev/jadh-balance): cambia el saldo del JADH simulado. */
+export const mockJadhControls = { setBalance: (_n: number): void => undefined };
+
 export function createMockJadhClient(startBalance = 100): JadhClient {
   let balance = startBalance;
+  mockJadhControls.setBalance = (n) => {
+    balance = n;
+  };
   let seq = 0;
   const orders = new Map<string, JadhOrder & { checks: number; final: JadhOrder['status'] }>();
   const byExternal = new Map<string, string>();

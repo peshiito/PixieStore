@@ -6,6 +6,7 @@ import { verifyPlayer } from '../players/players.service.js';
 import { createCheckoutFor } from '../payments/checkout.service.js';
 import { env } from '../../config/env.js';
 import { assertOpen } from '../maintenance/maintenance.js';
+import { assertStockFor } from './order-stock.js';
 import type { CreateOrderInput } from './orders.schemas.js';
 import { toOrderSummary, toOrderView, type OrderSummary, type OrderView } from './order-view.js';
 
@@ -21,8 +22,15 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderView> {
     if (!p || !p.active || !p.jadhAvailable) {
       throw new AppError(409, 'PACKAGE_UNAVAILABLE', `El paquete ${item.id} no está disponible`);
     }
-    return { packageId: p.id, quantity: item.qty, unitArs: p.priceArs, diamonds: p.diamonds };
+    return {
+      packageId: p.id,
+      quantity: item.qty,
+      unitArs: p.priceArs,
+      diamonds: p.diamonds,
+      jadhCostUsd: p.jadhCostUsd,
+    };
   });
+  await assertStockFor(lines);
   // Nunca un pedido para un ID que JADH dice que no existe (si no se pudo preguntar, se vuelve a
   // verificar antes de recargar).
   const player = await verifyPlayer(input.playerId);
