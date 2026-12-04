@@ -17,19 +17,24 @@ export const shouldPause = (recentFailures: number) => recentFailures >= MAX_REC
  * llega a las 10 que pausan la cuenta.
  */
 export const MAX_UNVERIFIED_IN_FLIGHT = 3;
+/** En revisión de JADH pueden terminar fallando: tope propio para no pasar nunca de 9 posibles fallas. */
+export const MAX_UNVERIFIED_IN_REVIEW = 2;
 
 /**
  * - `skip`: ya hay una recarga en curso para ESE ID (incluida una en revisión de JADH): se saltea esta
  *   y la cola sigue con las demás.
- * - `stop`: ya hay 3 sin verificar en proceso (JADH las resuelve en minutos: su cola dura 15 min como
- *   máximo; las que están en revisión no cuentan, así no traban a todos).
+ * - `stop`: ya hay 3 sin verificar en proceso o 2 sin verificar en revisión de JADH.
+ * Peor caso de fallas posibles: 4 fallidas recientes (con 5 se pausa) + 3 en proceso + 2 en revisión =
+ * 9, siempre por debajo de las 10 con las que JADH pausa la cuenta.
  */
 export function unverifiedHold(
   samePlayer: number,
-  unverifiedRunning: number,
+  running: number,
+  reviewing: number,
 ): 'go' | 'skip' | 'stop' {
   if (samePlayer > 0) return 'skip';
-  return unverifiedRunning >= MAX_UNVERIFIED_IN_FLIGHT ? 'stop' : 'go';
+  const full = running >= MAX_UNVERIFIED_IN_FLIGHT || reviewing >= MAX_UNVERIFIED_IN_REVIEW;
+  return full ? 'stop' : 'go';
 }
 
 const SAME_ID = {
@@ -38,11 +43,13 @@ const SAME_ID = {
 const RUNNING = { in: ['SENDING', 'PROCESSING'] as ('SENDING' | 'PROCESSING')[] };
 
 export async function unverifiedOnHold(playerId: string): Promise<'go' | 'skip' | 'stop'> {
-  const [same, running] = await Promise.all([
+  const unverified = { playerName: null };
+  const [same, running, reviewing] = await Promise.all([
     prisma.providerOrder.count({ where: { status: SAME_ID, order: { playerId } } }),
-    prisma.providerOrder.count({ where: { status: RUNNING, order: { playerName: null } } }),
+    prisma.providerOrder.count({ where: { status: RUNNING, order: unverified } }),
+    prisma.providerOrder.count({ where: { status: 'REVIEW', order: unverified } }),
   ]);
-  return unverifiedHold(same, running);
+  return unverifiedHold(same, running, reviewing);
 }
 
 let warned = false;

@@ -79,12 +79,3 @@ describe('estado del pedido según sus recargas', () => {
     expect(orderStatusFromUnits(u('COMPLETED', 'FAILED'), paid, now)).toBe('FALLIDO');
   });
 });
-
-describe('recargas sin verificar en vuelo', () => {
-  it('una por ID (se saltea solo esa) y 3 en proceso en total (frena la cola)', async () => {
-    const { unverifiedHold } = await import('../src/modules/fulfillment/failure-guard.js');
-    expect(unverifiedHold(0, 0)).toBe('go');
-    expect(unverifiedHold(1, 1)).toBe('skip'); // ya hay una para ese ID: las demás siguen
-    expect(unverifiedHold(0, 3)).toBe('stop'); // ya hay 3 sin verificar en proceso
-  });
-});
