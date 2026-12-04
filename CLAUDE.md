@@ -53,7 +53,7 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 
 ## Decisiones de diseño (Etapa 1)
 - Fuentes actuales: **Modak** (títulos, placeholder de Simple Bubble) + **Nunito** (cuerpo). Ambas de Google Fonts.
-- Imagen de producto: tile con gradiente radial Rock Blue → Venice Blue + gemas en Merino (más gemas = paquete más grande). No usar arte de Garena/Free Fire.
+- Imagen de producto: **foto del cofre de diamantes** (pedido del usuario 4/12): `assets/producto-diamantes.png` recortada sin la franja amarilla → `Frontend/public/diamantes.webp` (192 px), en círculo con aro Rock Blue a la izquierda de cada tarjeta y en el carrito; en gris cuando no hay stock. Es la misma para todos los paquetes (JADH no manda fotos). Antes era un tile con gradiente; sigue sin usarse arte de Garena en el resto del sitio.
 - Estados del pedido (textos del PDF): Pago en verificación → Pedido pendiente → Pedido entregado. Formato de pedido `AB790-803`.
 - Mobile: carrito como bottom sheet + barra de carrito fija abajo. Desktop: drawer a la derecha.
 - Especificación de motion (logo hero→header, aparición progresiva, reduced-motion) en el frame `00 · Sistema de diseño + motion` del .pen.

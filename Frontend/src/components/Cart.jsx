@@ -200,9 +200,7 @@ export function CartSheet() {
             <ul className="sheet-items">
               {items.map((i) => (
                 <li key={i.id} className={`sheet-item ${i.available === false ? "is-out" : ""}`}>
-                  <span className="sheet-thumb" aria-hidden="true">
-                    <Icon name="gem" size={22} />
-                  </span>
+                  <img className="sheet-thumb" src="/diamantes.webp" alt="" width="52" height="52" decoding="async" />
                   <span className="sheet-item-txt">
                     <strong>{fmtAmount(i.amount)} diamantes</strong>
                     {i.available === false ? <small className="sheet-nostock">Se quedó sin stock</small> : <small>{money(i.price)} c/u</small>}

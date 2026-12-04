@@ -107,7 +107,7 @@ function Packs() {
             return (
               <li key={p.id} className={`pack ${p.popular && !off ? "pack-hot" : ""} ${off ? "pack-off" : ""}`} data-fx>
                 {p.popular && !off && <em className="pack-tag">Más pedido</em>}
-                <Icon name="gem" size={22} className="pack-gem" />
+                <img className="pack-photo" src="/diamantes.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
                 <span className="pack-amount">
                   {fmtAmount(p.amount)} <small>diamantes</small>
                 </span>
