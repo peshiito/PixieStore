@@ -31,7 +31,7 @@ export function CartBar() {
 const PLAYER_ID = /^\d{6,12}$/;
 
 export function CartSheet() {
-  const { items, total, add, remove, cartOpen, setCartOpen, buyer, rememberBuyer, placeOrder } = useStore();
+  const { items, total, add, remove, cartOpen, setCartOpen, buyer, rememberBuyer, placeOrder, refreshPacks } = useStore();
   const [form, setForm] = useState({ name: "", phone: "", playerId: "" });
   const [remember, setRemember] = useState(true);
   // Si el proveedor no puede verificar el ID (Free Fire en JADH), el comprador confirma que lo revisó.
@@ -107,6 +107,19 @@ export function CartSheet() {
       setCartOpen(false);
       nav(`/pago/${order.code}`);
     } catch (err) {
+      if (err.code === "MAINTENANCE") {
+        setCartOpen(false);
+        return nav("/mantenimiento");
+      }
+      if (err.code === "PACKAGE_UNAVAILABLE") {
+        refreshPacks();
+        const gone = items.find((i) => i.id === err.details?.packageId);
+        return setSendError(
+          gone
+            ? `El paquete de ${fmtAmount(gone.amount)} diamantes se quedó sin stock. Sacalo del carrito y probá de nuevo.`
+            : "Uno de los paquetes se quedó sin stock. Sacalo del carrito y probá de nuevo.",
+        );
+      }
       setSendError(
         err.code === "NETWORK"
           ? "No pudimos conectarnos. Revisá tu internet y probá de nuevo."
@@ -162,7 +175,7 @@ export function CartSheet() {
                   </span>
                   <span className="sheet-item-txt">
                     <strong>{fmtAmount(i.amount)} diamantes</strong>
-                    <small>{money(i.price)} c/u</small>
+                    {i.available === false ? <small className="sheet-nostock">Sin stock: sacalo del carrito</small> : <small>{money(i.price)} c/u</small>}
                   </span>
                   <span className="stepper">
                     <button type="button" onClick={() => remove(i.id)} aria-label={`Quitar uno de ${fmtAmount(i.amount)}`}>

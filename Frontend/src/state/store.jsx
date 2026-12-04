@@ -48,12 +48,18 @@ export function StoreProvider({ children }) {
   // Paquetes y precios del servidor; los de catalog.js son solo el respaldo mientras cargan.
   const [packs, setPacks] = useState(PACKS);
 
-  useEffect(() => {
+  const refreshPacks = () =>
     api("/packages")
       .then(setPacks)
       .catch(() => {
         /* sin API: quedan los de respaldo */
       });
+  useEffect(() => {
+    refreshPacks();
+    // Al volver a la pestaña se actualiza el stock, para no vender algo que ya no hay.
+    const onVisible = () => document.visibilityState === "visible" && refreshPacks();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   const items = useMemo(
@@ -95,6 +101,7 @@ export function StoreProvider({ children }) {
     buyer,
     rememberBuyer,
     packs,
+    refreshPacks,
     placeOrder,
   };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

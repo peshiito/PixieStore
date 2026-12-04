@@ -6,6 +6,7 @@ import { CartBar, CartSheet } from "./components/Cart";
 import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
+import { useStoreStatus } from "./lib/storeStatus";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NetworkToast, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
 // El panel se carga aparte: no le suma peso a la tienda.
@@ -27,6 +28,7 @@ function ScrollTop() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const maintenance = useStoreStatus();
   if (pathname === "/panel" || pathname.startsWith("/panel/"))
     return (
       <Suspense fallback={null}>
@@ -46,7 +48,7 @@ export default function App() {
       <NetworkToast />
       <ErrorBoundary key={pathname}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={maintenance.on ? <Maintenance message={maintenance.message} /> : <Home />} />
         <Route path="/pago/:code" element={<Pay />} />
         <Route path="/pedido/:code" element={<Status />} />
         <Route path="/entregado/:code" element={<Delivered />} />
@@ -60,7 +62,7 @@ export default function App() {
         <Route path="/pago/:code/rechazado" element={<PayProblem kind="rechazado" />} />
         <Route path="/pago/:code/cancelado" element={<PayProblem kind="cancelado" />} />
         <Route path="/pago/:code/vencido" element={<PayProblem kind="vencido" />} />
-        <Route path="/mantenimiento" element={<Maintenance />} />
+        <Route path="/mantenimiento" element={<Maintenance message={maintenance.message} />} />
         <Route path="/error" element={<ServerError />} />
         {/* muestra para revisar las pantallas de error (sacar antes de publicar) */}
         <Route path="/errores" element={<ErrorGallery />} />

@@ -31,7 +31,10 @@ export const setAutoMaintenance = (reason: MaintenanceReason | null) =>
 
 /** Corta los pedidos nuevos mientras está en mantenimiento (lo ya pagado sigue su curso). */
 export async function assertOpen(): Promise<void> {
-  if ((await getMaintenance()).enabled) {
-    throw new AppError(503, 'MAINTENANCE', 'La tienda está en mantenimiento. Volvé en un rato.');
+  const m = await getMaintenance();
+  if (m.enabled) {
+    throw new AppError(503, 'MAINTENANCE', 'La tienda está en mantenimiento. Volvé en un rato.', {
+      message: m.message,
+    });
   }
 }

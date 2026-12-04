@@ -2,8 +2,11 @@ import { Link, useParams } from "react-router-dom";
 import { adminApi, dateTime, money } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { ActionButton, Badge, Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
+import { usd } from "../format";
+import Timeline from "../components/Timeline";
+import { ManualDone, ReasonActions } from "../components/OrderActions";
 
-const UNIT = { QUEUED: "En cola", SENDING: "Enviando", PROCESSING: "En proceso", REVIEW: "JADH revisando", COMPLETED: "Entregada", FAILED: "Fallida" };
+const UNIT = { QUEUED: "En cola", SENDING: "Enviando", PROCESSING: "En proceso", REVIEW: "JADH revisando", COMPLETED: "Entregada", FAILED: "Fallida", MANUAL: "Cargada a mano" };
 
 export default function OrderDetail() {
   const { code } = useParams();
@@ -18,18 +21,25 @@ export default function OrderDetail() {
       <PageHead title={<span className="mono">{o.code}</span>} sub={`${o.diamonds} diamantes · ${money(o.totalArs)} · ${dateTime(o.createdAt)}`}>
         {o.refundedAt ? <Badge tone="muted">Reembolsado {dateTime(o.refundedAt)}</Badge> : <Badge status={o.status} />}
       </PageHead>
-      {manage && ["REVISION", "FALLIDO", "VENCIDO"].includes(o.status) && (
-        <Card title="Qué hacer" className="adm-todo">
-          {o.status === "REVISION" && <p>El pago no coincidió solo. Fijate en Chytapay que haya entrado completo antes de aprobar.</p>}
-          {o.status === "FALLIDO" && <p>La recarga no se pudo hacer. Reintentala o devolvé la plata y marcalo reembolsado.</p>}
-          {o.status === "VENCIDO" && <p>No se pagó a tiempo. Si igual entró plata, devolvela y marcalo reembolsado.</p>}
-          <div className="adm-actions">
-            {o.status === "REVISION" && <ActionButton label="Aprobar pago" confirm="¿Entró completo? Aprobar" run={act("approve")} onDone={reload} />}
-            {o.status === "FALLIDO" && <ActionButton label="Reintentar recarga" confirm="Sí, reintentar" run={act("retry")} onDone={reload} />}
-            <ActionButton label="Marcar reembolsado" confirm="Ya devolví la plata" run={act("refunded")} onDone={reload} variant="ghost" />
-          </div>
+      {o.pending && (
+        <Card title="Por qué no se entregó" className="adm-todo">
+          <p>{o.pending.text}</p>
+          {manage && <ReasonActions code={code} action={o.pending.action} onDone={reload} />}
         </Card>
       )}
+      {manage && ["PENDIENTE", "DEMORADO"].includes(o.status) && o.pending?.action === "esperar" && (
+        <Card title="¿Lo cargaste por tu cuenta?">
+          <p className="adm-hint">Solo si ninguna recarga está en JADH (si hay una en curso, el panel no te deja, para no cargar dos veces).</p>
+          <ManualDone code={code} onDone={reload} />
+        </Card>
+      )}
+      {manage && o.status === "VENCIDO" && (
+        <Card title="Qué hacer" className="adm-todo">
+          <p>No se pagó a tiempo. Si igual entró plata, devolvela y marcalo reembolsado.</p>
+          <ActionButton label="Marcar reembolsado" confirm="Ya devolví la plata" run={act("refunded")} onDone={reload} variant="ghost" />
+        </Card>
+      )}
+      {o.profit && <ProfitCard profit={o.profit} units={o.units} />}
       <div className="adm-grid adm-grid-2">
         <Card title="Comprador">
           <dl className="adm-dl">
@@ -76,10 +86,13 @@ export default function OrderDetail() {
                   {u.lastError && <> · <span className="adm-err-text">{u.lastError}</span></>}
                 </small>
               </span>
-              <Badge tone={u.status === "COMPLETED" ? "ok" : u.status === "FAILED" ? "bad" : u.status === "REVIEW" ? "warn" : "info"}>{UNIT[u.status]}</Badge>
+              <Badge tone={u.status === "COMPLETED" || u.status === "MANUAL" ? "ok" : u.status === "FAILED" ? "bad" : u.status === "REVIEW" ? "warn" : "info"}>{UNIT[u.status]}</Badge>
             </li>
           ))}
         </ul>
+      </Card>
+      <Card title="Qué pasó">
+        <Timeline events={o.timeline} />
       </Card>
       {(o.review || o.revocations.length > 0) && (
         <Card title="Reseña y arrepentimiento">
@@ -95,5 +108,29 @@ export default function OrderDetail() {
         ← Volver a pedidos
       </Link>
     </>
+  );
+}
+
+/** Venta, comisión, costo y ganancia del pedido (solo con el permiso de finanzas). */
+function ProfitCard({ profit: p, units }) {
+  const rate = units.find((u) => u.usdRate)?.usdRate;
+  return (
+    <Card title="Ganancia del pedido">
+      <dl className="adm-dl adm-dl-money">
+        <dt>Venta</dt>
+        <dd className="mono">{money(p.revenue)}</dd>
+        <dt>Comisión Chytapay</dt>
+        <dd className="mono">− {money(p.fee)}</dd>
+        <dt>Costo de las recargas</dt>
+        <dd className="mono">
+          − {money(p.cost)}
+          {units.map((u) => u.costUsd && <small key={u.id}> · {usd(u.costUsd)}</small>)}
+          {rate && <small> · dólar {money(rate)}</small>}
+        </dd>
+        <dt>Ganancia</dt>
+        <dd className={`mono adm-profit ${p.profit < 0 ? "is-neg" : ""}`}>{money(p.profit)}</dd>
+      </dl>
+      {!p.complete && <p className="adm-hint">Ganancia aproximada: falta el costo de alguna recarga (por ejemplo, una cargada a mano sin costo).</p>}
+    </Card>
   );
 }

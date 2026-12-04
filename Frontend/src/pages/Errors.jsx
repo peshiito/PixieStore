@@ -175,13 +175,13 @@ export function OrderIssue({ order }) {
 }
 
 /* ───────── Mantenimiento y error del servidor (los va a usar el backend, Etapa 3) ───────── */
-export function Maintenance() {
+export function Maintenance({ message }) {
   return (
     <ErrorScreen
       icon="wrench"
       label="Mantenimiento"
       title="Estamos acomodando la tienda"
-      text="Volvé en un ratito. Los pedidos que ya pagaste se entregan igual."
+      text={`${message ? `${/[.!?…]$/.test(message) ? message : `${message}.`} ` : "Volvé en un ratito. "}Los pedidos que ya pagaste se entregan igual y podés seguirlos desde “Pedidos”.`}
       actions={
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
           <Icon name="refresh" size={18} /> Probar de nuevo

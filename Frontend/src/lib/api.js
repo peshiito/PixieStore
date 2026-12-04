@@ -1,10 +1,12 @@
 // Cliente de nuestra API (en desarrollo, Vite la redirige al backend en el puerto 4100).
+import { setMaintenance } from "./storeStatus";
 
 export class ApiError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -24,7 +26,9 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.success) {
-    throw new ApiError(res.status, json?.code || "INTERNAL_ERROR", json?.error || "Error de la tienda");
+    // La tienda pasó a mantenimiento mientras el comprador estaba adentro: se muestra la pantalla.
+    if (json?.code === "MAINTENANCE") setMaintenance(true, json?.details?.message ?? null);
+    throw new ApiError(res.status, json?.code || "INTERNAL_ERROR", json?.error || "Error de la tienda", json?.details);
   }
   return json.data;
 }

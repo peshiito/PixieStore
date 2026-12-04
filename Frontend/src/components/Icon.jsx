@@ -30,6 +30,10 @@ const P = {
   card: "M2 5h20v14H2Z M2 10h20 M6 15h4",
   refresh: "M21 12a9 9 0 1 1-2.64-6.36L21 8 M21 3v5h-5",
   compass: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36Z",
+  chart: "M3 3v18h18 M7 16v-4 M12 16V8 M17 16v-7",
+  store: "M3 9l1.5-5h15L21 9 M3 9v11h18V9 M3 9h18 M9 20v-6h6v6",
+  menu: "M4 6h16 M4 12h16 M4 18h16",
+  trend: "M3 17l6-6 4 4 8-8 M15 7h6v6",
 };
 
 export default function Icon({ name, size = 20, stroke = 2, className, title }) {

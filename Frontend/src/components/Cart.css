@@ -384,3 +384,8 @@
 .check-id.check-err {
   border-color: #c0392b;
 }
+
+.sheet-nostock {
+  color: #a12a1b;
+  font-weight: 700;
+}
