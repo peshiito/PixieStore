@@ -28,9 +28,8 @@ export async function verifyPlayer(
   const cached = cachedPlayer(playerId);
   if (cached) return cached;
   const productId = await verifyProductId();
-  if (productId === null || Date.now() < disabledUntil || !takeVerifySlot()) {
-    return { status: 'unavailable' };
-  }
+  if (Date.now() < disabledUntil) return { status: 'unverifiable' };
+  if (productId === null || !takeVerifySlot()) return { status: 'unavailable' };
   try {
     const check = await client.verifyName(productId, playerId);
     const result: PlayerResult = check.valid
@@ -42,9 +41,11 @@ export async function verifyPlayer(
     if (!(err instanceof JadhError)) throw err;
     // Para Free Fire JADH tiene la verificación apagada (503 verificacion_no_disponible): es normal.
     // (es por juego en el JADH real; en el simulador es por ID, así que ahí no se recuerda)
-    if (err.code === 'verificacion_no_disponible' && client.mode === 'live') {
-      disabledUntil = Date.now() + 3600_000;
-    } else logger.warn({ code: err.code }, 'No se pudo verificar un ID en JADH');
+    if (err.code === 'verificacion_no_disponible') {
+      if (client.mode === 'live') disabledUntil = Date.now() + 3600_000;
+      return { status: 'unverifiable' };
+    }
+    logger.warn({ code: err.code }, 'No se pudo verificar un ID en JADH');
     return { status: 'unavailable' };
   }
 }

@@ -39,7 +39,7 @@ export function CartSheet() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
-  // Verificación del ID con el proveedor: idle | checking | valid | invalid | unavailable
+  // Verificación del ID con el proveedor: idle | checking | valid | invalid | unverifiable | unavailable
   const [player, setPlayer] = useState({ status: "idle", name: null });
   const sheetRef = useRef(null);
   const nav = useNavigate();
@@ -63,6 +63,8 @@ export function CartSheet() {
   }, [cartOpen, setCartOpen]);
 
   const playerId = form.playerId.trim();
+  // No se pudo confirmar la cuenta (Free Fire en JADH no verifica): el comprador confirma su ID.
+  const unverified = player.status === "unverifiable" || player.status === "unavailable";
   useEffect(() => setIdChecked(false), [playerId]);
   useEffect(() => {
     if (!cartOpen || !PLAYER_ID.test(playerId)) {
@@ -94,7 +96,7 @@ export function CartSheet() {
     if (form.phone.replace(/\D/g, "").length < 8) err.phone = "Revisá el teléfono: faltan números.";
     if (!PLAYER_ID.test(form.playerId.trim())) err.playerId = "El ID de jugador tiene solo números (entre 6 y 12).";
     else if (player.status === "invalid") err.playerId = "No encontramos ese ID. Revisalo en tu perfil de Free Fire.";
-    else if (player.status === "unavailable" && !idChecked) err.idChecked = "Confirmá que revisaste tu ID.";
+    else if (unverified && !idChecked) err.idChecked = "Confirmá que revisaste tu ID.";
     setErrors(err);
     if (Object.keys(err).length) return;
     rememberBuyer(form, remember);
@@ -204,7 +206,7 @@ export function CartSheet() {
               placeholder="Ej: 1234567890"
               hint="Lo ves en tu perfil de Free Fire, debajo de tu nombre."
             />
-            {player.status === "unavailable" && (
+            {unverified && (
               <label className={`check check-id ${errors.idChecked ? "check-err" : ""}`}>
                 <input type="checkbox" checked={idChecked} onChange={(e) => setIdChecked(e.target.checked)} />
                 <span className="check-box" aria-hidden="true">

@@ -37,7 +37,7 @@ vi.mock('../src/lib/prisma.js', () => ({
 }));
 
 describe('verificar un ID', () => {
-  it('si JADH tiene la verificación apagada devuelve "no disponible" y no rompe la compra', async () => {
+  it('si JADH dice que no verifica este juego devuelve "no verificable" (se recarga con límites)', async () => {
     const { verifyPlayer } = await import('../src/modules/players/players.service.js');
     const { JadhError } = await import('../src/integrations/jadh/jadh.errors.js');
     const client = {
@@ -45,7 +45,7 @@ describe('verificar un ID', () => {
         .fn()
         .mockRejectedValue(new JadhError('server', 503, 'verificacion_no_disponible', 'x')),
     } as never;
-    expect(await verifyPlayer('123456789', client)).toEqual({ status: 'unavailable' });
+    expect(await verifyPlayer('123456789', client)).toEqual({ status: 'unverifiable' });
   });
 
   it('con el simulador distingue válido e inválido', async () => {
