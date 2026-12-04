@@ -1,0 +1,31 @@
+import { prisma } from '../../lib/prisma.js';
+import { jadhState } from '../providers/jadh-balance.js';
+import type { Permission } from '../admins/permissions.js';
+
+/** Inicio del panel: lo que necesita atención y cómo viene el día. */
+export async function adminSummary(permissions: Permission[]) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const real = { isDemo: false };
+  const [ordersToday, salesToday, review, failed, slow, heldReviews, revocations] =
+    await Promise.all([
+      prisma.order.count({ where: { ...real, createdAt: { gte: today } } }),
+      prisma.order.aggregate({
+        where: { ...real, paidAt: { gte: today }, status: { notIn: ['FALLIDO', 'VENCIDO'] } },
+        _sum: { totalArs: true },
+      }),
+      prisma.order.count({ where: { ...real, status: 'REVISION', refundedAt: null } }),
+      prisma.order.count({ where: { ...real, status: 'FALLIDO', refundedAt: null } }),
+      prisma.order.count({ where: { ...real, status: 'DEMORADO' } }),
+      prisma.review.count({ where: { status: 'HELD' } }),
+      prisma.revocationRequest.count({ where: { handled: false } }),
+    ]);
+  return {
+    ordersToday,
+    salesToday: salesToday._sum.totalArs ?? 0,
+    attention: { review, failed, slow, heldReviews, revocations },
+    provider: permissions.includes('provider.view')
+      ? { balance: jadhState.balance, low: jadhState.low, checkedAt: jadhState.checkedAt }
+      : null,
+  };
+}

@@ -54,6 +54,8 @@ model Order {
   /// Hasta cuándo se puede pagar (después hay unos minutos de gracia).
   expiresAt   DateTime        @default(now())
   paidAt      DateTime?
+  /// El equipo devolvió la plata (pedido fallido, pago de más o pago tarde).
+  refundedAt  DateTime?
   deliveredAt DateTime?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt

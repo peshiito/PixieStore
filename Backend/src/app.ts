@@ -13,6 +13,7 @@ import { chytapayWebhookRouter } from './modules/payments/webhook.routes.js';
 import { orderReviewRouter, reviewsRouter } from './modules/reviews/review.routes.js';
 import { revocationsRouter } from './modules/revocations/revocation.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 
@@ -23,7 +24,7 @@ export function createApp(): express.Express {
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN.split(',') }));
+  app.use(cors({ origin: env.CORS_ORIGIN.split(','), credentials: true }));
   // Antes de express.json: la firma de Chytapay es sobre el cuerpo crudo.
   app.use('/api/webhooks/chytapay', chytapayWebhookRouter);
   app.use(express.json({ limit: '16kb' }));
@@ -36,6 +37,7 @@ export function createApp(): express.Express {
   app.use('/api/reviews', reviewsRouter);
   app.use('/api/revocations', revocationsRouter);
   app.use('/api/media', mediaRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api/players', playersRouter);
   // Simulador de Chytapay: nunca existe en producción ni fuera del modo mock.
   if (env.CHYTAPAY_MODE === 'mock' && env.NODE_ENV !== 'production') {

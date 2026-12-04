@@ -13,6 +13,7 @@ const order = {
   status: 'PENDIENTE' as const,
   isDemo: false,
   paymentRequestId: null,
+  refundedAt: null,
   expiresAt: new Date('2026-12-01T10:15:00Z'),
   paidAt: new Date(),
   deliveredAt: null,

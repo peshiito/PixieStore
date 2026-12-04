@@ -19,11 +19,13 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "jadh:check": "tsx --env-file=.env scripts/jadh-check.ts"
+    "jadh:check": "tsx --env-file=.env scripts/jadh-check.ts",
+    "admin:create": "tsx --env-file=.env scripts/admin-create.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.1",

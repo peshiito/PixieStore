@@ -1,0 +1,54 @@
+/// OWNER = Ezequiel (todo, incluido el equipo). STAFF = ayudantes con los permisos que él les dé.
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+model Admin {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique @db.VarChar(191)
+  passwordHash String         @db.VarChar(255)
+  name         String         @db.VarChar(60)
+  role         AdminRole      @default(STAFF)
+  /// Desactivado = no puede entrar.
+  active       Boolean        @default(true)
+  /// Permisos del STAFF (claves de admins/permissions.ts). El OWNER tiene todos.
+  permissions  Json?
+  /// Intentos fallidos seguidos (anti fuerza bruta). Se reinicia al entrar.
+  failedLogins Int            @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  actions      AdminAction[]
+}
+
+/// Sesión del panel (cookie). Se guarda solo el hash del token: un volcado de la base no sirve para entrar.
+model AdminSession {
+  id         Int       @id @default(autoincrement())
+  adminId    Int
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastSeenAt DateTime  @default(now())
+  ip         String?   @db.VarChar(45)
+  userAgent  String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now())
+  admin      Admin     @relation(fields: [adminId], references: [id])
+
+  @@index([adminId])
+}
+
+/// Quién hizo qué en el panel (aprobar un pago, marcar reembolsado, moderar…).
+model AdminAction {
+  id        Int      @id @default(autoincrement())
+  adminId   Int
+  action    String   @db.VarChar(60)
+  /// Sobre qué (código de pedido, id de reseña…).
+  target    String?  @db.VarChar(60)
+  detail    Json?
+  createdAt DateTime @default(now())
+  admin     Admin    @relation(fields: [adminId], references: [id])
+
+  @@index([createdAt])
+}
