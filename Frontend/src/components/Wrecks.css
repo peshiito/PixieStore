@@ -86,9 +86,10 @@
   opacity: 0.7;
   animation: school 20s ease-in-out infinite alternate-reverse;
 }
+/* El cofre va apoyado sobre la arena (las rocas del fondo miden ~130 px en el celular). */
 .wk-chest-wrap {
   left: 6%;
-  bottom: 18px;
+  bottom: 58px;
   width: 104px;
 }
 .wk-chest {
@@ -155,7 +156,7 @@
   }
   .wk-chest-wrap {
     left: 14%;
-    bottom: 40px;
+    bottom: 80px;
     width: 190px;
   }
 }

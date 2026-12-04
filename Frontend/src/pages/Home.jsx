@@ -298,7 +298,7 @@ export default function Home() {
               <Icon name="zap" size={14} /> Entrega en 1–3 min
             </span>
             <Link className="pay-chip regret" to="/arrepentimiento">
-              <Icon name="x" size={14} stroke={2.6} /> Botón de arrepentimiento
+              <Icon name="refresh" size={14} stroke={2.4} /> Botón de arrepentimiento
             </Link>
           </div>
           <p className="footer-legal">

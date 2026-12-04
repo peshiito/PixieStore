@@ -2,10 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import Jelly from "./Jelly";
 import { api } from "../lib/api";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useStore } from "../state/store";
+import { MAX_QTY, useStore } from "../state/store";
 import { fmtAmount, money } from "../data/catalog";
 import Icon from "./Icon";
 import "./Cart.css";
+
+/** Aviso corto arriba de la barra del carrito (o del carrito abierto): tope o falta de stock. */
+export function CartNotice() {
+  const { cartNotice } = useStore();
+  return (
+    <div className="cart-toast-wrap" aria-live="polite">
+      {cartNotice && (
+        <p key={cartNotice.id} className="cart-toast">
+          <Icon name="alert" size={16} stroke={2.4} /> {cartNotice.text}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function CartBar() {
   const { count, total, setCartOpen, cartOpen, soldOut } = useStore();
@@ -203,7 +217,7 @@ export function CartSheet() {
                       <Icon name="minus" size={16} />
                     </button>
                     <span aria-live="polite">{i.qty}</span>
-                    <button type="button" onClick={() => add(i.id)} aria-label={`Sumar uno de ${fmtAmount(i.amount)}`}>
+                    <button type="button" onClick={() => add(i.id)} disabled={i.qty >= MAX_QTY} aria-label={i.qty >= MAX_QTY ? `Máximo ${MAX_QTY} de ${fmtAmount(i.amount)} por pedido` : `Sumar uno de ${fmtAmount(i.amount)}`}>
                       <Icon name="plus" size={16} />
                     </button>
                   </span>

@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
-import { CartBar, CartSheet } from "./components/Cart";
+import { CartBar, CartNotice, CartSheet } from "./components/Cart";
 import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
@@ -72,6 +72,7 @@ export default function App() {
       </ErrorBoundary>
       <CartBar />
       <CartSheet />
+      <CartNotice />
     </>
   );
 }

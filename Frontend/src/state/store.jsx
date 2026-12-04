@@ -1,8 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PACKS } from "../data/catalog";
 import { api } from "../lib/api";
 
 const StoreContext = createContext(null);
+
+/** Tope por paquete en un pedido (el servidor tiene el mismo). */
+export const MAX_QTY = 10;
 
 const safeRead = (key, fallback) => {
   try {
@@ -69,6 +72,41 @@ export function StoreProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
+  // Aviso corto cuando no se puede sumar (tope o falta de stock). `id` cambia en cada aviso.
+  const [cartNotice, setCartNotice] = useState(null);
+  const say = (text) => setCartNotice({ text, id: Date.now() });
+  useEffect(() => {
+    if (!cartNotice) return;
+    const t = setTimeout(() => setCartNotice(null), 3800);
+    return () => clearTimeout(t);
+  }, [cartNotice]);
+
+  // Antes de sumar uno, el servidor confirma que el saldo alcanza para TODO el carrito así. Los toques
+  // seguidos se encolan para que cada uno pregunte con el carrito ya actualizado.
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+  const queue = useRef(Promise.resolve());
+  const tryAdd = (id) => {
+    queue.current = queue.current.then(async () => {
+      const pack = packs.find((p) => p.id === id);
+      const name = pack ? `${pack.amount.toLocaleString("es-AR")} diamantes` : "ese paquete";
+      const qty = (cartRef.current[id] || 0) + 1;
+      if (qty > MAX_QTY) return say(`Podés llevar hasta ${MAX_QTY} de ${name} por pedido.`);
+      const next = { ...cartRef.current, [id]: qty };
+      const check = await api("/orders/check", {
+        method: "POST",
+        body: { items: Object.entries(next).map(([pid, q]) => ({ id: pid, qty: q })) },
+      }).catch(() => ({ ok: true })); // sin respuesta no se frena: al pagar se vuelve a chequear
+      if (!check.ok) {
+        refreshPacks();
+        return say(qty === 1 ? `${name}: se quedó sin stock.` : `No hay stock para sumar otro de ${name}.`);
+      }
+      cartRef.current = next;
+      dispatch({ type: "add", id });
+    });
+    return queue.current;
+  };
+
   const items = useMemo(
     () =>
       Object.entries(cart).map(([id, qty]) => {
@@ -103,7 +141,8 @@ export function StoreProvider({ children }) {
     count,
     total,
     diamonds,
-    add: (id) => dispatch({ type: "add", id }),
+    add: tryAdd,
+    cartNotice,
     remove: (id) => dispatch({ type: "remove", id }),
     drop: (id) => dispatch({ type: "drop", id }),
     soldOut,
