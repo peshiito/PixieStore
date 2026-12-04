@@ -15,6 +15,7 @@
 - **Etapa 4 · Pagos con Chytapay**: ✔ hecho en modo **simulado** (cobro por pedido, avisos firmados, revisión de montos, vencimiento). Falta solo lo real: credenciales del Portal de Ezequiel (sandbox para probar sin plata, después live), conexión OAuth de su cuenta y el widget de pago (copiar de StarPage). **Un cobro real mueve plata: nos frenamos ahí.**
 - **Etapa 6 · Reseñas**: ✔ se guardan en la base con captura opcional; 1–3 estrellas a moderación (desde el panel), 4–5 se publican solas.
 - **Etapa 7 · Panel de administración**: ✔ hecho en `/panel` (pedidos, pagos en revisión, fallidos para devolver o reintentar, saldo de JADH, precios, reseñas, arrepentimientos y equipo con permisos). Falta crear el usuario real de Ezequiel con `npm run admin:create -- --email … --name Ezequiel --owner` (lo hace él, con su contraseña).
+- **Panel de Ezequiel (finanzas y control)**: ✔ backend hecho (ajustes, dólar automático/manual, costos y ganancias, mantenimiento manual y automático, cargas a mano, pedidos sin entregar con motivo, informe y Excel). **Falta el frontend del panel** (pestañas Finanzas, Ajustes, Sin entregar) y que la tienda muestre el mantenimiento leyendo `/api/store/status`.
 - **Etapa 8 · Deploy**: servidor, dominio, HTTPS (Caddy como en StarPage), base en producción sin permisos globales y backups.
 
 ## Antes de publicar
