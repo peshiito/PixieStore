@@ -37,16 +37,19 @@ vi.mock('../src/lib/prisma.js', () => ({
 }));
 
 describe('verificar un ID', () => {
-  it('con JADH sin documentar devuelve "no disponible" y no rompe la compra', async () => {
+  it('si JADH tiene la verificación apagada devuelve "no disponible" y no rompe la compra', async () => {
     const { verifyPlayer } = await import('../src/modules/players/players.service.js');
     const { JadhError } = await import('../src/integrations/jadh/jadh.errors.js');
     const client = {
-      verifyName: vi.fn().mockRejectedValue(new JadhError('invalid', 0, 'NOT_DOCUMENTED', 'x')),
+      verifyName: vi
+        .fn()
+        .mockRejectedValue(new JadhError('server', 503, 'verificacion_no_disponible', 'x')),
     } as never;
     expect(await verifyPlayer('123456789', client)).toEqual({ status: 'unavailable' });
   });
 
   it('con el simulador distingue válido e inválido', async () => {
+    vi.resetModules(); // el test anterior dejó anotado que la verificación estaba apagada
     const { verifyPlayer } = await import('../src/modules/players/players.service.js');
     const { createMockJadhClient } = await import('../src/integrations/jadh/jadh.mock.js');
     const jadh = createMockJadhClient();

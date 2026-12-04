@@ -26,12 +26,14 @@ export const MOCK_PRODUCTS = [
   },
 ];
 
-export type MockScenario = 'ok' | 'slow' | 'review' | 'fail' | 'invalid' | 'no_balance';
+export type MockScenario =
+  'ok' | 'slow' | 'review' | 'fail' | 'invalid' | 'no_balance' | 'unverifiable';
 
 /**
  * Cómo se comporta el simulador según cómo termina el ID de jugador:
  * …000 ID inválido · …111 sin saldo · …202 tarda (202 y después completa) ·
- * …777 queda en revisión y después completa · …666 falla con reembolso · cualquier otro: al toque.
+ * …777 queda en revisión y después completa · …666 falla con reembolso · …555 no se puede verificar
+ * (como Free Fire en el JADH real) pero la recarga sale · cualquier otro: al toque.
  */
 export function mockScenario(playerId: string): MockScenario {
   if (playerId.endsWith('000')) return 'invalid';
@@ -39,5 +41,6 @@ export function mockScenario(playerId: string): MockScenario {
   if (playerId.endsWith('202')) return 'slow';
   if (playerId.endsWith('777')) return 'review';
   if (playerId.endsWith('666')) return 'fail';
+  if (playerId.endsWith('555')) return 'unverifiable';
   return 'ok';
 }

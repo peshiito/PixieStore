@@ -12,9 +12,10 @@ Fuente: documentación del panel de JADH (pegada por el usuario el 3/12/2026). P
 |---|---|---|
 | GET | `/balance` | `{ ok, user: { user_id, name, balance } }` |
 | GET | `/products` | Catálogo habilitado para la cuenta, con nuestro precio de costo. `products[]`: `product_id`, `name`, `slug`, `category`, `mode`, `fields[]`, `packages[]` (`package_id`, `name`, `price`, `available`, `stock?`) |
-| POST | `/verify-name` | Verificar el ID de jugador **antes** de recargar (límite 15/min). Formato del cuerpo: pendiente de documentación |
+| POST | `/verify-name` | Cuerpo `{ player_id, product_id }` (sin `player_id` → 400 `id_invalido`). **Para Free Fire (63, 59 y 57) JADH la tiene APAGADA**: responde 503 `verificacion_no_disponible` ("No afecta a las recargas: puedes recargar igualmente"). Límite 15/min |
 | POST | `/recharge` | Crea una orden (ver abajo). **Gasta saldo** |
-| GET | estado de una orden | Ruta pendiente de documentación. Consultar cada 2–3 s como mínimo |
+| GET | `/orders/{order_id}` | Estado de una orden (id inexistente → 404 `orden_no_encontrada`). Consultar cada 2–3 s como mínimo |
+| GET | `/orders?external_order_id=…` | Lista (`{ ok, orders: [], page, has_more }`); también acepta `order_id` y `status`. Sirve para encontrar una orden por nuestra referencia |
 
 `mode`: `"id"` recarga directa a un ID de jugador · `"pin"` entrega códigos · `"solicitud"` lo procesa un operador.
 `fields` dice qué mandar. `player_id2` (zona/servidor) es obligatorio si aparece. Un campo con `options` solo acepta uno de sus `value`. Un campo `fields.clave` va dentro del objeto `fields`. `available: false` = sin stock o pausado → la recarga se rechaza.
@@ -61,7 +62,7 @@ Respuesta: si termina en menos de 8 s → **200** con el resultado; si no → **
 | Cuerpo | 4096 bytes JSON |
 
 Al pasarse: **429** con `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`.
-⚠️ Como 10 IDs inválidos pausan toda la cuenta, **siempre** llamar a `/verify-name` antes de `/recharge` y no dejar pasar IDs que no verifiquen.
+⚠️ 10 recargas con ID inválido en 10 min pausan las recargas por ID de la cuenta. Como para Free Fire no hay verificación, nos cuidamos así: (1) el comprador tiene que tildar "Revisé mi ID" en el carrito cuando no se puede verificar; (2) `failure-guard.ts` pausa nuestras recargas si hay 5 fallidas en 10 min. Si algún día JADH activa la verificación, un ID inválido no se recarga nunca.
 
 ## Catálogo de Free Fire (3/12/2026)
 Los 6 paquetes de la tienda (110, 341, 572, 1166, 2398, 6160) existen en JADH. Productos de Free Fire disponibles:
@@ -78,7 +79,6 @@ Además hay otros juegos (Bloodstrike, Mobile Legends, Honor of Kings, PUBG, Mar
 
 ## Pendiente de confirmar con el proveedor
 1. **Cuál producto de Free Fire sirve para cuentas de Argentina** (región/servidor): "Automático" (63), "Latam" (59) o "Recargas Directas" (57). Diferencias entre los tres.
-2. Formato de `POST /verify-name` y ruta para consultar una orden.
 3. Moneda de los precios y del saldo.
 4. Si hay que habilitar la IP del servidor.
 
@@ -91,3 +91,8 @@ Además hay otros juegos (Bloodstrike, Mobile Legends, Honor of Kings, PUBG, Mar
 - Etapas A–D listas y probadas contra el **JADH simulado** (`JADH_MODE=mock`): pedidos, verificación del ID, recarga automática con cola, seguimiento, reintentos idempotentes y todos los estados (al toque, 202 lenta, revisión, fallida, sin saldo, ID inválido). Código en `Backend/src/integrations/jadh/` y `Backend/src/modules/fulfillment/`.
 - Con el JADH real solo se probó lectura (`npm run jadh:check`).
 - **Etapa E (primera recarga real) bloqueada hasta tener:** formato de `/verify-name`, ruta de consulta de una orden, confirmación del producto para Argentina y **permiso explícito** para gastar saldo. Sin `/verify-name` el motor no recarga (por seguridad, nunca se recarga un ID sin verificar).
+
+## Averiguado consultando la API (4/12/2026, solo lectura, sin gastar)
+- `POST /verify-name` existe y pide `{ player_id, product_id }`, pero para Free Fire está apagada (503 `verificacion_no_disponible`). El formato de la respuesta cuando está activa no se pudo ver (el cliente acepta `name`, `player_name`, `nickname` o `nick`).
+- `GET /orders/{order_id}` y `GET /orders?external_order_id=` existen. La cuenta todavía no tiene órdenes por API, así que el formato exacto de una orden se confirma con la primera recarga real.
+- Quedan pendientes solo: qué producto sirve para Argentina, la moneda y si hay que habilitar la IP del servidor.

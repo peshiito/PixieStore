@@ -374,3 +374,13 @@
 .field-ok strong {
   color: var(--ink);
 }
+
+.check-id {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff7df;
+  border: 1.5px solid #f0d58a;
+}
+.check-id.check-err {
+  border-color: #c0392b;
+}

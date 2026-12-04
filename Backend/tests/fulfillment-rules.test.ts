@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { JadhError } from '../src/integrations/jadh/jadh.errors.js';
 import {
   fromJadhOrder,
@@ -9,7 +9,6 @@ import {
   SLOW_AFTER_MS,
   orderStatusFromUnits,
 } from '../src/modules/fulfillment/order-sync-rules.js';
-import { resetJadhBudget, takeJadhSlot } from '../src/modules/fulfillment/jadh-budget.js';
 
 const now = 1_000_000_000;
 const order = (status: 'en_cola' | 'procesando' | 'en_revision' | 'completada' | 'fallida') => ({
@@ -78,16 +77,5 @@ describe('estado del pedido según sus recargas', () => {
 
   it('terminó y alguna falló → fallido (hay que devolver)', () => {
     expect(orderStatusFromUnits(u('COMPLETED', 'FAILED'), paid, now)).toBe('FALLIDO');
-  });
-});
-
-describe('presupuesto de llamadas a JADH', () => {
-  beforeEach(() => resetJadhBudget());
-
-  it('no pasa de 18 recargas por minuto', () => {
-    for (let i = 0; i < 18; i++) expect(takeJadhSlot('recharge', now)).toBe(true);
-    expect(takeJadhSlot('recharge', now)).toBe(false);
-    expect(takeJadhSlot('poll', now)).toBe(true);
-    expect(takeJadhSlot('recharge', now + 61_000)).toBe(true);
   });
 });

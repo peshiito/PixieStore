@@ -16,8 +16,11 @@ async function verifyProductId(): Promise<number | null> {
 
 /**
  * Verifica un ID de jugador con JADH (`/verify-name`). Nunca rompe la compra por un problema
- * nuestro o de JADH: en ese caso devuelve `unavailable` y la recarga vuelve a verificar antes.
+ * nuestro o de JADH: en ese caso devuelve `unavailable` (la compra sigue; el comprador confirma su ID).
  */
+/** Si JADH dice que la verificación está apagada para el juego, no se le vuelve a preguntar por 1 h. */
+let disabledUntil = 0;
+
 export async function verifyPlayer(
   playerId: string,
   client: JadhClient = jadhClient,
@@ -25,7 +28,9 @@ export async function verifyPlayer(
   const cached = cachedPlayer(playerId);
   if (cached) return cached;
   const productId = await verifyProductId();
-  if (productId === null || !takeVerifySlot()) return { status: 'unavailable' };
+  if (productId === null || Date.now() < disabledUntil || !takeVerifySlot()) {
+    return { status: 'unavailable' };
+  }
   try {
     const check = await client.verifyName(productId, playerId);
     const result: PlayerResult = check.valid
@@ -35,8 +40,11 @@ export async function verifyPlayer(
     return result;
   } catch (err) {
     if (!(err instanceof JadhError)) throw err;
-    if (err.code !== 'NOT_DOCUMENTED')
-      logger.warn({ code: err.code }, 'No se pudo verificar un ID en JADH');
+    // Para Free Fire JADH tiene la verificación apagada (503 verificacion_no_disponible): es normal.
+    // (es por juego en el JADH real; en el simulador es por ID, así que ahí no se recuerda)
+    if (err.code === 'verificacion_no_disponible' && client.mode === 'live') {
+      disabledUntil = Date.now() + 3600_000;
+    } else logger.warn({ code: err.code }, 'No se pudo verificar un ID en JADH');
     return { status: 'unavailable' };
   }
 }

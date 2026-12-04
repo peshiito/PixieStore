@@ -18,12 +18,19 @@ export function createMockJadhClient(startBalance = 100): JadhClient {
     mode: 'mock',
     getBalance: () => Promise.resolve(balance),
     getProducts: () => Promise.resolve(structuredClone(MOCK_PRODUCTS) as JadhProduct[]),
-    verifyName: (_productId, playerId) =>
-      Promise.resolve(
-        mockScenario(playerId) === 'invalid'
+    verifyName: (_productId, playerId) => {
+      const s = mockScenario(playerId);
+      if (s === 'unverifiable') {
+        return Promise.reject(
+          new JadhError('server', 503, 'verificacion_no_disponible', 'Verificación apagada'),
+        );
+      }
+      return Promise.resolve(
+        s === 'invalid'
           ? { valid: false, name: null }
           : { valid: true, name: `Jugador${playerId.slice(-4)}` },
-      ),
+      );
+    },
     recharge: async (input) => {
       const known = byExternal.get(input.externalOrderId);
       if (known) return { httpStatus: 200, order: orders.get(known) as JadhOrder }; // idempotencia

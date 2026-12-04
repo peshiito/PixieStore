@@ -34,6 +34,8 @@ export function CartSheet() {
   const { items, total, add, remove, cartOpen, setCartOpen, buyer, rememberBuyer, placeOrder } = useStore();
   const [form, setForm] = useState({ name: "", phone: "", playerId: "" });
   const [remember, setRemember] = useState(true);
+  // Si el proveedor no puede verificar el ID (Free Fire en JADH), el comprador confirma que lo revisó.
+  const [idChecked, setIdChecked] = useState(false);
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
@@ -61,6 +63,7 @@ export function CartSheet() {
   }, [cartOpen, setCartOpen]);
 
   const playerId = form.playerId.trim();
+  useEffect(() => setIdChecked(false), [playerId]);
   useEffect(() => {
     if (!cartOpen || !PLAYER_ID.test(playerId)) {
       setPlayer({ status: "idle", name: null });
@@ -91,6 +94,7 @@ export function CartSheet() {
     if (form.phone.replace(/\D/g, "").length < 8) err.phone = "Revisá el teléfono: faltan números.";
     if (!PLAYER_ID.test(form.playerId.trim())) err.playerId = "El ID de jugador tiene solo números (entre 6 y 12).";
     else if (player.status === "invalid") err.playerId = "No encontramos ese ID. Revisalo en tu perfil de Free Fire.";
+    else if (player.status === "unavailable" && !idChecked) err.idChecked = "Confirmá que revisaste tu ID.";
     setErrors(err);
     if (Object.keys(err).length) return;
     rememberBuyer(form, remember);
@@ -200,6 +204,19 @@ export function CartSheet() {
               placeholder="Ej: 1234567890"
               hint="Lo ves en tu perfil de Free Fire, debajo de tu nombre."
             />
+            {player.status === "unavailable" && (
+              <label className={`check check-id ${errors.idChecked ? "check-err" : ""}`}>
+                <input type="checkbox" checked={idChecked} onChange={(e) => setIdChecked(e.target.checked)} />
+                <span className="check-box" aria-hidden="true">
+                  <Icon name="check" size={15} stroke={3} />
+                </span>
+                <span>
+                  <strong>Revisé mi ID: {form.playerId.trim()}</strong>
+                  <small>La recarga va a ese número y no se puede deshacer.</small>
+                  {errors.idChecked && <small className="field-error">{errors.idChecked}</small>}
+                </span>
+              </label>
+            )}
             <label className="check">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               <span className="check-box" aria-hidden="true">
