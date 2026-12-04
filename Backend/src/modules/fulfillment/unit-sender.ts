@@ -14,8 +14,15 @@ export interface SendableUnit {
   package: { jadhProductId: number | null; jadhPackageId: number | null };
 }
 
-/** Manda una recarga a JADH. Devuelve false si no la pudo mandar ahora (queda en la cola). */
-export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<boolean> {
+/**
+ * Manda una recarga a JADH. Devuelve:
+ * - `done`: se mandó (o se resolvió sin mandar, ej. ID inválido);
+ * - `skip`: ESTA tiene que esperar (otra en curso para el mismo ID): la cola sigue con las demás;
+ * - `stop`: hay que frenar toda la cola por ahora (pausa, límites de JADH o verificación caída).
+ */
+export type SendResult = 'done' | 'skip' | 'stop';
+
+export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<SendResult> {
   const { jadhProductId, jadhPackageId } = unit.package;
   if (!jadhProductId || !jadhPackageId) {
     await applyUnit(unit.id, {
@@ -23,7 +30,7 @@ export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<
       nextCheckAt: null,
       lastError: 'SIN_EQUIVALENTE_EN_JADH',
     });
-    return true;
+    return 'done';
   }
   // 10 IDs inválidos en 10 min pausan TODA la cuenta de JADH. Si JADH verifica, un ID que no existe
   // no se recarga nunca. Si JADH dice que no verifica este juego (Free Fire), se recarga igual pero
@@ -31,14 +38,16 @@ export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<
   const player = await verifyPlayer(unit.order.playerId, client);
   if (player.status === 'invalid') {
     await applyUnit(unit.id, { status: 'FAILED', nextCheckAt: null, lastError: 'ID_INVALIDO' });
-    return true;
+    return 'done';
   }
-  if (player.status === 'unavailable') return false;
-  if (player.status === 'unverifiable' && (await unverifiedOnHold(unit.order.playerId)))
-    return false;
-  if (await rechargesPaused()) return false;
-  if (!takeJadhSlot('recharge')) return false;
-  if (!(await claimForSend(unit.id))) return true; // otro proceso ya la está mandando
+  if (player.status === 'unavailable') return 'stop';
+  if (player.status === 'unverifiable') {
+    const hold = await unverifiedOnHold(unit.order.playerId);
+    if (hold !== 'go') return hold;
+  }
+  if (await rechargesPaused()) return 'stop';
+  if (!takeJadhSlot('recharge')) return 'stop';
+  if (!(await claimForSend(unit.id))) return 'done'; // otro proceso ya la está mandando
   try {
     const { order } = await client.recharge({
       productId: jadhProductId,
@@ -53,5 +62,5 @@ export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<
     if (err.kind === 'insufficient_balance') logger.error('SIN SALDO en JADH: la recarga espera');
     if (err.kind === 'auth') logger.error({ code: err.code }, 'JADH rechazó la clave o la cuenta');
   }
-  return true;
+  return 'done';
 }

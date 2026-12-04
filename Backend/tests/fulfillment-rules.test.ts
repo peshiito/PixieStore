@@ -81,10 +81,10 @@ describe('estado del pedido según sus recargas', () => {
 });
 
 describe('recargas sin verificar en vuelo', () => {
-  it('una por ID a la vez y como máximo 3 en total', async () => {
-    const { holdUnverified } = await import('../src/modules/fulfillment/failure-guard.js');
-    expect(holdUnverified(0, 0)).toBe(false);
-    expect(holdUnverified(1, 1)).toBe(true); // ya hay una para ese ID
-    expect(holdUnverified(0, 3)).toBe(true); // ya hay 3 sin verificar en vuelo
+  it('una por ID (se saltea solo esa) y 3 en proceso en total (frena la cola)', async () => {
+    const { unverifiedHold } = await import('../src/modules/fulfillment/failure-guard.js');
+    expect(unverifiedHold(0, 0)).toBe('go');
+    expect(unverifiedHold(1, 1)).toBe('skip'); // ya hay una para ese ID: las demás siguen
+    expect(unverifiedHold(0, 3)).toBe('stop'); // ya hay 3 sin verificar en proceso
   });
 });

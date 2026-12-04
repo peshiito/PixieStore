@@ -17,20 +17,32 @@ export const shouldPause = (recentFailures: number) => recentFailures >= MAX_REC
  * llega a las 10 que pausan la cuenta.
  */
 export const MAX_UNVERIFIED_IN_FLIGHT = 3;
-export const holdUnverified = (samePlayerInFlight: number, unverifiedInFlight: number) =>
-  samePlayerInFlight > 0 || unverifiedInFlight >= MAX_UNVERIFIED_IN_FLIGHT;
 
-const IN_FLIGHT = {
+/**
+ * - `skip`: ya hay una recarga en curso para ESE ID (incluida una en revisión de JADH): se saltea esta
+ *   y la cola sigue con las demás.
+ * - `stop`: ya hay 3 sin verificar en proceso (JADH las resuelve en minutos: su cola dura 15 min como
+ *   máximo; las que están en revisión no cuentan, así no traban a todos).
+ */
+export function unverifiedHold(
+  samePlayer: number,
+  unverifiedRunning: number,
+): 'go' | 'skip' | 'stop' {
+  if (samePlayer > 0) return 'skip';
+  return unverifiedRunning >= MAX_UNVERIFIED_IN_FLIGHT ? 'stop' : 'go';
+}
+
+const SAME_ID = {
   in: ['SENDING', 'PROCESSING', 'REVIEW'] as ('SENDING' | 'PROCESSING' | 'REVIEW')[],
 };
+const RUNNING = { in: ['SENDING', 'PROCESSING'] as ('SENDING' | 'PROCESSING')[] };
 
-/** ¿Hay que esperar antes de mandar otra recarga sin verificar a este ID? */
-export async function unverifiedOnHold(playerId: string): Promise<boolean> {
-  const [same, total] = await Promise.all([
-    prisma.providerOrder.count({ where: { status: IN_FLIGHT, order: { playerId } } }),
-    prisma.providerOrder.count({ where: { status: IN_FLIGHT, order: { playerName: null } } }),
+export async function unverifiedOnHold(playerId: string): Promise<'go' | 'skip' | 'stop'> {
+  const [same, running] = await Promise.all([
+    prisma.providerOrder.count({ where: { status: SAME_ID, order: { playerId } } }),
+    prisma.providerOrder.count({ where: { status: RUNNING, order: { playerName: null } } }),
   ]);
-  return holdUnverified(same, total);
+  return unverifiedHold(same, running);
 }
 
 let warned = false;

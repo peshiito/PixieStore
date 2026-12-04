@@ -26,11 +26,12 @@ export async function runJadhFulfillment(client: JadhClient = jadhClient): Promi
   const queued = await prisma.providerOrder.findMany({
     where: { status: 'QUEUED', ...due(now) },
     orderBy: { createdAt: 'asc' },
-    take: 10,
+    take: 30,
     include: { order: { select: { playerId: true } }, package: true },
   });
-  // De a una: JADH procesa las recargas por ID de una en una por cuenta.
-  for (const unit of queued) if (!(await sendUnit(unit, client))) break;
+  // De a una: JADH procesa las recargas por ID de una en una por cuenta. Una que tiene que esperar por
+  // su ID se saltea (`skip`); solo un freno general corta la vuelta (`stop`).
+  for (const unit of queued) if ((await sendUnit(unit, client)) === 'stop') break;
   const running = await prisma.providerOrder.findMany({
     where: { status: { in: ['PROCESSING', 'REVIEW'] }, nextCheckAt: { lte: now } },
     orderBy: { nextCheckAt: 'asc' },
