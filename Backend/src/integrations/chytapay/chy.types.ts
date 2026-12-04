@@ -20,6 +20,8 @@ export interface ChyPaymentRequest {
 export interface ChyClient {
   mode: ChyMode;
   createCheckout(input: ChyCheckoutInput): Promise<ChyPaymentRequest>;
+  /** Chequeo de que Chytapay responde (en real: pedir el token de OAuth). No cobra nada. */
+  ping(): Promise<void>;
 }
 
 /** Error de Chytapay. Decidir por `kind`, nunca por el texto. */

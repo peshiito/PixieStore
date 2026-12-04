@@ -7,6 +7,8 @@ import { syncJadhCatalog } from '../modules/providers/jadh-catalog.js';
 import { expireOverdueOrders } from '../modules/payments/expiry.service.js';
 import { refreshJadhBalance } from '../modules/providers/jadh-balance.js';
 import { refreshUsdRate } from '../modules/finance/usd-rate.js';
+import { refreshChyHealth } from '../modules/payments/chy-health.js';
+import { watchStore } from '../modules/maintenance/store-watch.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
@@ -18,6 +20,9 @@ export function startJobs(): () => void {
     scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance()),
     // Dólar automático (USDT en Binance P2P) para pasar los costos a pesos.
     scheduleJob('usd-rate', 10 * 60_000, () => refreshUsdRate()),
+    // ¿Chytapay responde? y mantenimiento automático si JADH o Chytapay están caídos unos minutos.
+    scheduleJob('chytapay-health', 60_000, () => refreshChyHealth()),
+    scheduleJob('store-watch', 60_000, () => watchStore(), false),
     ...(env.FULFILLMENT_MODE === 'fake'
       ? [scheduleJob('fake-fulfillment', 2000, () => deliverFakeOrders())]
       : [

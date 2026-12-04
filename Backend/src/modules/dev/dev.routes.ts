@@ -9,6 +9,7 @@ import { webhookSecret } from '../../integrations/chytapay/chy.factory.js';
 import { signatureHeader } from '../../integrations/chytapay/chy.signature.js';
 import { handleChytapayWebhook } from '../payments/webhook.service.js';
 import { orderCodeSchema } from '../orders/orders.schemas.js';
+import { simulatedOutage } from '../../integrations/simulated-outage.js';
 
 /**
  * SOLO desarrollo con CHYTAPAY_MODE=mock: hace de Chytapay y manda un aviso FIRMADO al mismo servicio
@@ -51,4 +52,13 @@ devRouter.post('/chytapay/simulate', async (req, res) => {
     webhookId: `sim-${randomUUID()}`,
   });
   sendOk(res, { status });
+});
+
+/** Simula que JADH o Chytapay se caen (solo los clientes simulados lo leen). */
+devRouter.post('/outage', (req, res) => {
+  const body = z
+    .object({ service: z.enum(['jadh', 'chytapay']), down: z.boolean() })
+    .parse(req.body);
+  simulatedOutage[body.service] = body.down;
+  sendOk(res, simulatedOutage);
 });

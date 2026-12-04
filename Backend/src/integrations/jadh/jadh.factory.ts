@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js';
 import { createHttpJadhClient } from './jadh.client.js';
 import { createMockJadhClient } from './jadh.mock.js';
+import { withSimulatedOutage } from './jadh.outage.js';
 import type { JadhClient, JadhMode } from './jadh.types.js';
 
 interface FactoryInput {
@@ -13,7 +14,7 @@ interface FactoryInput {
 
 /** Elige la implementación. live solo con clave y confirmación explícita (gasta saldo real). */
 export function buildJadhClient(input: FactoryInput): JadhClient {
-  if (input.mode === 'mock') return createMockJadhClient();
+  if (input.mode === 'mock') return withSimulatedOutage(createMockJadhClient());
   if (!input.apiKey || !input.liveConfirmed) {
     throw new Error('JADH live necesita JADH_API_KEY y JADH_LIVE_CONFIRM=si');
   }
