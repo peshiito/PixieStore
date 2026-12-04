@@ -40,10 +40,25 @@ export async function syncJadhCatalog(client: JadhClient = jadhClient): Promise<
     )
     .filter((c): c is number => c !== undefined);
   jadhState.minCost = costs.length ? Math.min(...costs) : null;
+  await saveCosts(packages, products);
   for (const [id, available] of availabilityFromCatalog(packages, products)) {
     const current = packages.find((p) => p.id === id);
     if (current?.jadhAvailable === available) continue;
     await prisma.package.update({ where: { id }, data: { jadhAvailable: available } });
     logger.warn({ packageId: id, available }, 'Cambió la disponibilidad de un paquete en JADH');
+  }
+}
+
+/** Guarda lo que nos cobra JADH por cada paquete (solo en la base; nunca va al repo). */
+async function saveCosts(
+  packages: (Mapped & { jadhCostUsd: { toString(): string } | null })[],
+  products: JadhProduct[],
+) {
+  for (const p of packages) {
+    const price = products
+      .find((x) => x.product_id === p.jadhProductId)
+      ?.packages.find((k) => k.package_id === p.jadhPackageId)?.price;
+    if (price === undefined || Number(p.jadhCostUsd?.toString()) === price) continue;
+    await prisma.package.update({ where: { id: p.id }, data: { jadhCostUsd: price } });
   }
 }

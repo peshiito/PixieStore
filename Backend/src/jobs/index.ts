@@ -6,6 +6,7 @@ import { onOrderPaid } from '../modules/fulfillment/fulfillment-trigger.js';
 import { syncJadhCatalog } from '../modules/providers/jadh-catalog.js';
 import { expireOverdueOrders } from '../modules/payments/expiry.service.js';
 import { refreshJadhBalance } from '../modules/providers/jadh-balance.js';
+import { refreshUsdRate } from '../modules/finance/usd-rate.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
@@ -15,6 +16,8 @@ export function startJobs(): () => void {
     // JADH: paquetes sin stock o pausados (15 min) y saldo (1 min). Simulado con JADH_MODE=mock.
     scheduleJob('jadh-catalog', 15 * 60_000, () => syncJadhCatalog()),
     scheduleJob('jadh-balance', 60_000, () => refreshJadhBalance()),
+    // Dólar automático (USDT en Binance P2P) para pasar los costos a pesos.
+    scheduleJob('usd-rate', 10 * 60_000, () => refreshUsdRate()),
     ...(env.FULFILLMENT_MODE === 'fake'
       ? [scheduleJob('fake-fulfillment', 2000, () => deliverFakeOrders())]
       : [

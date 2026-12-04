@@ -6,12 +6,18 @@ import { takeJadhSlot } from './jadh-budget.js';
 import { rechargesPaused, unverifiedOnHold } from './failure-guard.js';
 import { fromJadhOrder, fromSendError } from './unit-outcome.js';
 import { applyUnit, claimForSend } from './units.repository.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { currentUsdRate } from '../finance/usd-rate.js';
 
 export interface SendableUnit {
   id: number;
   externalOrderId: string;
   order: { playerId: string };
-  package: { jadhProductId: number | null; jadhPackageId: number | null };
+  package: {
+    jadhProductId: number | null;
+    jadhPackageId: number | null;
+    jadhCostUsd?: Prisma.Decimal | null;
+  };
 }
 
 /**
@@ -47,7 +53,11 @@ export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<
   }
   if (await rechargesPaused()) return 'stop';
   if (!takeJadhSlot('recharge')) return 'stop';
-  if (!(await claimForSend(unit.id))) return 'done'; // otro proceso ya la está mandando
+  const cost = {
+    costUsd: unit.package.jadhCostUsd ?? null,
+    usdRate: (await currentUsdRate())?.value ?? null,
+  };
+  if (!(await claimForSend(unit.id, cost))) return 'done'; // otro proceso ya la está mandando
   try {
     const { order } = await client.recharge({
       productId: jadhProductId,

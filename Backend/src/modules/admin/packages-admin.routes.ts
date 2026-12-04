@@ -9,8 +9,11 @@ import { audit } from './admin-audit.js';
 export const packagesAdminRouter = Router();
 packagesAdminRouter.use(requirePermission('packages.edit'));
 
+// El costo en JADH NO va acá: lo ve solo quien tiene finance.view (en /api/admin/finance/packages).
+const noCost = { omit: { jadhCostUsd: true } } as const;
+
 packagesAdminRouter.get('/', async (_req, res) => {
-  sendOk(res, await prisma.package.findMany({ orderBy: { sortOrder: 'asc' } }));
+  sendOk(res, await prisma.package.findMany({ orderBy: { sortOrder: 'asc' }, ...noCost }));
 });
 
 const patchSchema = z.object({
@@ -27,7 +30,7 @@ packagesAdminRouter.patch('/:id', async (req, res) => {
   if (!exists) throw new AppError(404, 'NOT_FOUND', 'No existe ese paquete');
   if (data.popular)
     await prisma.package.updateMany({ where: { popular: true }, data: { popular: false } });
-  const pkg = await prisma.package.update({ where: { id }, data });
+  const pkg = await prisma.package.update({ where: { id }, data, ...noCost });
   await audit(currentAdmin(res).id, 'package.update', id, data);
   sendOk(res, pkg);
 });

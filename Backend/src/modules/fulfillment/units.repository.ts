@@ -22,10 +22,17 @@ export async function ensureUnits(orderId: number): Promise<void> {
 }
 
 /** Reclama una recarga para enviarla. Si otro proceso la tomó, devuelve false (no se manda dos veces). */
-export async function claimForSend(id: number): Promise<boolean> {
+/** Guarda también el costo en JADH y el dólar del momento (la ganancia de este pedido queda fija). */
+export async function claimForSend(
+  id: number,
+  cost: { costUsd: Prisma.Decimal | null; usdRate: number | null } = {
+    costUsd: null,
+    usdRate: null,
+  },
+): Promise<boolean> {
   const { count } = await prisma.providerOrder.updateMany({
     where: { id, status: 'QUEUED' },
-    data: { status: 'SENDING', attempts: { increment: 1 } },
+    data: { status: 'SENDING', attempts: { increment: 1 }, ...cost },
   });
   return count === 1;
 }
