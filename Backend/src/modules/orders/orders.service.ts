@@ -5,6 +5,7 @@ import { generateOrderCode } from './order-code.js';
 import { verifyPlayer } from '../players/players.service.js';
 import { createCheckoutFor } from '../payments/checkout.service.js';
 import { env } from '../../config/env.js';
+import { assertOpen } from '../maintenance/maintenance.js';
 import type { CreateOrderInput } from './orders.schemas.js';
 import { toOrderSummary, toOrderView, type OrderSummary, type OrderView } from './order-view.js';
 
@@ -12,6 +13,7 @@ const withLines = { lines: true } as const;
 
 /** Crea el pedido con precios del servidor (nunca los que manda el navegador). */
 export async function createOrder(input: CreateOrderInput): Promise<OrderView> {
+  await assertOpen();
   const ids = [...new Set(input.items.map((i) => i.id))];
   const packages = await prisma.package.findMany({ where: { id: { in: ids } } });
   const lines = input.items.map((item) => {

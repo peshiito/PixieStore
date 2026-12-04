@@ -6,6 +6,8 @@ export const PERMISSIONS = {
   'revocations.manage': 'Atender pedidos de arrepentimiento',
   'packages.edit': 'Cambiar precios y pausar paquetes',
   'provider.view': 'Ver el saldo del proveedor (JADH)',
+  'finance.view': 'Ver costos, ganancias, métricas y el Excel',
+  'store.manage': 'Mantenimiento, cargas automáticas, dólar y comisión',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;

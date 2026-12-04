@@ -1,0 +1,7 @@
+/// Ajustes del negocio que se cambian desde el panel (mantenimiento, cargas, dólar, comisión…).
+/// Una fila por clave; el valor lo valida el backend con zod (settings.schemas.ts).
+model Setting {
+  key       String   @id @db.VarChar(40)
+  value     Json
+  updatedAt DateTime @updatedAt
+}

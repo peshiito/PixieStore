@@ -15,6 +15,7 @@ export type ErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'CSRF_HEADER_MISSING'
   | 'INVALID_ORDER_STATE'
+  | 'MAINTENANCE'
   | 'INTERNAL_ERROR';
 
 /** Error esperado de negocio: se responde al cliente con su status y code. */

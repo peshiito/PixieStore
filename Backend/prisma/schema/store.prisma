@@ -30,6 +30,9 @@ model Package {
   jadhPackageId Int?
   /// false si JADH lo marcó sin stock o pausado (lo actualiza el job del catálogo).
   jadhAvailable Boolean       @default(true)
+  /// Lo que nos cobra JADH por este paquete (en la moneda de la cuenta, USD). Lo actualiza el job del
+  /// catálogo. Es dato de la base: nunca va al repo.
+  jadhCostUsd   Decimal?      @db.Decimal(12, 4)
   lines         OrderLine[]
   units         ProviderOrder[]
 }
@@ -56,6 +59,8 @@ model Order {
   paidAt      DateTime?
   /// El equipo devolvió la plata (pedido fallido, pago de más o pago tarde).
   refundedAt  DateTime?
+  /// Comisión de Chytapay del cobro (según los ajustes del momento en que se pagó).
+  feeArs      Int             @default(0)
   deliveredAt DateTime?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -95,6 +100,8 @@ enum UnitStatus {
   REVIEW
   COMPLETED
   FAILED
+  /// La cargó el equipo a mano ("Ya lo cargué"), con las cargas automáticas apagadas o tras una falla.
+  MANUAL
 }
 
 /// Una recarga al proveedor (una por unidad del carrito). Se guarda ANTES de llamar a JADH.
@@ -110,6 +117,11 @@ model ProviderOrder {
   checks          Int        @default(0)
   nextCheckAt     DateTime?
   lastError       String?    @db.VarChar(120)
+  /// Costo en JADH y dólar del momento en que se mandó (la ganancia no cambia si después sube el dólar).
+  costUsd         Decimal?   @db.Decimal(12, 4)
+  usdRate         Decimal?   @db.Decimal(12, 2)
+  /// Lo que costó cargarla a mano (con otro proveedor), si el equipo lo informó.
+  manualCostArs   Int?
   /// Última respuesta completa de JADH (sin la clave).
   response        Json?
   createdAt       DateTime   @default(now())

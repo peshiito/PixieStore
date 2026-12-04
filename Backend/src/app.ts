@@ -14,6 +14,7 @@ import { orderReviewRouter, reviewsRouter } from './modules/reviews/review.route
 import { revocationsRouter } from './modules/revocations/revocation.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { storeRouter } from './modules/store/store.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 
@@ -31,6 +32,7 @@ export function createApp(): express.Express {
   app.use(pinoHttp({ logger }));
 
   app.use('/api/health', healthRouter);
+  app.use('/api/store', storeRouter);
   app.use('/api/packages', packagesRouter);
   app.use('/api/orders/:code/review', orderReviewRouter);
   app.use('/api/orders', ordersRouter);

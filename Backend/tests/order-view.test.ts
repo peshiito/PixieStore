@@ -14,6 +14,7 @@ const order = {
   isDemo: false,
   paymentRequestId: null,
   refundedAt: null,
+  feeArs: 0,
   expiresAt: new Date('2026-12-01T10:15:00Z'),
   paidAt: new Date(),
   deliveredAt: null,
