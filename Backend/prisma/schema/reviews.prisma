@@ -1,0 +1,51 @@
+/// PUBLISHED = se ve en la tienda. HELD = espera moderación (1 a 3 estrellas o el filtro la frenó).
+/// HIDDEN = el equipo la ocultó (nunca se borra).
+enum ReviewStatus {
+  PUBLISHED
+  HELD
+  HIDDEN
+}
+
+/// Reseña de un comprador: UNA por pedido entregado. Guarda lo que se muestra tal como era al opinar.
+model Review {
+  id           Int          @id @default(autoincrement())
+  orderId      Int          @unique
+  rating       Int          @db.TinyInt
+  text         String?      @db.VarChar(280)
+  showNick     Boolean      @default(true)
+  nick         String?      @db.VarChar(60)
+  playerLast4  String       @db.VarChar(4)
+  diamonds     Int
+  /// Foto opcional: nuestro WebP redibujado con nombre al azar. Nunca el archivo original.
+  imageFile    String?      @db.VarChar(64)
+  status       ReviewStatus
+  /// Por qué espera moderación ("1 a 3 estrellas", "Tiene un link"…).
+  heldReason   String?      @db.VarChar(120)
+  hiddenReason String?      @db.VarChar(200)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  order        Order        @relation(fields: [orderId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+/// Botón de arrepentimiento: se registra SIEMPRE y el comprador recibe su código ARR-… al instante.
+model RevocationRequest {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique @db.VarChar(12)
+  /// El código de pedido que escribió (puede no existir: se guarda igual).
+  orderCode   String       @db.VarChar(20)
+  orderId     Int?
+  /// Estado del pedido en ese momento (para saber qué correspondía).
+  orderStatus OrderStatus?
+  name        String       @db.VarChar(60)
+  contact     String       @db.VarChar(100)
+  reason      String?      @db.VarChar(500)
+  ip          String?      @db.VarChar(45)
+  /// El equipo ya lo resolvió (desde el panel).
+  handled     Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  order       Order?       @relation(fields: [orderId], references: [id])
+
+  @@index([handled, createdAt])
+}

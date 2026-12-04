@@ -8,6 +8,8 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'PACKAGE_UNAVAILABLE'
   | 'PLAYER_NOT_FOUND'
+  | 'CONFLICT'
+  | 'INVALID_FILE'
   | 'INVALID_ORDER_STATE'
   | 'INTERNAL_ERROR';
 

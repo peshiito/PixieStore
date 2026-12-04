@@ -8,19 +8,37 @@ import { Seaweed } from "../components/Seaweed";
 import Icon, { Star } from "../components/Icon";
 import { REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
+import { api } from "../lib/api";
 import { FAQ } from "../data/faq";
 import { BUSINESS } from "../data/business";
 import "./Home.css";
 
+/** Reseñas reales publicadas (con texto); si todavía no hay, las de ejemplo. */
+function useReviews() {
+  const [data, setData] = useState({ list: REVIEWS, average: 4.9, count: 312 });
+  useEffect(() => {
+    api("/reviews")
+      .then(({ reviews, average, count }) => {
+        const list = reviews.filter((r) => r.text).map((r) => ({ id: r.id, name: r.name, text: r.text, pack: r.diamonds }));
+        if (list.length) setData({ list, average, count });
+      })
+      .catch(() => {
+        /* sin API: quedan las de ejemplo */
+      });
+  }, []);
+  return data;
+}
+
 function Reviews() {
+  const { list, average, count } = useReviews();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setI((n) => (n + 1) % REVIEWS.length), 5200);
+    const id = setInterval(() => setI((n) => (n + 1) % list.length), 5200);
     return () => clearInterval(id);
-  }, [paused]);
-  const r = REVIEWS[i];
+  }, [paused, list.length]);
+  const r = list[i % list.length];
   return (
     <section className="reviews" aria-labelledby="rev-title" data-band="reviews">
       <div className="container sec-in">
@@ -32,7 +50,7 @@ function Reviews() {
             <Star key={k} size={22} />
           ))}
           <span>
-            <strong>4,9</strong> · 312 reseñas
+            <strong>{String(average ?? 5).replace(".", ",")}</strong> · {count} {count === 1 ? "reseña" : "reseñas"}
           </span>
         </p>
         <div
@@ -52,7 +70,7 @@ function Reviews() {
           </figure>
         </div>
         <div className="rev-dots" data-fx role="group" aria-label="Elegir reseña">
-          {REVIEWS.map((rv, k) => (
+          {list.map((rv, k) => (
             <button
               key={rv.id}
               className={k === i ? "on" : ""}

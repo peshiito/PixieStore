@@ -60,6 +60,8 @@ model Order {
   lines       OrderLine[]
   units       ProviderOrder[]
   payments    Payment[]
+  review      Review?
+  revocations RevocationRequest[]
 
   @@index([playerId, createdAt])
   @@index([status, expiresAt])

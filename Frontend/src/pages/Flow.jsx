@@ -241,16 +241,43 @@ export function Review() {
   const [stars, setStars] = useState(0);
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const fallback = orderFallback(result);
   if (fallback) return fallback;
   const { order } = result;
   const labels = ["", "Muy mal", "Mal", "Regular", "¡Muy bien!", "¡Excelente!"];
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!stars || sending) return;
+    const form = new FormData();
+    form.append("rating", String(stars));
+    if (text.trim()) form.append("text", text.trim());
+    if (file) form.append("photo", file);
+    setSending(true);
+    setError("");
+    try {
+      setSent(await api(`/orders/${order.code}/review`, { method: "POST", body: form }));
+    } catch (err) {
+      setError(
+        err.code === "CONFLICT"
+          ? "Ya dejaste tu reseña de este pedido. ¡Gracias!"
+          : err.code === "INVALID_ORDER_STATE"
+            ? "Podés opinar cuando la recarga ya se haya entregado."
+            : err.code === "INVALID_FILE"
+              ? err.message
+              : "No pudimos guardar tu reseña. Probá de nuevo en unos segundos.",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
   if (sent)
     return (
       <main className="flow container flow-center">
-        <Medusa say={stars >= 4 ? "¡Tu reseña ya está publicada!" : "Gracias, la revisamos y te escribimos para ayudarte."} wink={stars >= 4} />
-        <h1 className="flow-title">{stars >= 4 ? "¡Gracias por tu reseña!" : "Recibimos tu reseña"}</h1>
+        <Medusa say={sent.published ? "¡Tu reseña ya está publicada!" : "Gracias, la revisamos y te escribimos si hace falta."} wink={sent.published} />
+        <h1 className="flow-title">{sent.published ? "¡Gracias por tu reseña!" : "Recibimos tu reseña"}</h1>
         <Link className="btn btn-primary flow-btn" to="/">
           Volver a la tienda
         </Link>
@@ -262,13 +289,7 @@ export function Review() {
       <p className="code-row">
         Pedido <strong>{order.code}</strong> · {fmtAmount(order.amount)} diamantes
       </p>
-      <form
-        className="flow-card review-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (stars) setSent(true);
-        }}
-      >
+      <form className="flow-card review-form" onSubmit={submit}>
         <fieldset className="stars-pick">
           <legend className="sr-only">Calificación</legend>
           {[1, 2, 3, 4, 5].map((n) => (
@@ -285,9 +306,9 @@ export function Review() {
         <label className="field-label" htmlFor="rev-text">
           Contanos cómo te fue
         </label>
-        <textarea id="rev-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Llegó rapidísimo…" />
+        <textarea id="rev-text" rows={4} maxLength={280} value={text} onChange={(e) => setText(e.target.value)} placeholder="Llegó rapidísimo…" />
         <label className="upload">
-          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           <span className="upload-ic" aria-hidden="true">
             <Icon name="image" size={20} />
           </span>
@@ -296,8 +317,13 @@ export function Review() {
             <small>Mostrá tus diamantes en el juego.</small>
           </span>
         </label>
-        <button className="btn btn-dark flow-btn" type="submit" disabled={!stars}>
-          Publicar reseña
+        {error && (
+          <p className="sheet-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn btn-dark flow-btn" type="submit" disabled={!stars || sending} aria-busy={sending}>
+          {sending ? "Enviando…" : "Publicar reseña"}
         </button>
         <p className="flow-note dark">Las de 4 y 5 estrellas se publican al instante. Si algo salió mal, nos llega primero para ayudarte.</p>
       </form>

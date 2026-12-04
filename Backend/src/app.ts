@@ -10,6 +10,9 @@ import { ordersRouter } from './modules/orders/orders.routes.js';
 import { playersRouter } from './modules/players/players.routes.js';
 import { devRouter } from './modules/dev/dev.routes.js';
 import { chytapayWebhookRouter } from './modules/payments/webhook.routes.js';
+import { orderReviewRouter, reviewsRouter } from './modules/reviews/review.routes.js';
+import { revocationsRouter } from './modules/revocations/revocation.routes.js';
+import { mediaRouter } from './modules/media/media.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 
@@ -28,7 +31,11 @@ export function createApp(): express.Express {
 
   app.use('/api/health', healthRouter);
   app.use('/api/packages', packagesRouter);
+  app.use('/api/orders/:code/review', orderReviewRouter);
   app.use('/api/orders', ordersRouter);
+  app.use('/api/reviews', reviewsRouter);
+  app.use('/api/revocations', revocationsRouter);
+  app.use('/api/media', mediaRouter);
   app.use('/api/players', playersRouter);
   // Simulador de Chytapay: nunca existe en producción ni fuera del modo mock.
   if (env.CHYTAPAY_MODE === 'mock' && env.NODE_ENV !== 'production') {

@@ -4,6 +4,7 @@ import Jelly from "../components/Jelly";
 import Icon from "../components/Icon";
 import { BUSINESS as B, isPending } from "../data/business";
 import { FAQ } from "../data/faq";
+import { api } from "../lib/api";
 import "./Info.css";
 
 // Dato del negocio: si todavía falta completarlo, se ve resaltado.
@@ -347,14 +348,33 @@ export function Refunds() {
 /* ───────── Botón de arrepentimiento ───────── */
 export function Withdrawal() {
   const [sent, setSent] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [f, setF] = useState({ code: "", name: "", contact: "", reason: "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const ok = f.code.trim() && f.name.trim() && f.contact.trim();
-  const submit = (e) => {
+  const ok = f.code.trim() && f.name.trim() && f.contact.trim().length >= 5;
+  const submit = async (e) => {
     e.preventDefault();
-    if (!ok) return;
-    // Demo: sin backend todavía. El código de solicitud lo va a generar el servidor (Etapa 3).
-    setSent(`ARR-${Math.floor(100000 + Math.random() * 900000)}`);
+    if (!ok || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const r = await api("/revocations", {
+        method: "POST",
+        body: { orderCode: f.code.trim(), name: f.name.trim(), contact: f.contact.trim(), reason: f.reason.trim() || undefined },
+      });
+      setSent(r.code);
+    } catch (err) {
+      setError(
+        err.code === "RATE_LIMITED"
+          ? "Mandaste varias solicitudes seguidas. Esperá un minuto y probá de nuevo."
+          : err.code === "NETWORK"
+            ? "No pudimos conectarnos. Revisá tu internet y probá de nuevo."
+            : "No pudimos registrar la solicitud. Revisá los datos o escribinos por WhatsApp.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
   return (
     <InfoPage
@@ -399,10 +419,15 @@ export function Withdrawal() {
               </span>
               <textarea value={f.reason} onChange={set("reason")} rows={3} />
             </label>
-            <button className="btn btn-dark" type="submit" disabled={!ok}>
-              Pedir la cancelación
+            {error && (
+              <p className="sheet-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="btn btn-dark" type="submit" disabled={!ok || sending} aria-busy={sending}>
+              {sending ? "Enviando…" : "Pedir la cancelación"}
             </button>
-            <p className="info-small">Demo: todavía no se envía a ningún lado. En la versión final te llega el código por WhatsApp o email.</p>
+            <p className="info-small">Con tu código, te escribimos dentro de las 24 horas para confirmar la cancelación.</p>
           </form>
         </>
       )}

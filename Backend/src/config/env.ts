@@ -27,6 +27,8 @@ const envSchema = z.object({
   JADH_BASE_URL: z.url().default('https://jadh.co/api/v1'),
   JADH_API_KEY: optional(z.string().startsWith('jadh_')),
   JADH_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+  /** Carpeta de archivos subidos (fotos de reseñas). Fuera del repo. */
+  UPLOADS_DIR: z.string().min(1).default('uploads'),
 });
 
 export type Env = z.infer<typeof envSchema>;
