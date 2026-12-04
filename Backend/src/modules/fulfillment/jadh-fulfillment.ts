@@ -5,6 +5,7 @@ import { syncOrderStatus } from './order-sync.js';
 import { pollUnit } from './unit-poll.js';
 import { sendUnit } from './unit-sender.js';
 import { ensureUnits, releaseStuckSends } from './units.repository.js';
+import { readSetting } from '../settings/settings.store.js';
 
 const due = (now: Date) => ({ OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }] });
 // Los pedidos de muestra no se recargan nunca (gastarían saldo real con JADH en vivo).
@@ -30,8 +31,10 @@ export async function runJadhFulfillment(client: JadhClient = jadhClient): Promi
     include: { order: { select: { playerId: true } }, package: true },
   });
   // De a una: JADH procesa las recargas por ID de una en una por cuenta. Una que tiene que esperar por
-  // su ID se saltea (`skip`); solo un freno general corta la vuelta (`stop`).
-  for (const unit of queued) if ((await sendUnit(unit, client)) === 'stop') break;
+  // su ID se saltea (`skip`); solo un freno general corta la vuelta (`stop`). Con las cargas a mano
+  // no se manda nada nuevo (las que JADH ya tiene se siguen consultando hasta terminar).
+  const manual = (await readSetting('fulfillment')).mode === 'MANUAL';
+  if (!manual) for (const unit of queued) if ((await sendUnit(unit, client)) === 'stop') break;
   const running = await prisma.providerOrder.findMany({
     where: { status: { in: ['PROCESSING', 'REVIEW'] }, nextCheckAt: { lte: now } },
     orderBy: { nextCheckAt: 'asc' },

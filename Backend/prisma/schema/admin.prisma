@@ -50,5 +50,6 @@ model AdminAction {
   createdAt DateTime @default(now())
   admin     Admin    @relation(fields: [adminId], references: [id])
 
+  @@index([target])
   @@index([createdAt])
 }

@@ -10,8 +10,10 @@ export function orderStatusFromUnits(
   now = Date.now(),
 ): OrderStatus {
   if (units.length === 0) return 'PENDIENTE';
-  if (units.every((u) => u.status === 'COMPLETED')) return 'ENTREGADO';
-  const open = units.some((u) => !['COMPLETED', 'FAILED'].includes(u.status));
+  // MANUAL = la cargó el equipo a mano: cuenta como entregada.
+  const done = (s: UnitStatus) => s === 'COMPLETED' || s === 'MANUAL';
+  if (units.every((u) => done(u.status))) return 'ENTREGADO';
+  const open = units.some((u) => !done(u.status) && u.status !== 'FAILED');
   if (!open) return 'FALLIDO'; // terminó y alguna falló: hay que devolver lo que no llegó
   if (units.some((u) => u.status === 'REVIEW')) return 'DEMORADO';
   if (paidAt && now - paidAt.getTime() > SLOW_AFTER_MS) return 'DEMORADO';

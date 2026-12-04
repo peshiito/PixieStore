@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
-import { AppError } from '../../shared/errors/app-error.js';
 
 const STATUS = [
   'PAGO',
@@ -17,6 +16,9 @@ export const listQuerySchema = z.object({
   status: z.enum(STATUS).optional(),
   /** Código de pedido, ID de jugador o teléfono. */
   q: z.string().trim().max(40).optional(),
+  /** Rango de fechas (de creación), ej. 2026-12-01. `to` incluye todo ese día. */
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 const PAGE = 30;
@@ -26,6 +28,12 @@ export async function listOrders(input: z.infer<typeof listQuerySchema>) {
   const q = input.q?.toUpperCase();
   const where: Prisma.OrderWhereInput = {
     ...(input.status && { status: input.status }),
+    ...((input.from ?? input.to) && {
+      createdAt: {
+        ...(input.from && { gte: input.from }),
+        ...(input.to && { lt: new Date(input.to.getTime() + 86_400_000) }),
+      },
+    }),
     ...(q && {
       OR: [{ code: { contains: q } }, { playerId: { contains: q } }, { phone: { contains: q } }],
     }),
@@ -44,26 +52,4 @@ export async function listOrders(input: z.infer<typeof listQuerySchema>) {
     prisma.order.count({ where }),
   ]);
   return { rows, total, pages: Math.max(1, Math.ceil(total / PAGE)) };
-}
-
-/** Detalle completo: líneas, pagos, recargas al proveedor, reseña y arrepentimientos. */
-export async function orderDetail(code: string) {
-  const order = await prisma.order.findUnique({
-    where: { code },
-    include: {
-      lines: true,
-      payments: { orderBy: { createdAt: 'asc' } },
-      units: {
-        orderBy: { id: 'asc' },
-        select: {
-          ...{ id: true, externalOrderId: true, packageId: true, status: true, jadhOrderId: true },
-          ...{ attempts: true, checks: true, lastError: true, updatedAt: true },
-        },
-      },
-      review: true,
-      revocations: { orderBy: { createdAt: 'desc' } },
-    },
-  });
-  if (!order) throw new AppError(404, 'NOT_FOUND', 'No existe ese pedido');
-  return order;
 }
