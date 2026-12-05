@@ -104,7 +104,7 @@ export default function OrderDetail() {
           ))}
         </Card>
       )}
-      <Link to="/panel/pedidos" className="adm-back">
+      <Link to="/pedidos" className="adm-back">
         ← Volver a pedidos
       </Link>
     </>

@@ -24,7 +24,7 @@ export default function Revocations() {
           <Card key={r.id} title={<span className="mono">{r.code}</span>} actions={r.orderStatus ? <Badge status={r.orderStatus} /> : <Badge tone="bad">Pedido inexistente</Badge>}>
             <dl className="adm-dl">
               <dt>Pedido</dt>
-              <dd>{r.orderId ? <Link to={`/panel/pedidos/${r.orderCode}`} className="mono">{r.orderCode}</Link> : <span className="mono">{r.orderCode}</span>}</dd>
+              <dd>{r.orderId ? <Link to={`/pedidos/${r.orderCode}`} className="mono">{r.orderCode}</Link> : <span className="mono">{r.orderCode}</span>}</dd>
               <dt>Nombre</dt>
               <dd>{r.name}</dd>
               <dt>Contacto</dt>

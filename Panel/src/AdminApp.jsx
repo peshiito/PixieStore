@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
-import Icon from "../components/Icon";
+import Icon from "./components/Icon";
 import { adminApi } from "./adminApi";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -25,16 +25,16 @@ export const useMe = () => useContext(MeContext);
 // Secciones del panel: cada una se muestra solo si el usuario tiene el permiso. `main`: va fija en
 // la barra de abajo del celular (el resto entra en "Más").
 const NAV = [
-  { to: "/panel", label: "Inicio", icon: "zap", end: true, main: true },
-  { to: "/panel/sin-entregar", label: "Sin entregar", icon: "clock", perm: "orders.view", main: true, count: true },
-  { to: "/panel/pedidos", label: "Pedidos", icon: "package", perm: "orders.view", main: true },
-  { to: "/panel/finanzas", label: "Finanzas", icon: "chart", perm: ["finance.view", "metrics.view"], main: true },
-  { to: "/panel/tienda", label: "Tienda", icon: "store", perm: "store.manage" },
-  { to: "/panel/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
-  { to: "/panel/resenas", label: "Reseñas", icon: "chat", perm: "reviews.manage" },
-  { to: "/panel/arrepentimientos", label: "Arrepentimientos", icon: "x", perm: "revocations.manage" },
-  { to: "/panel/equipo", label: "Equipo", icon: "user", owner: true },
-  { to: "/panel/cuenta", label: "Cuenta", icon: "lock" },
+  { to: "/", label: "Inicio", icon: "zap", end: true, main: true },
+  { to: "/sin-entregar", label: "Sin entregar", icon: "clock", perm: "orders.view", main: true, count: true },
+  { to: "/pedidos", label: "Pedidos", icon: "package", perm: "orders.view", main: true },
+  { to: "/finanzas", label: "Finanzas", icon: "chart", perm: ["finance.view", "metrics.view"], main: true },
+  { to: "/tienda", label: "Tienda", icon: "store", perm: "store.manage" },
+  { to: "/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
+  { to: "/resenas", label: "Reseñas", icon: "chat", perm: "reviews.manage" },
+  { to: "/arrepentimientos", label: "Arrepentimientos", icon: "x", perm: "revocations.manage" },
+  { to: "/equipo", label: "Equipo", icon: "user", owner: true },
+  { to: "/cuenta", label: "Cuenta", icon: "lock" },
 ];
 
 /** Cuántos pedidos pagos siguen sin entregar (contador de la pestaña). Se revisa cada 30 s. */
@@ -98,9 +98,9 @@ export default function AdminApp() {
             <Route path="resenas" element={<Reviews />} />
             <Route path="arrepentimientos" element={<Revocations />} />
             <Route path="paquetes" element={<Packages />} />
-            <Route path="equipo" element={me.role === "OWNER" ? <Team /> : <Navigate to="/panel" />} />
+            <Route path="equipo" element={me.role === "OWNER" ? <Team /> : <Navigate to="/" />} />
             <Route path="cuenta" element={<Account />} />
-            <Route path="*" element={<Navigate to="/panel" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
       </div>

@@ -1,5 +1,13 @@
 // Cliente de /api/admin: manda la cookie de sesión y el header anti-CSRF que exige el backend.
-import { ApiError } from "../lib/api";
+/** Error de la API con un código estable (el mismo formato que usa la tienda). */
+export class ApiError extends Error {
+  constructor(status, code, message, details) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
 
 export async function adminApi(path, { method = "GET", body } = {}) {
   let res;

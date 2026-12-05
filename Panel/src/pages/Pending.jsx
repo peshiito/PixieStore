@@ -32,7 +32,7 @@ export default function Pending() {
           <li key={o.code}>
             <Card className="adm-pending">
               <div className="adm-pending-head">
-                <Link to={`/panel/pedidos/${o.code}`} className="mono adm-pending-code">
+                <Link to={`/pedidos/${o.code}`} className="mono adm-pending-code">
                   {o.code}
                 </Link>
                 <Badge status={o.status} />

@@ -1,7 +1,7 @@
 // Piezas nuevas del panel (finanzas, ajustes): mismas reglas que ui.jsx — bordes finos, un solo
 // acento, color solo para estados, números en monoespaciada.
 import { useId } from "react";
-import Icon from "../components/Icon";
+import Icon from "./components/Icon";
 
 /** Número grande con su etiqueta. `tone` solo cuando el número comunica algo (pérdida, aviso). */
 export function Stat({ label, value, hint, tone }) {

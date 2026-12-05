@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import Icon from "../../components/Icon";
+import Icon from "./Icon";
 
 /** Celular: botón "Más" en la barra de abajo que abre una hoja con el resto de las secciones. */
 export default function MobileMore({ items }) {

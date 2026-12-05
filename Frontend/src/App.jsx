@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from "react";
+import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
@@ -8,9 +8,6 @@ import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NetworkToast, NotFound, PayProblem, ServerError } from "./pages/Errors";
-
-// El panel se carga aparte: no le suma peso a la tienda.
-const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -29,14 +26,6 @@ function ScrollTop() {
 export default function App() {
   const { pathname } = useLocation();
   const maintenance = useStoreStatus();
-  if (pathname === "/panel" || pathname.startsWith("/panel/"))
-    return (
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/panel/*" element={<AdminApp />} />
-        </Routes>
-      </Suspense>
-    );
   return (
     <>
       <OceanCanvas />

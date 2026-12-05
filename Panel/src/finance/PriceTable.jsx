@@ -27,7 +27,7 @@ export default function PriceTable() {
           <p className="adm-hint">
             Dólar: <strong className="mono">{data.rate ? money(data.rate.value) : "sin cotización"}</strong>
             {data.rate && <> · {data.rate.mode === "manual" ? "cargado a mano" : `${data.rate.source}, ${ago(data.rate.at)}`}</>}
-            {me.can("store.manage") && <> · <Link to="/panel/tienda">cambiar</Link></>}
+            {me.can("store.manage") && <> · <Link to="/tienda">cambiar</Link></>}
             <br />
             Saldo libre en JADH: <strong className="mono">{usd(data.balance.free)}</strong>
             {data.balance.reserved > 0 && <> (reservado {usd(data.balance.reserved)} para pedidos pagos)</>}

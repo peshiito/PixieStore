@@ -1,6 +1,6 @@
 # Panel de Pixie y Eze — Prompts para Stitch
 
-Para rediseñar el panel de administración (lo que hoy está en `/panel`). El panel va a vivir en **su propio dominio** (el que regala DonWeb con el VPS), separado de la tienda (dominio de NIC.ar).
+Para rediseñar el panel de administración (el proyecto `Panel/`, que se ve en http://localhost:5181/). El panel va a vivir en **su propio dominio** (el que regala DonWeb con el VPS), separado de la tienda (dominio de NIC.ar).
 
 ## Cómo usarlos
 1. Proyecto nuevo en Stitch en modo **Web** (desktop). Pegá primero el **Prompt 0**, después una pantalla por prompt, en orden.

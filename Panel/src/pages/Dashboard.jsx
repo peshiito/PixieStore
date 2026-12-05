@@ -8,18 +8,18 @@ import { Delta } from "../finance/metrics";
 
 // Lo que necesita a una persona: cada fila lleva a donde se resuelve.
 const ATTENTION = [
-  { key: "review", label: "Pagos en revisión", hint: "Parciales, de otro monto o tarde", to: "/panel/sin-entregar", perm: "orders.view" },
-  { key: "failed", label: "Fallidos sin reembolsar", hint: "Devolver la plata, reintentar o cargar a mano", to: "/panel/sin-entregar", perm: "orders.view" },
-  { key: "slow", label: "Entregas demoradas", hint: "Más de 15 min o el proveedor revisando", to: "/panel/sin-entregar", perm: "orders.view" },
-  { key: "heldReviews", label: "Reseñas para moderar", hint: "1 a 3 estrellas o frenadas por el filtro", to: "/panel/resenas", perm: "reviews.manage" },
-  { key: "revocations", label: "Arrepentimientos", hint: "Escribirle al comprador en 24 h", to: "/panel/arrepentimientos", perm: "revocations.manage" },
+  { key: "review", label: "Pagos en revisión", hint: "Parciales, de otro monto o tarde", to: "/sin-entregar", perm: "orders.view" },
+  { key: "failed", label: "Fallidos sin reembolsar", hint: "Devolver la plata, reintentar o cargar a mano", to: "/sin-entregar", perm: "orders.view" },
+  { key: "slow", label: "Entregas demoradas", hint: "Más de 15 min o el proveedor revisando", to: "/sin-entregar", perm: "orders.view" },
+  { key: "heldReviews", label: "Reseñas para moderar", hint: "1 a 3 estrellas o frenadas por el filtro", to: "/resenas", perm: "reviews.manage" },
+  { key: "revocations", label: "Arrepentimientos", hint: "Escribirle al comprador en 24 h", to: "/arrepentimientos", perm: "revocations.manage" },
 ];
 const API = { ok: "Responde", fallando: "Fallando", caida: "Caída", sin_datos: "Sin datos" };
 
 /** Avisos importantes arriba, en orden de gravedad. */
 function Alerts({ settings, provider, pending }) {
   const m = settings?.maintenance;
-  const toStore = <Link to="/panel/tienda" className="adm-btn adm-btn-ghost">Ver</Link>;
+  const toStore = <Link to="/tienda" className="adm-btn adm-btn-ghost">Ver</Link>;
   return (
     <>
       {m?.enabled && (
@@ -28,7 +28,7 @@ function Alerts({ settings, provider, pending }) {
         </Banner>
       )}
       {settings?.fulfillment.mode === "MANUAL" && (
-        <Banner tone="warn" title="Cargas automáticas apagadas" action={<Link to="/panel/sin-entregar" className="adm-btn adm-btn-ghost">Cargar</Link>}>
+        <Banner tone="warn" title="Cargas automáticas apagadas" action={<Link to="/sin-entregar" className="adm-btn adm-btn-ghost">Cargar</Link>}>
           {pending ? `Hay ${pending} pedidos sin entregar: los que estén pagos se cargan a mano desde ahí.` : "Los pedidos pagos van a esperar en Sin entregar."}
         </Banner>
       )}
@@ -76,7 +76,7 @@ export default function Dashboard() {
             {today && (
               <small>
                 {today.totals.profit && <>Ganancia {money(today.totals.profit.value)} · </>}
-                <Link to="/panel/finanzas">Ver métricas</Link>
+                <Link to="/finanzas">Ver métricas</Link>
               </small>
             )}
           </Card>

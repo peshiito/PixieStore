@@ -69,7 +69,7 @@ export default function Orders() {
         <ul className="adm-list">
           {data?.rows.map((o) => (
             <li key={o.code}>
-              <Link to={`/panel/pedidos/${o.code}`} className="adm-row">
+              <Link to={`/pedidos/${o.code}`} className="adm-row">
                 <span className="adm-row-main">
                   <strong className="mono">
                     {o.code} {o.isDemo && <em className="adm-tag">muestra</em>}
