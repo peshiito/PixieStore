@@ -1,12 +1,37 @@
 import { useCallback, useEffect, useState } from "react";
 import { STATUS } from "./adminApi";
+import Icon from "./components/Icon";
 
-export function Badge({ status, children, tone }) {
+export function Badge({ status, children, tone, icon }) {
   const s = STATUS[status];
-  return <span className={`adm-badge tone-${tone || s?.tone || "muted"}`}>{children || s?.label || status}</span>;
+  const ic = icon ?? s?.icon;
+  return (
+    <span className={`adm-badge tone-${tone || s?.tone || "muted"}`}>
+      {ic && <Icon name={ic} size={13} stroke={2.2} />}
+      {children || s?.label || status}
+    </span>
+  );
 }
 
-export function Card({ title, actions, children, className = "" }) {
+/** Código / ID en monoespaciada con botón para copiarlo. */
+export function Copy({ value, children, label = "Copiar" }) {
+  const [done, setDone] = useState(false);
+  const copy = () =>
+    navigator.clipboard?.writeText(String(value)).then(() => {
+      setDone(true);
+      setTimeout(() => setDone(false), 1400);
+    });
+  return (
+    <span className="adm-copy">
+      <span className="mono">{children ?? value}</span>
+      <button type="button" onClick={copy} aria-label={done ? "Copiado" : `${label} ${value}`} title={done ? "Copiado" : label}>
+        <Icon name={done ? "check" : "copy"} size={14} />
+      </button>
+    </span>
+  );
+}
+
+export function Card({ title, sub, actions, children, className = "" }) {
   return (
     <section className={`adm-card ${className}`}>
       {(title || actions) && (
@@ -15,6 +40,7 @@ export function Card({ title, actions, children, className = "" }) {
           {actions}
         </header>
       )}
+      {sub && <p className="adm-card-sub">{sub}</p>}
       {children}
     </section>
   );
@@ -84,5 +110,32 @@ export function ActionButton({ label, confirm, run, onDone, variant = "primary" 
       )}
       <ErrorLine error={error} />
     </span>
+  );
+}
+
+/** Pestañas con subrayado (Reseñas, Arrepentimientos). `count` opcional en la activa. */
+export function Tabs({ tabs, value, onChange, label }) {
+  return (
+    <div className="adm-tabs" role="tablist" aria-label={label}>
+      {tabs.map((t) => (
+        <button key={t.value} type="button" role="tab" aria-selected={value === t.value} className={value === t.value ? "on" : ""} onClick={() => onChange(t.value)}>
+          {t.label}
+          {t.count > 0 && <em>{t.count}</em>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Vacío con borde punteado y un tilde. */
+export function EmptyBox({ title, children }) {
+  return (
+    <div className="adm-emptybox">
+      <span aria-hidden="true">
+        <Icon name="check" size={18} stroke={2.4} />
+      </span>
+      <strong>{title}</strong>
+      {children && <p>{children}</p>}
+    </div>
   );
 }

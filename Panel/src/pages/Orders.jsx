@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { STATUS, adminApi, dateTime, money } from "../adminApi";
-import { Badge, Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
+import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
+import Icon from "../components/Icon";
 import { arToday } from "../format";
 
 // Períodos rápidos del historial (días de Argentina).
@@ -13,6 +14,7 @@ const PERIODS = [
 ];
 
 export default function Orders() {
+  const go = useNavigate();
   const [params, setParams] = useSearchParams();
   const status = params.get("status") || "";
   const q = params.get("q") || "";
@@ -27,79 +29,103 @@ export default function Orders() {
   const set = (patch) => setParams({ ...Object.fromEntries(params), page: "1", ...patch });
   return (
     <>
-      <PageHead title="Pedidos" sub={data && `${data.total} en total`}>
-        <form
-          className="adm-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            set({ q: text.trim() });
-          }}
-        >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Código, ID o teléfono" aria-label="Buscar pedido" />
-        </form>
-      </PageHead>
-      <div className="adm-chips" role="group" aria-label="Filtrar por estado">
-        {["", ...Object.keys(STATUS)].map((s) => (
-          <button key={s || "all"} className={`adm-chip ${status === s ? "on" : ""}`} onClick={() => set({ status: s })}>
-            {s ? STATUS[s].label : "Todos"}
-          </button>
-        ))}
-      </div>
-      <div className="adm-period" role="group" aria-label="Período">
-        {PERIODS.map((p) => {
-          const on = p.from ? from === p.from() && to === arToday() : !from && !to;
-          return (
-            <button key={p.key || "all"} className={`adm-chip ${on ? "on" : ""}`} onClick={() => set(p.from ? { from: p.from(), to: arToday() } : { from: "", to: "" })}>
-              {p.label}
-            </button>
-          );
-        })}
-        <label className="adm-date">
-          <span>Desde</span>
-          <input type="date" value={from} max={to || undefined} onChange={(e) => set({ from: e.target.value })} />
-        </label>
-        <label className="adm-date">
-          <span>Hasta</span>
-          <input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} />
-        </label>
-      </div>
-      <ErrorLine error={error} />
-      <Card className="adm-table-card">
-        {data && !data.rows.length && <Empty>{loading ? "Cargando…" : "No hay pedidos con ese filtro."}</Empty>}
-        <ul className="adm-list">
-          {data?.rows.map((o) => (
-            <li key={o.code}>
-              <Link to={`/pedidos/${o.code}`} className="adm-row">
-                <span className="adm-row-main">
-                  <strong className="mono">
-                    {o.code} {o.isDemo && <em className="adm-tag">muestra</em>}
-                  </strong>
-                  <small>
-                    {o.name} · ID <span className="mono">{o.playerId}</span> · {o.diamonds} 💎 · {dateTime(o.createdAt)}
-                  </small>
-                </span>
-                <span className="adm-row-side">
-                  <span className="mono">{money(o.totalArs)}</span>
-                  {o.refundedAt ? <Badge tone="muted">Reembolsado</Badge> : <Badge status={o.status} />}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      {data && data.pages > 1 && (
-        <div className="adm-pager">
-          <button className="adm-btn adm-btn-ghost" disabled={page <= 1} onClick={() => set({ page: String(page - 1) })}>
-            Anteriores
-          </button>
-          <span className="mono">
-            {page} / {data.pages}
-          </span>
-          <button className="adm-btn adm-btn-ghost" disabled={page >= data.pages} onClick={() => set({ page: String(page + 1) })}>
-            Siguientes
-          </button>
+      <PageHead title="Pedidos" sub={data ? `${data.total.toLocaleString("es-AR")} ${data.total === 1 ? "pedido" : "pedidos"}${q || status || from ? " con este filtro" : " en total"}` : " "} />
+      <section className="adm-card adm-filters">
+        <div className="adm-filters-row">
+          <form
+            className="adm-searchbox"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              set({ q: text.trim() });
+            }}
+          >
+            <Icon name="search" size={16} />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Código, ID o teléfono…" aria-label="Buscar pedido" name="q" autoComplete="off" spellCheck={false} />
+          </form>
+          <div className="adm-seg is-light" role="group" aria-label="Período">
+            {PERIODS.map((p) => {
+              const on = p.from ? from === p.from() && to === arToday() : !from && !to;
+              return (
+                <button key={p.key || "all"} type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => set(p.from ? { from: p.from(), to: arToday() } : { from: "", to: "" })}>
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+          <label className="adm-date-inline">
+            <span className="sr-only">Desde</span>
+            <input type="date" value={from} max={to || undefined} onChange={(e) => set({ from: e.target.value })} />
+          </label>
+          <span className="adm-date-sep" aria-hidden="true">—</span>
+          <label className="adm-date-inline">
+            <span className="sr-only">Hasta</span>
+            <input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} />
+          </label>
         </div>
-      )}
+        <div className="adm-chips" role="group" aria-label="Filtrar por estado">
+          {["", ...Object.keys(STATUS)].map((s) => (
+            <button key={s || "all"} type="button" className={`adm-chip ${status === s ? "on" : ""}`} aria-pressed={status === s} onClick={() => set({ status: s })}>
+              {s ? STATUS[s].label : "Todos"}
+            </button>
+          ))}
+        </div>
+      </section>
+      <ErrorLine error={error} />
+      <section className="adm-card adm-table-card2">
+        {data && !data.rows.length && <p className="adm-empty-box">{loading ? "Cargando…" : "No hay pedidos con ese filtro."}</p>}
+        {data?.rows.length > 0 && (
+          <table className="adm-dtable adm-orders">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Fecha y hora</th>
+                <th>Cliente</th>
+                <th>ID de jugador</th>
+                <th className="num">Diamantes</th>
+                <th className="num">Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((o) => (
+                <tr key={o.code} onClick={() => go(`/pedidos/${o.code}`)}>
+                  <td data-label="Código">
+                    <Link to={`/pedidos/${o.code}`} className="mono adm-code-link" onClick={(e) => e.stopPropagation()}>
+                      {o.code}
+                    </Link>
+                    {o.isDemo && <em className="adm-tag">Muestra</em>}
+                  </td>
+                  <td data-label="Fecha" className="mono muted">{dateTime(o.createdAt)}</td>
+                  <td data-label="Cliente">
+                    {o.name}
+                    {o.playerName && <small>{o.playerName}</small>}
+                  </td>
+                  <td data-label="ID" className="mono">{o.playerId}</td>
+                  <td data-label="Diamantes" className="num mono">{o.diamonds.toLocaleString("es-AR")}</td>
+                  <td data-label="Total" className="num mono adm-strong-cell">{money(o.totalArs)}</td>
+                  <td data-label="Estado">{o.refundedAt ? <Badge tone="muted" icon="undo">Reembolsado</Badge> : <Badge status={o.status} />}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {data && data.pages > 1 && (
+          <footer className="adm-pager2">
+            <span>
+              Página <strong>{page}</strong> de <strong>{data.pages}</strong>
+            </span>
+            <span className="adm-actions">
+              <button className="adm-btn adm-btn-ghost" disabled={page <= 1} onClick={() => set({ page: String(page - 1) })}>
+                <Icon name="chevronL" size={16} /> Anterior
+              </button>
+              <button className="adm-btn adm-btn-ghost" disabled={page >= data.pages} onClick={() => set({ page: String(page + 1) })}>
+                Siguiente <Icon name="chevronR" size={16} />
+              </button>
+            </span>
+          </footer>
+        )}
+      </section>
     </>
   );
 }

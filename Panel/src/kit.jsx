@@ -38,10 +38,35 @@ export function Toggle({ checked, onChange, label, hint, disabled }) {
   );
 }
 
-/** Selector entre pocas opciones (ej. Automático / Manual). */
-export function Segmented({ value, options, onChange, label }) {
+/** Interruptor solo (el texto que lo nombra va en `label`, para lectores de pantalla). */
+export function Switch({ checked, onChange, label, disabled }) {
   return (
-    <div className="adm-seg" role="radiogroup" aria-label={label}>
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`adm-toggle ${checked ? "on" : ""}`} onClick={() => onChange(!checked)} disabled={disabled}>
+      <span aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Tarjeta de ajuste: título y explicación a la izquierda, el control a la derecha, detalle abajo. */
+export function SettingCard({ title, sub, control, children }) {
+  return (
+    <section className="adm-card adm-setting">
+      <header className="adm-setting-head">
+        <div>
+          <h2>{title}</h2>
+          {sub && <p>{sub}</p>}
+        </div>
+        {control}
+      </header>
+      {children && <div className="adm-setting-body">{children}</div>}
+    </section>
+  );
+}
+
+/** Selector entre pocas opciones (ej. Automático / Manual). */
+export function Segmented({ value, options, onChange, label, light }) {
+  return (
+    <div className={`adm-seg ${light ? "is-light" : ""}`} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}

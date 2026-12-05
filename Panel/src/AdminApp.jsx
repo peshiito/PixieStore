@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
-import Icon from "./components/Icon";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { adminApi } from "./adminApi";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -14,28 +13,15 @@ import Account from "./pages/Account";
 import Pending from "./pages/Pending";
 import Finance from "./pages/Finance";
 import StoreSettings from "./pages/StoreSettings";
-import MobileMore from "./components/MobileMore";
+import Sidebar from "./components/Sidebar";
+import TopBar from "./components/TopBar";
 import "./admin.css";
 import "./admin-finance.css";
 import "./admin-metrics.css";
+import "./admin-screens.css";
 
 const MeContext = createContext(null);
 export const useMe = () => useContext(MeContext);
-
-// Secciones del panel: cada una se muestra solo si el usuario tiene el permiso. `main`: va fija en
-// la barra de abajo del celular (el resto entra en "Más").
-const NAV = [
-  { to: "/", label: "Inicio", icon: "zap", end: true, main: true },
-  { to: "/sin-entregar", label: "Sin entregar", icon: "clock", perm: "orders.view", main: true, count: true },
-  { to: "/pedidos", label: "Pedidos", icon: "package", perm: "orders.view", main: true },
-  { to: "/finanzas", label: "Finanzas", icon: "chart", perm: ["finance.view", "metrics.view"], main: true },
-  { to: "/tienda", label: "Tienda", icon: "store", perm: "store.manage" },
-  { to: "/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
-  { to: "/resenas", label: "Reseñas", icon: "chat", perm: "reviews.manage" },
-  { to: "/arrepentimientos", label: "Arrepentimientos", icon: "x", perm: "revocations.manage" },
-  { to: "/equipo", label: "Equipo", icon: "user", owner: true },
-  { to: "/cuenta", label: "Cuenta", icon: "lock" },
-];
 
 /** Cuántos pedidos pagos siguen sin entregar (contador de la pestaña). Se revisa cada 30 s. */
 function usePendingCount(enabled) {
@@ -61,33 +47,12 @@ export default function AdminApp() {
 
   if (me === undefined) return <div className="adm adm-loading">Cargando…</div>;
   if (me === null) return <Login onDone={load} />;
-  const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || [n.perm].flat().some((p) => me.permissions.includes(p)));
   return (
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
       <div className="adm adm-shell">
-        <nav className="adm-nav" aria-label="Panel">
-          <div className="adm-brand">
-            <img src="/logo-pixie-eze-sm.webp" alt="" width="40" height="29" />
-            <span>Panel</span>
-          </div>
-          {NAV.filter(can).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={`adm-navlink ${n.main ? "" : "is-more"}`}>
-              <Icon name={n.icon} size={18} />
-              <span>{n.label}</span>
-              {n.count && pending > 0 && (
-                <em className="adm-navcount" aria-label={`${pending} sin entregar`}>
-                  {pending}
-                </em>
-              )}
-            </NavLink>
-          ))}
-          <MobileMore items={NAV.filter(can).filter((n) => !n.main)} />
-          <p className="adm-who">
-            {me.name}
-            <small>{me.role === "OWNER" ? "Dueño" : "Ayudante"}</small>
-          </p>
-        </nav>
+        <Sidebar me={{ ...me, logout: () => setMe(null) }} pending={pending} />
         <main className="adm-main">
+          <TopBar />
           <Routes>
             <Route index element={<Dashboard />} />
             <Route path="sin-entregar" element={<Pending />} />

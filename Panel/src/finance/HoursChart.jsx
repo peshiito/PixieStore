@@ -1,24 +1,19 @@
 import { useState } from "react";
 import { money } from "../adminApi";
+import Icon from "../components/Icon";
 
 const range = (h) => `${h} a ${(h + 1) % 24} h`;
 
-/** ¿Cuándo compran?: pedidos por hora de Argentina. La mejor hora en el acento, el resto más claro. */
+/** ¿Cuándo compran?: pedidos por hora de Argentina. La mejor hora en Venice con su etiqueta. */
 export default function HoursChart({ hours }) {
   const [hover, setHover] = useState(null);
   const total = hours.reduce((s, h) => s + h.orders, 0);
-  if (!total) return <p className="adm-empty">Todavía no hay ventas en este período.</p>;
+  if (!total) return <p className="adm-empty-box">Todavía no hay ventas en este período.</p>;
   const max = Math.max(...hours.map((h) => h.orders));
   const best = hours.find((h) => h.orders === max);
-  const shown = hover !== null ? hours[hover] : best;
+  const shown = hover !== null ? hours[hover] : null;
   return (
     <figure className="adm-hours">
-      <p className="adm-hours-read" aria-live="polite">
-        <strong>{hover !== null ? range(shown.hour) : `Tu mejor hora: ${range(best.hour)}`}</strong>
-        <span>
-          {shown.orders} {shown.orders === 1 ? "pedido" : "pedidos"} · {money(shown.revenue)}
-        </span>
-      </p>
       <div
         className="adm-hours-cols"
         role="img"
@@ -28,22 +23,37 @@ export default function HoursChart({ hours }) {
         {hours.map((h) => (
           <span
             key={h.hour}
-            className={`${h.orders === max ? "is-best" : ""} ${hover === h.hour ? "is-on" : ""}`}
-            style={{ "--h": `${(h.orders / max) * 100}%` }}
+            className={`${h.hour === best.hour ? "is-best" : ""} ${hover === h.hour ? "is-on" : ""}`}
+            style={{ "--h": `${Math.max((h.orders / max) * 100, h.orders ? 4 : 1.5)}%` }}
             onPointerEnter={() => setHover(h.hour)}
             onPointerDown={() => setHover(h.hour)}
           >
+            {h.hour === best.hour && <b className="adm-hours-tag">{h.hour}h</b>}
             <i />
           </span>
         ))}
       </div>
       <p className="adm-hours-axis" aria-hidden="true">
-        <span>0 h</span>
-        <span>6 h</span>
+        <span>00 h</span>
+        <span>06 h</span>
         <span>12 h</span>
         <span>18 h</span>
         <span>23 h</span>
       </p>
+      <figcaption className="adm-hours-read" aria-live="polite">
+        <span>
+          {shown ? (
+            <>
+              <strong>{range(shown.hour)}</strong> · {shown.orders} {shown.orders === 1 ? "pedido" : "pedidos"} · {money(shown.revenue)}
+            </>
+          ) : (
+            <>
+              Tu mejor hora: <strong>{range(best.hour)}</strong> · {best.orders} {best.orders === 1 ? "pedido" : "pedidos"}
+            </>
+          )}
+        </span>
+        <Icon name="clock" size={18} />
+      </figcaption>
     </figure>
   );
 }

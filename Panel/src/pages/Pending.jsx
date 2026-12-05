@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
-import { Badge, Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
-import { ago } from "../format";
-import { ReasonActions } from "../components/OrderActions";
+import { Badge, Copy, ErrorLine, PageHead, useLoad } from "../ui";
+import { agoShort, minutesSince } from "../format";
+import { Reason, ReasonActions } from "../components/OrderActions";
 
 /** Pedidos pagos que todavía no llegaron: por qué y qué hacer. Del más viejo al más nuevo. */
 export default function Pending() {
@@ -19,33 +19,49 @@ export default function Pending() {
     <>
       <PageHead
         title="Sin entregar"
-        sub={data && (data.length ? `${data.length} pagados sin entregar · ${todo} necesitan que hagas algo` : "Nada pendiente")}
+        sub={data && (data.length ? `${data.length} ${data.length === 1 ? "pedido" : "pedidos"} · ${todo} para resolver · se actualiza sola cada 15 segundos` : "Se actualiza sola cada 15 segundos")}
       />
       <ErrorLine error={error} />
-      {data && !data.length && (
-        <Card>
-          <Empty>Todos los pedidos pagos están entregados.</Empty>
-        </Card>
-      )}
+      {data && !data.length && <p className="adm-empty-box">Todos los pedidos pagos están entregados.</p>}
       <ul className="adm-stack" aria-live="polite">
-        {data?.map((o) => (
-          <li key={o.code}>
-            <Card className="adm-pending">
+        {data?.map((o) => {
+          const when = o.paidAt || o.createdAt;
+          return (
+            <li key={o.code} className="adm-card adm-pending">
               <div className="adm-pending-head">
                 <Link to={`/pedidos/${o.code}`} className="mono adm-pending-code">
                   {o.code}
                 </Link>
                 <Badge status={o.status} />
+                <span className={`adm-pending-ago ${minutesSince(when) > 15 ? "is-late" : ""}`}>{o.paidAt ? "pagado " : ""}{agoShort(when)}</span>
               </div>
-              <p className="adm-pending-meta">
-                ID <span className="mono">{o.playerId}</span>
-                {o.playerName && <> · {o.playerName}</>} · {o.diamonds} 💎 · {money(o.totalArs)} · {o.paidAt ? `pagado ${ago(o.paidAt)}` : `creado ${ago(o.createdAt)}`}
-              </p>
-              <p className="adm-pending-reason">{o.reason.text}</p>
-              {me.can("orders.manage") && <ReasonActions code={o.code} action={o.reason.action} onDone={reload} />}
-            </Card>
-          </li>
-        ))}
+              <Reason status={o.status} text={o.reason.text} />
+              <div className="adm-pending-foot">
+                <dl className="adm-facts">
+                  <div>
+                    <dt>ID</dt>
+                    <dd><Copy value={o.playerId} /></dd>
+                  </div>
+                  {o.playerName && (
+                    <div>
+                      <dt>Nick</dt>
+                      <dd>{o.playerName}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Diamantes</dt>
+                    <dd className="mono">{o.diamonds.toLocaleString("es-AR")}</dd>
+                  </div>
+                  <div>
+                    <dt>Total</dt>
+                    <dd className="mono adm-strong">{money(o.totalArs)}</dd>
+                  </div>
+                </dl>
+                {me.can("orders.manage") && <ReasonActions code={o.code} action={o.reason.action} onDone={reload} />}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </>
   );

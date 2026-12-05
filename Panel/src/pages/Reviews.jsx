@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { adminApi, dateTime } from "../adminApi";
-import { ActionButton, Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
+import { ActionButton, Badge, EmptyBox, ErrorLine, PageHead, Tabs, useLoad } from "../ui";
+import Icon, { Star } from "../components/Icon";
 
 const TABS = [
-  ["HELD", "Para moderar"],
-  ["PUBLISHED", "Publicadas"],
-  ["HIDDEN", "Ocultas"],
+  { value: "HELD", label: "Para moderar" },
+  { value: "PUBLISHED", label: "Publicadas" },
+  { value: "HIDDEN", label: "Ocultas" },
 ];
+const EMPTY = { HELD: "No hay reseñas para moderar", PUBLISHED: "Todavía no hay reseñas publicadas", HIDDEN: "No hay reseñas ocultas" };
 
 export default function Reviews() {
   const [tab, setTab] = useState("HELD");
@@ -14,42 +16,43 @@ export default function Reviews() {
   const act = (id, action) => () => adminApi(`/reviews/${id}`, { method: "POST", body: { action } });
   return (
     <>
-      <PageHead title="Reseñas" sub="Las de 4 y 5 estrellas se publican solas. Las de 1 a 3 llegan acá primero para que puedas ayudar al cliente." />
-      <div className="adm-chips" role="tablist">
-        {TABS.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`adm-chip ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <PageHead title="Reseñas" sub="Las de 4 y 5 estrellas se publican solas. Las de 1 a 3 (o las que frena el filtro) llegan acá primero, para que puedas ayudar al cliente." />
+      <Tabs label="Reseñas" tabs={TABS.map((t) => ({ ...t, count: t.value === tab ? data?.length : 0 }))} value={tab} onChange={setTab} />
       <ErrorLine error={error} />
-      {data && !data.length && <Empty>No hay reseñas acá.</Empty>}
-      <div className="adm-stack">
+      {data && !data.length && <EmptyBox title={EMPTY[tab]}>{tab === "HELD" && "Cuando llegue una de 1 a 3 estrellas, aparece acá."}</EmptyBox>}
+      <ul className="adm-stack">
         {data?.map((r) => (
-          <Card key={r.id}>
-            <div className="adm-review">
-              <div>
-                <p className="adm-stars" aria-label={`${r.rating} de 5`}>
-                  {"★".repeat(r.rating)}
-                  <span>{"★".repeat(5 - r.rating)}</span>
-                </p>
-                <p>{r.text || <em>(sin texto)</em>}</p>
-                <small>
-                  {r.nick || `Jugador …${r.playerLast4}`} · pedido <span className="mono">{r.order.code}</span> · {r.order.name} ·{" "}
-                  <a href={`https://wa.me/${r.order.phone}`} target="_blank" rel="noreferrer">WhatsApp</a> · {dateTime(r.createdAt)}
-                </small>
-                {r.heldReason && <p className="adm-note">Motivo: {r.heldReason}</p>}
-                {r.hiddenReason && <p className="adm-note">Oculta: {r.hiddenReason}</p>}
-              </div>
-              {r.image && <img src={r.image} alt="Captura del cliente" className="adm-thumb" />}
+          <li key={r.id} className="adm-card adm-review2">
+            <div className="adm-review2-main">
+              <p className="adm-review2-top">
+                <span className="adm-stars2" role="img" aria-label={`${r.rating} de 5 estrellas`}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star key={i} filled={i < r.rating} size={15} />
+                  ))}
+                </span>
+                {r.heldReason && <Badge tone="warn">{r.heldReason}</Badge>}
+                {r.hiddenReason && <Badge tone="muted">Oculta: {r.hiddenReason}</Badge>}
+              </p>
+              <blockquote>{r.text ? `“${r.text}”` : <em>(sin texto)</em>}</blockquote>
+              <p className="adm-review2-meta">
+                <span className="mono">{r.nick || `Jugador …${r.playerLast4}`}</span> · pedido <span className="mono">{r.order.code}</span> · {r.order.name} · {dateTime(r.createdAt)} ·{" "}
+                <a className="adm-wa-link" href={`https://wa.me/${String(r.order.phone).replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
+                  <Icon name="whatsapp" size={13} /> WhatsApp
+                </a>
+              </p>
             </div>
+            {r.image && (
+              <a href={r.image} target="_blank" rel="noreferrer" className="adm-thumb2">
+                <img src={r.image} alt="Captura que mandó el cliente" width="72" height="72" loading="lazy" />
+              </a>
+            )}
             <div className="adm-actions">
-              {r.status !== "PUBLISHED" && <ActionButton label="Publicar" run={act(r.id, "publish")} onDone={reload} />}
               {r.status !== "HIDDEN" && <ActionButton label="Ocultar" confirm="Sí, ocultar" run={act(r.id, "hide")} onDone={reload} variant="ghost" />}
+              {r.status !== "PUBLISHED" && <ActionButton label="Publicar" run={act(r.id, "publish")} onDone={reload} />}
             </div>
-          </Card>
+          </li>
         ))}
-      </div>
+      </ul>
     </>
   );
 }

@@ -1,8 +1,9 @@
 import { useSearchParams } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
-import { Card, Empty, ErrorLine, PageHead, useLoad } from "../ui";
+import { Card, ErrorLine, PageHead, useLoad } from "../ui";
 import { Stat } from "../kit";
+import Icon from "../components/Icon";
 import Period, { PRESETS } from "../finance/Period";
 import { TrendStat } from "../finance/metrics";
 import { dayLabel } from "../finance/calc";
@@ -10,7 +11,10 @@ import TrendChart from "../finance/TrendChart";
 import TopPackages from "../finance/TopPackages";
 import HoursChart from "../finance/HoursChart";
 import SplitBar from "../finance/SplitBar";
+import TopPlayers from "../finance/TopPlayers";
 import PriceTable from "../finance/PriceTable";
+
+const pctText = (n) => `${String(n).replace(".", ",")} %`;
 
 /**
  * Finanzas: cómo viene el período contra el anterior (gráficos), más vendidos, horarios, clientes y,
@@ -30,56 +34,59 @@ export default function Finance() {
   const t = m?.totals;
   const spark = (k) => m?.days.map((d) => d[k]);
   const o = m?.outcomes;
+  const done = o ? o.delivered + o.inProgress + o.failed + o.refunded : 0;
   return (
     <>
-      <PageHead title="Finanzas" sub={full ? "Cómo vienen las ventas y la ganancia de los pedidos pagados." : "Cómo vienen las ventas de los pedidos pagados."}>
+      <PageHead title="Finanzas" sub={full ? "Cómo vienen las ventas y la ganancia de los pedidos pagados" : "Cómo vienen las ventas de los pedidos pagados"}>
         {full && (
-          <a className="adm-btn adm-btn-primary" href={`/api/admin/finance/excel?${range}`} download>
-            Descargar Excel
+          <a className="adm-btn adm-btn-ghost" href={`/api/admin/finance/excel?${range}`} download>
+            <Icon name="download" size={16} /> Descargar Excel
           </a>
         )}
       </PageHead>
-      <Period from={from} to={to} onChange={(v) => setParams(v)} />
+      <div className="adm-period-row">
+        <Period from={from} to={to} onChange={(v) => setParams(v)} />
+        {m && (
+          <p className="adm-compare">
+            Comparado con {m.prev.from === m.prev.to ? `el ${dayLabel(m.prev.from)}` : `${dayLabel(m.prev.from)} – ${dayLabel(m.prev.to)}`}
+          </p>
+        )}
+      </div>
       <ErrorLine error={error} />
-      {m && (
-        <p className="adm-compare">
-          Comparado con {m.prev.from === m.prev.to ? `el ${dayLabel(m.prev.from)}` : `del ${dayLabel(m.prev.from)} al ${dayLabel(m.prev.to)}`}
-        </p>
-      )}
       {t && (
-        <div className="adm-stats adm-stats-trend">
+        <div className="adm-stats adm-stats-4">
           {full && (
-            <TrendStat label="Ganancia" value={money(t.profit.value)} delta={t.profit.delta} spark={spark("profit")} tone={t.profit.value < 0 ? "bad" : undefined} />
+            <TrendStat
+              label="Ganancia"
+              value={money(t.profit.value)}
+              delta={t.profit.delta}
+              spark={spark("profit")}
+              tone={t.profit.value < 0 ? "bad" : undefined}
+              note={`margen ${pctText(t.margin.value)}`}
+            />
           )}
           <TrendStat label="Vendido" value={money(t.revenue.value)} delta={t.revenue.delta} spark={spark("revenue")} />
           <TrendStat label="Pedidos" value={t.orders.value} delta={t.orders.delta} spark={spark("orders")} />
           <TrendStat label="Ticket promedio" value={money(t.avgTicket.value)} delta={t.avgTicket.delta} />
-          {full ? (
-            <TrendStat label="Margen" value={`${String(t.margin.value).replace(".", ",")} %`} delta={t.margin.delta} unit="pts" />
-          ) : (
-            <TrendStat label="Clientes nuevos" value={t.newCustomers.value} delta={t.newCustomers.delta} />
-          )}
+          {!full && <TrendStat label="Clientes nuevos" value={t.newCustomers.value} delta={t.newCustomers.delta} />}
         </div>
       )}
+      {m && <TrendChart days={m.days} full={full} />}
       {m && (
-        <Card title="Cómo vienen las ventas">
-          <TrendChart days={m.days} full={full} />
-        </Card>
-      )}
-      {m && (
-        <div className="adm-grid adm-grid-2">
+        <div className="adm-pair">
           <Card title="Más vendidos">
             <TopPackages packages={m.packages} />
           </Card>
-          <Card title="¿Cuándo compran?">
+          <Card title="¿Cuándo compran?" sub="Pedidos por hora del día (Argentina)">
             <HoursChart hours={m.hours} />
           </Card>
         </div>
       )}
       {m && (
-        <div className="adm-grid adm-grid-2">
-          <Card title="Clientes">
+        <div className="adm-pair">
+          <Card title="Clientes" sub="Nuevos y los que vuelven a comprar">
             <SplitBar
+              ends
               label="Clientes del período"
               parts={[
                 { key: "new", label: "Nuevos", value: m.customers.new, tone: "accent" },
@@ -87,43 +94,41 @@ export default function Finance() {
               ]}
             />
             <h3 className="adm-subhead">Mejores clientes</h3>
-            {!m.topPlayers.length && <Empty>Sin ventas.</Empty>}
-            <ol className="adm-rank">
-              {m.topPlayers.map((p) => (
-                <li key={p.player}>
-                  <span className="mono">{p.player}</span>
-                  <span className="mono">{p.orders} ped.</span>
-                  <span className="mono">{money(p.spent)}</span>
-                </li>
-              ))}
-            </ol>
+            <TopPlayers players={m.topPlayers} />
           </Card>
-          <Card title="Cómo terminaron los pedidos">
-            {o && o.delivered + o.inProgress + o.failed + o.refunded > 0 && (
-              <p className="adm-big-line">
-                <strong className="mono">{Math.round((o.delivered / (o.delivered + o.inProgress + o.failed + o.refunded)) * 100)} %</strong> entregados
-              </p>
-            )}
+          <Card title="Cómo terminaron los pedidos" sub="Estado de los pedidos pagados del período">
             <SplitBar
               label="Pedidos pagados del período"
               parts={[
                 { key: "ok", label: "Entregados", value: o.delivered, tone: "good" },
-                { key: "wip", label: "En curso o demorados", value: o.inProgress, tone: "accent" },
+                { key: "wip", label: "En curso", value: o.inProgress, tone: "warn" },
                 { key: "bad", label: "Fallidos", value: o.failed, tone: "bad" },
                 { key: "ref", label: "Devueltos", value: o.refunded, tone: "muted" },
               ]}
             />
+            {done > 0 && (
+              <div className="adm-outcome">
+                <strong className="mono">{Math.round((o.delivered / done) * 100)} %</strong>
+                <span>
+                  entregados
+                  <small>
+                    {o.delivered} de {done} pedidos pagados
+                    {o.failed + o.refunded > 0 && ` · ${o.failed} fallidos, ${o.refunded} devueltos`}
+                  </small>
+                </span>
+              </div>
+            )}
           </Card>
         </div>
       )}
       {full && r && (
-        <div className="adm-stats">
-          <Stat label="Costo en JADH" value={money(r.totals.cost)} />
-          <Stat label="Comisión Chytapay" value={money(r.totals.fee)} />
+        <div className="adm-stats adm-stats-2">
+          <Stat label="Costo en JADH del período" value={money(r.totals.cost)} />
+          <Stat label="Comisión Chytapay del período" value={money(r.totals.fee)} />
         </div>
       )}
       {full && r?.totals.incomplete > 0 && (
-        <p className="adm-hint">
+        <p className="adm-fine">
           {r.totals.incomplete} {r.totals.incomplete === 1 ? "pedido no tiene" : "pedidos no tienen"} el costo guardado (por ejemplo, cargados a mano sin costo): la ganancia es aproximada.
         </p>
       )}

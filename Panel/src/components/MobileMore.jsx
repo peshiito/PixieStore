@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import Icon from "./Icon";
 
 /** Celular: botón "Más" en la barra de abajo que abre una hoja con el resto de las secciones. */
-export default function MobileMore({ items }) {
+export default function MobileMore({ items, onLogout }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const sheet = useRef(null);
@@ -38,6 +38,12 @@ export default function MobileMore({ items }) {
                 <span>{n.label}</span>
               </NavLink>
             ))}
+            {onLogout && (
+              <button type="button" className="adm-more-link adm-logout" onClick={onLogout}>
+                <Icon name="logout" size={18} />
+                <span>Salir</span>
+              </button>
+            )}
           </div>
         </div>
       )}

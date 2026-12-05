@@ -1,6 +1,6 @@
+import { hhmm } from "../format";
 import { dateTime } from "../adminApi";
 
-const LABEL = { pedido: "Pedido", pago: "Pago", recarga: "Recarga", equipo: "Equipo" };
 // Las acciones del equipo vienen como claves de la auditoría: se muestran en castellano.
 const ACTION = {
   "order.approve_payment": "aprobó el pago",
@@ -13,20 +13,19 @@ const pretty = (text) =>
   text
     .replace(/: (order\.[a-z_]+)$/, (_, k) => ` ${ACTION[k] ?? k}`)
     .replace(/\((total_payment|partial_payment)\)/, (_, k) => `(${KIND[k]})`);
+const tone = (e) => (/fall|fail|venci/i.test(e.text) ? "bad" : /revisi|demor|parcial|partial/i.test(e.text) ? "warn" : /entreg|complet|a mano/i.test(e.text) ? "ok" : e.kind === "pago" ? "accent" : e.kind === "equipo" ? "warn" : "muted");
 
-/** Línea de tiempo del pedido (de arriba = lo primero, a abajo = lo último). */
+/** Línea de tiempo del pedido: la hora a la izquierda, un punto de color y qué pasó. */
 export default function Timeline({ events }) {
   return (
-    <ol className="adm-timeline">
+    <ol className="adm-timeline2">
       {events.map((e, i) => (
-        <li key={i} className={`kind-${e.kind}`}>
+        <li key={i} className={`t-${tone(e)}`}>
+          <time className="mono" dateTime={e.at} title={dateTime(e.at)}>
+            {hhmm(e.at)}
+          </time>
           <span className="adm-tl-dot" aria-hidden="true" />
-          <div>
-            <p>{pretty(e.text)}</p>
-            <small>
-              {LABEL[e.kind]} · <time dateTime={e.at}>{dateTime(e.at)}</time>
-            </small>
-          </div>
+          <p>{pretty(e.text)}</p>
         </li>
       ))}
     </ol>

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { adminApi, dateTime, money } from "../adminApi";
-import { ActionButton, Card, ErrorLine, PageHead, useLoad } from "../ui";
-import { Banner, NumberField, Segmented, Toggle } from "../kit";
+import { ActionButton, ErrorLine, PageHead, useLoad } from "../ui";
+import { NumberField, Segmented, SettingCard, Switch } from "../kit";
+import Icon from "../components/Icon";
 import { ago } from "../format";
 import { FeesForm, NumberSetting } from "./StoreSettingsForms";
 
 const REASON = { jadh_down: "JADH no responde", chytapay_down: "Chytapay no responde" };
 const patch = (path, body) => adminApi(`/settings/${path}`, { method: "PATCH", body });
 
-/** Cómo funciona la tienda: cargas, mantenimiento, dólar, comisión y aviso de stock. */
+/** Cómo funciona la tienda: mantenimiento, cargas, dólar, comisión y aviso de stock. */
 export default function StoreSettings() {
   const { data: s, error, reload } = useLoad(() => adminApi("/settings"), []);
   const [ask, setAsk] = useState(null); // "fulfillment" | "maintenance": cambio que pide confirmar
@@ -17,90 +18,112 @@ export default function StoreSettings() {
   if (!s) return <ErrorLine error={error} />;
   const auto = s.fulfillment.mode === "AUTO";
   const m = s.maintenance;
+  const done = () => (setAsk(null), reload());
   return (
-    <>
-      <PageHead title="Tienda" sub="Cada cambio queda registrado con tu nombre." />
+    <div className="adm-narrow">
+      <PageHead title="Tienda" sub="Cómo funciona la tienda para los compradores. Cada cambio queda registrado con tu nombre." />
       <ErrorLine error={error} />
 
-      <Card title="Cargas automáticas">
-        <Toggle
-          label="Cargar los pedidos solos con JADH"
-          hint={auto ? "Al pagarse, la recarga sale sola." : "Apagadas: los pedidos pagos esperan en Sin entregar para que los cargues a mano."}
-          checked={auto}
-          onChange={(on) => (on ? patch("fulfillment", { mode: "AUTO" }).then(reload) : setAsk("fulfillment"))}
-        />
-        {ask === "fulfillment" && (
-          <div className="adm-confirm">
-            <p>La tienda sigue vendiendo, pero nada se carga solo hasta que las vuelvas a prender. Los pedidos pagos quedan en Sin entregar con “Ya lo cargué”.</p>
-            <ActionButton label="Apagar cargas automáticas" confirm="Sí, apagarlas" run={() => patch("fulfillment", { mode: "MANUAL" })} onDone={() => (setAsk(null), reload())} />
-            <button className="adm-btn adm-btn-ghost" onClick={() => setAsk(null)}>Cancelar</button>
-          </div>
-        )}
-      </Card>
-
-      <Card title="Mantenimiento">
+      <SettingCard
+        title="Mantenimiento"
+        sub="Cierra la tienda: no se toman pedidos nuevos; lo ya pagado sigue su curso y el seguimiento funciona."
+        control={
+          <span className="adm-setting-ctl">
+            <span className={`adm-store-pill ${m.enabled ? "is-off" : ""}`}>
+              <i aria-hidden="true" />
+              {m.enabled ? `Cerrada ${ago(m.since)}` : "Abierta"}
+            </span>
+            <Switch label="Tienda en mantenimiento" checked={m.enabled || ask === "maintenance"} onChange={(on) => (on ? (setMessage(m.message || ""), setAsk("maintenance")) : ask ? setAsk(null) : patch("maintenance", { enabled: false }).then(reload))} />
+          </span>
+        }
+      >
         {m.enabled && (
-          <Banner tone="warn" title={m.auto ? `Automático: ${REASON[m.reason] ?? "proveedor caído"}` : "Puesto a mano"}>
-            Desde {dateTime(m.since)} ({ago(m.since)}). {m.auto ? "Se apaga solo cuando vuelva a responder." : "La tienda no toma pedidos hasta que lo apagues."}
-          </Banner>
+          <p className="adm-reason tone-warn">
+            <Icon name="alert" size={16} />
+            <span>
+              {m.auto ? `Automático: ${REASON[m.reason] ?? "proveedor caído"}. Se apaga solo cuando vuelva a responder.` : "Puesto a mano: la tienda no toma pedidos hasta que lo apagues."} Desde {dateTime(m.since)}.
+              {m.message && <> Mensaje: “{m.message}”</>}
+            </span>
+          </p>
         )}
-        <Toggle
-          label="Tienda en mantenimiento"
-          hint="No se toman pedidos nuevos; lo ya pagado sigue su curso y el seguimiento funciona."
-          checked={m.enabled}
-          onChange={(on) => (on ? (setMessage(m.message || ""), setAsk("maintenance")) : patch("maintenance", { enabled: false }).then(reload))}
-        />
         {ask === "maintenance" && (
-          <div className="adm-confirm">
+          <div className="adm-confirm2">
             <label className="adm-field">
               <span>Mensaje para los compradores (opcional)</span>
-              <input value={message} maxLength={160} onChange={(e) => setMessage(e.target.value)} placeholder="Ej: Volvemos a las 20 h…" autoComplete="off" />
+              <textarea rows={2} value={message} maxLength={160} onChange={(e) => setMessage(e.target.value)} placeholder="Ej: Volvemos a las 20 h…" autoComplete="off" />
             </label>
-            <ActionButton label="Poner en mantenimiento" confirm="Sí, cerrar la tienda" run={() => patch("maintenance", { enabled: true, message: message.trim() || null })} onDone={() => (setAsk(null), reload())} />
-            <button className="adm-btn adm-btn-ghost" onClick={() => setAsk(null)}>Cancelar</button>
+            <div className="adm-actions adm-actions-end">
+              <button className="adm-btn adm-btn-ghost" onClick={() => setAsk(null)}>Cancelar</button>
+              <ActionButton label="Cerrar la tienda" confirm="Sí, cerrarla" run={() => patch("maintenance", { enabled: true, message: message.trim() || null })} onDone={done} />
+            </div>
           </div>
         )}
-        <NumberSetting
-          label="Si JADH o Chytapay no responden, esperar"
-          suffix="min"
-          value={s.watch.downMinutes}
-          hint="Después la tienda pasa sola a mantenimiento (1 a 10 minutos)."
-          save={(n) => patch("watch", { downMinutes: n })}
-          onDone={reload}
-        />
-      </Card>
+      </SettingCard>
 
-      <Card title="Dólar">
-        <p className="adm-hint">Para pasar a pesos lo que cobra JADH y calcular la ganancia. Cada recarga guarda el dólar del momento.</p>
-        <Segmented
-          label="De dónde sale el dólar"
-          value={s.usdRate.mode}
-          options={[{ value: "auto", label: "Automático" }, { value: "manual", label: "Manual" }]}
-          onChange={(mode) => (mode === "auto" || s.usdRate.manual ? patch("usd-rate", { mode }).then(reload) : setManualRate(""))}
-        />
-        <p className="adm-hint">
-          Automático (USDT en Binance P2P): {s.usdRate.auto ? <><strong className="mono">{money(s.usdRate.auto.value)}</strong> · {s.usdRate.auto.source} · {ago(s.usdRate.auto.at)}</> : "todavía sin datos"}
+      <SettingCard
+        title="Cargas automáticas"
+        sub={auto ? "Al pagarse un pedido, la recarga sale sola con JADH." : "Apagadas: los pedidos pagos esperan en Sin entregar para que los cargues a mano."}
+        control={<Switch label="Cargar los pedidos solos con JADH" checked={auto && ask !== "fulfillment"} onChange={(on) => (on ? (ask ? setAsk(null) : patch("fulfillment", { mode: "AUTO" }).then(reload)) : setAsk("fulfillment"))} />}
+      >
+        {ask === "fulfillment" && (
+          <div className="adm-confirm2">
+            <p>La tienda sigue vendiendo, pero nada se carga solo hasta que las vuelvas a prender. Los pedidos pagos quedan en Sin entregar con “Ya lo cargué”.</p>
+            <div className="adm-actions adm-actions-end">
+              <button className="adm-btn adm-btn-ghost" onClick={() => setAsk(null)}>Cancelar</button>
+              <ActionButton label="Apagar cargas automáticas" confirm="Sí, apagarlas" run={() => patch("fulfillment", { mode: "MANUAL" })} onDone={done} />
+            </div>
+          </div>
+        )}
+      </SettingCard>
+
+      <SettingCard
+        title="Si JADH o Chytapay no responden"
+        sub="La tienda pasa sola a mantenimiento y vuelve sola cuando responden (1 a 10 minutos)."
+        control={<NumberSetting label="Minutos de espera" before="Esperar" after="min" value={s.watch.downMinutes} save={(n) => patch("watch", { downMinutes: n })} onDone={reload} />}
+      />
+
+      <SettingCard
+        title="Dólar"
+        sub="Para pasar a pesos lo que cobra JADH y calcular la ganancia. Cada recarga guarda el dólar del momento."
+        control={
+          <Segmented
+            label="De dónde sale el dólar"
+            value={s.usdRate.mode}
+            options={[{ value: "auto", label: "Automático" }, { value: "manual", label: "Manual" }]}
+            onChange={(mode) => (mode === "auto" || s.usdRate.manual ? patch("usd-rate", { mode }).then(reload) : setManualRate(""))}
+          />
+        }
+      >
+        <p className="adm-rate">
+          <Icon name="refresh" size={14} />
+          {s.usdRate.auto ? (
+            <>
+              <strong className="mono">{money(s.usdRate.auto.value)}</strong> · USDT en {s.usdRate.auto.source} · {ago(s.usdRate.auto.at)}
+            </>
+          ) : (
+            "Automático: todavía sin datos"
+          )}
         </p>
         <form className="adm-inline-form" onSubmit={(e) => (e.preventDefault(), manualRate && patch("usd-rate", { mode: "manual", manual: Number(manualRate) }).then(reload))}>
           <NumberField label="Manual: a cuánto compraste" prefix="$" decimals value={manualRate || (s.usdRate.manual ?? "")} onChange={setManualRate} name="manualRate" />
           <button className="adm-btn adm-btn-primary" disabled={!manualRate}>Usar este valor</button>
         </form>
-      </Card>
+      </SettingCard>
 
-      <Card title="Comisión de Chytapay">
+      <SettingCard title="Comisión de Chytapay" sub="Lo que cobra Chytapay por cada pago, para calcular la ganancia real.">
         <FeesForm fees={s.fees} save={(body) => patch("fees", body)} onDone={reload} />
-      </Card>
+      </SettingCard>
 
-      <Card title="Aviso de stock bajo">
+      <SettingCard title="Aviso de stock bajo" sub="Un aviso en el Inicio cuando el saldo de JADH alcanza para poco. 0 = sin aviso.">
         <NumberSetting
-          label="Avisarme cuando el saldo cubra menos de"
-          suffix="recargas"
+          label="Recargas mínimas"
+          before="Avisarme cuando el saldo alcance para menos de"
+          after="recargas del más vendido"
           value={s.stock.lowStockRecharges}
-          hint="Del paquete más vendido (últimos 30 días). 0 = sin aviso."
           save={(n) => patch("stock", { lowStockRecharges: n })}
           onDone={reload}
         />
-      </Card>
-    </>
+      </SettingCard>
+    </div>
   );
 }

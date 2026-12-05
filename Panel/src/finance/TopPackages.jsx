@@ -1,28 +1,28 @@
 import { money } from "../adminApi";
+import Icon from "../components/Icon";
 import { Delta } from "./metrics";
 import { delta } from "./calc";
 
-/** Más vendidos: barras horizontales (unidades), su parte del total y la flecha contra el período anterior. */
+/** Más vendidos: nombre, unidades, parte del total y flecha contra el período anterior; barra fina debajo. */
 export default function TopPackages({ packages }) {
-  if (!packages.length) return <p className="adm-empty">Todavía no hay ventas en este período.</p>;
+  if (!packages.length) return <p className="adm-empty-box">Todavía no hay ventas en este período.</p>;
   const max = Math.max(...packages.map((p) => p.units), 1);
   return (
-    <ol className="adm-bars">
-      {packages.map((p, i) => (
-        <li key={p.id} className={i === 0 ? "is-top" : ""}>
-          <img src="/diamantes.webp" alt="" width="28" height="28" loading="lazy" />
-          <span className="adm-bars-name">
-            <strong className="mono">{Number(p.id).toLocaleString("es-AR")} 💎</strong>
-            <small>{money(p.revenue)}</small>
+    <ol className="adm-top">
+      {packages.map((p) => (
+        <li key={p.id} title={`${money(p.revenue)} vendidos`}>
+          <span className="adm-top-name">
+            <Icon name="gem" size={15} />
+            {Number(p.id).toLocaleString("es-AR")} diamantes
           </span>
-          <span className="adm-bars-track" aria-hidden="true">
+          <span className="adm-top-val">
+            <span className="mono">{p.units} u.</span>
+            <strong className="mono">{Math.round(p.share)} %</strong>
+            <Delta delta={delta(p.units, p.prevUnits)} />
+          </span>
+          <span className="adm-top-track" aria-hidden="true">
             <span style={{ "--w": `${(p.units / max) * 100}%` }} />
           </span>
-          <span className="adm-bars-val">
-            <strong className="mono">{p.units} u.</strong>
-            <small className="mono">{String(p.share).replace(".", ",")} %</small>
-          </span>
-          <Delta delta={delta(p.units, p.prevUnits)} />
         </li>
       ))}
     </ol>

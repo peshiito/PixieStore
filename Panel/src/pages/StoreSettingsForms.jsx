@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { money } from "../adminApi";
 import { ErrorLine } from "../ui";
 import { NumberField } from "../kit";
 
-/** Un número con su botón Guardar (aparece solo si cambió). */
-export function NumberSetting({ label, value, suffix, hint, save, onDone }) {
+/** Un número dentro de una frase ("Esperar [3] minutos…"), con Guardar que aparece solo si cambió. */
+export function NumberSetting({ before, after, label, value, save, onDone }) {
+  const id = useId();
   const [v, setV] = useState(String(value));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,9 +24,12 @@ export function NumberSetting({ label, value, suffix, hint, save, onDone }) {
     }
   };
   return (
-    <form className="adm-inline-form" onSubmit={submit}>
-      <NumberField label={label} suffix={suffix} value={v} onChange={setV} hint={hint} />
-      {changed && <button className="adm-btn adm-btn-primary" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>}
+    <form className="adm-sentence" onSubmit={submit}>
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <span>{before}</span>
+      <input id={id} className="adm-num-inline mono" inputMode="numeric" autoComplete="off" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ""))} />
+      <span>{after}</span>
+      {changed && <button className="adm-btn adm-btn-primary adm-btn-sm" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>}
       <ErrorLine error={error} />
     </form>
   );
@@ -40,7 +44,7 @@ export function FeesForm({ fees, save, onDone }) {
   const changed = Number(pct) !== fees.chytapayPercent || Number(fixed) !== fees.chytapayFixedArs;
   return (
     <form
-      className="adm-inline-form"
+      className="adm-fees"
       onSubmit={async (e) => {
         e.preventDefault();
         setError("");
@@ -54,7 +58,7 @@ export function FeesForm({ fees, save, onDone }) {
     >
       <NumberField label="Porcentaje" suffix="%" decimals value={pct} onChange={setPct} name="feePercent" />
       <NumberField label="Monto fijo por cobro" prefix="$" value={fixed} onChange={setFixed} name="feeFixed" />
-      <p className="adm-hint">En una venta de $10.000 la comisión es {money(example)}. Se guarda en cada pedido al pagarse.</p>
+      <p className="adm-fine-plain">En una venta de $10.000 la comisión es <strong className="mono">{money(example)}</strong>. Se guarda en cada pedido al pagarse.</p>
       {changed && <button className="adm-btn adm-btn-primary">Guardar comisión</button>}
       <ErrorLine error={error} />
     </form>

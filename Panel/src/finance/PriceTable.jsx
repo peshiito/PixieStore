@@ -53,7 +53,7 @@ export default function PriceTable() {
             {data?.rows.map((r) => (
               <tr key={r.id} className={r.stock.onSale ? "" : "is-off"}>
                 <th scope="row" className="mono">
-                  {r.diamonds} 💎
+                  {r.diamonds.toLocaleString("es-AR")} <span className="adm-unit">diamantes</span>
                 </th>
                 <td data-label="Costo" className="mono">
                   {r.costArs === null ? "—" : money(r.costArs)}

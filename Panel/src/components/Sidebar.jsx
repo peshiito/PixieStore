@@ -1,0 +1,67 @@
+import { NavLink } from "react-router-dom";
+import Icon from "./Icon";
+import MobileMore from "./MobileMore";
+import { adminApi } from "../adminApi";
+
+// Secciones del panel: cada una se muestra solo si el usuario tiene el permiso. `main`: va fija en
+// la barra de abajo del celular (el resto entra en "Más").
+export const NAV = [
+  { to: "/", label: "Inicio", icon: "home", end: true, main: true },
+  { to: "/sin-entregar", label: "Sin entregar", icon: "clock", perm: "orders.view", main: true, count: true },
+  { to: "/pedidos", label: "Pedidos", icon: "receipt", perm: "orders.view", main: true },
+  { to: "/finanzas", label: "Finanzas", icon: "chart", perm: ["finance.view", "metrics.view"], main: true },
+  { to: "/tienda", label: "Tienda", icon: "store", perm: "store.manage" },
+  { to: "/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
+  { to: "/resenas", label: "Reseñas", icon: "star", perm: "reviews.manage" },
+  { to: "/arrepentimientos", label: "Arrepentimientos", icon: "undo", perm: "revocations.manage" },
+  { to: "/equipo", label: "Equipo", icon: "users", owner: true },
+];
+
+const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
+
+/** Barra lateral (compu) y barra de abajo (celular). Una sola, igual en todas las pantallas. */
+export default function Sidebar({ me, pending }) {
+  const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || [n.perm].flat().some((p) => me.permissions.includes(p)));
+  const items = NAV.filter(can);
+  const logout = async () => {
+    await adminApi("/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
+    me.logout();
+  };
+  return (
+    <nav className="adm-nav" aria-label="Panel">
+      <div className="adm-brand">
+        <img src="/logo-pixie-eze-sm.webp" alt="" width="40" height="29" />
+        <span>Pixie y Eze</span>
+      </div>
+      {items.map((n) => (
+        <NavLink key={n.to} to={n.to} end={n.end} className={`adm-navlink ${n.main ? "" : "is-more"}`}>
+          <Icon name={n.icon} size={18} />
+          <span>{n.label}</span>
+          {n.count && pending > 0 && (
+            <em className="adm-navcount" aria-label={`${pending} sin entregar`}>
+              {pending}
+            </em>
+          )}
+        </NavLink>
+      ))}
+      <MobileMore items={[...items.filter((n) => !n.main), { to: "/cuenta", label: "Tu cuenta", icon: "user" }]} onLogout={logout} />
+      <div className="adm-who">
+        <p className="adm-person">
+          <span className="adm-avatar" aria-hidden="true">{initial(me.name)}</span>
+          <span>
+            <strong>{me.name}</strong>
+            <small>{me.role === "OWNER" ? "Dueño" : "Ayudante"}</small>
+          </span>
+        </p>
+        <NavLink to="/cuenta" className="adm-navlink">
+          <Icon name="userCog" size={18} />
+          <span>Tu cuenta</span>
+        </NavLink>
+        <button type="button" className="adm-navlink adm-logout" onClick={logout}>
+          <Icon name="logout" size={18} />
+          <span>Salir</span>
+        </button>
+      </div>
+    </nav>
+  );
+}

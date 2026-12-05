@@ -37,11 +37,11 @@ export const dateTime = (iso) =>
 
 /** Estados del pedido con su etiqueta y tono (el color solo comunica estado). */
 export const STATUS = {
-  PAGO: { label: "Esperando pago", tone: "muted" },
-  PENDIENTE: { label: "Cargando", tone: "info" },
-  ENTREGADO: { label: "Entregado", tone: "ok" },
-  REVISION: { label: "Pago en revisión", tone: "warn" },
-  DEMORADO: { label: "Demorado", tone: "warn" },
-  FALLIDO: { label: "Fallido", tone: "bad" },
-  VENCIDO: { label: "Vencido", tone: "muted" },
+  PAGO: { label: "Esperando pago", tone: "muted", icon: "clock" },
+  PENDIENTE: { label: "Cargando", tone: "info", icon: "refresh" },
+  ENTREGADO: { label: "Entregado", tone: "ok", icon: "checkCircle" },
+  REVISION: { label: "Pago en revisión", tone: "warn", icon: "alert" },
+  DEMORADO: { label: "Demorado", tone: "warn", icon: "hourglass" },
+  FALLIDO: { label: "Fallido", tone: "bad", icon: "xCircle" },
+  VENCIDO: { label: "Vencido", tone: "muted", icon: "ban" },
 };

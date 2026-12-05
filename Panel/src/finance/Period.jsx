@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { arToday } from "../format";
 
 const lastMonth = () => {
@@ -17,26 +18,50 @@ export const PRESETS = [
   { key: "pasado", label: "Mes pasado", range: lastMonth },
 ];
 
-/** Período del informe: atajos + desde/hasta. El valor vive en la URL (se puede compartir el link). */
+/** Período del informe: atajos en una sola barra + "Personalizado" con desde/hasta. Vive en la URL. */
 export default function Period({ from, to, onChange }) {
+  const active = PRESETS.find((p) => {
+    const r = p.range();
+    return r.from === from && r.to === to;
+  });
+  const [custom, setCustom] = useState(!active);
+  const showDates = custom || !active;
   return (
-    <div className="adm-period" role="group" aria-label="Período">
-      {PRESETS.map((p) => {
-        const r = p.range();
-        return (
-          <button key={p.key} type="button" className={`adm-chip ${r.from === from && r.to === to ? "on" : ""}`} onClick={() => onChange(r)}>
-            {p.label}
-          </button>
-        );
-      })}
-      <label className="adm-date">
-        <span>Desde</span>
-        <input type="date" value={from} max={to} onChange={(e) => e.target.value && onChange({ from: e.target.value, to })} />
-      </label>
-      <label className="adm-date">
-        <span>Hasta</span>
-        <input type="date" value={to} min={from} onChange={(e) => e.target.value && onChange({ from, to: e.target.value })} />
-      </label>
+    <div className="adm-period2">
+      <div className="adm-seg" role="group" aria-label="Período">
+        {PRESETS.map((p) => {
+          const on = !custom && active?.key === p.key;
+          return (
+            <button
+              key={p.key}
+              type="button"
+              className={on ? "on" : ""}
+              aria-pressed={on}
+              onClick={() => {
+                setCustom(false);
+                onChange(p.range());
+              }}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+        <button type="button" className={showDates ? "on" : ""} aria-pressed={showDates} onClick={() => setCustom(true)}>
+          Personalizado
+        </button>
+      </div>
+      {showDates && (
+        <div className="adm-period-dates">
+          <label className="adm-date-inline">
+            <span>Desde</span>
+            <input type="date" value={from} max={to} onChange={(e) => e.target.value && onChange({ from: e.target.value, to })} />
+          </label>
+          <label className="adm-date-inline">
+            <span>Hasta</span>
+            <input type="date" value={to} min={from} onChange={(e) => e.target.value && onChange({ from, to: e.target.value })} />
+          </label>
+        </div>
+      )}
     </div>
   );
 }
