@@ -4,6 +4,7 @@ import { STATUS, adminApi, dateTime, money } from "../adminApi";
 import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
 import Icon from "../components/Icon";
 import { arToday } from "../format";
+import Highlight from "../motion/Highlight";
 
 // Períodos rápidos del historial (días de Argentina).
 const PERIODS = [
@@ -48,7 +49,8 @@ export default function Orders() {
               const on = p.from ? from === p.from() && to === arToday() : !from && !to;
               return (
                 <button key={p.key || "all"} type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => set(p.from ? { from: p.from(), to: arToday() } : { from: "", to: "" })}>
-                  {p.label}
+                  {on && <Highlight id="orders-period-hl" className="adm-seg-hl" />}
+                  <span>{p.label}</span>
                 </button>
               );
             })}

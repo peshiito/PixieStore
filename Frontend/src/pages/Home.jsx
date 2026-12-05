@@ -10,6 +10,7 @@ import { REVIEWS, fmtAmount, money } from "../data/catalog";
 import { useStore } from "../state/store";
 import { api } from "../lib/api";
 import { FAQ } from "../data/faq";
+import SlidingNumber from "../motion/SlidingNumber";
 import { BUSINESS } from "../data/business";
 import "./Home.css";
 
@@ -131,7 +132,13 @@ function Packs() {
                   )
                 ) : (
                   <button className="pack-add" onClick={() => add(p.id)} aria-label={`Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}>
-                    {q > 0 ? <span className="pack-q">{q}</span> : <Icon name="plus" size={20} stroke={2.6} />}
+                    {q > 0 ? (
+                      <span className="pack-q">
+                        <SlidingNumber value={q} />
+                      </span>
+                    ) : (
+                      <Icon name="plus" size={20} stroke={2.6} />
+                    )}
                   </button>
                 )}
               </li>

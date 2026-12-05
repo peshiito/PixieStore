@@ -1,22 +1,23 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
 import { CartBar, CartSheet } from "./components/Cart";
 import { Notifications, useNetworkNotice } from "./lib/notify";
+import MotionRoot from "./motion/MotionRoot";
+import PageTransition from "./motion/PageTransition";
+import { installRipple } from "./motion/ripple";
 import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
+/** Enlaces con # a otra página. Sin #, la vuelta arriba la hace la transición al terminar de salir. */
 function ScrollTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo(0, 0);
-      return;
-    }
+    if (!hash) return;
     // enlaces con # a otra página (p. ej. /ayuda#id): esperar a que se dibuje y bajar a esa sección
     const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(id);
@@ -25,19 +26,23 @@ function ScrollTop() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const toTop = useCallback(() => !window.location.hash && window.scrollTo(0, 0), []);
   const maintenance = useStoreStatus();
   useNetworkNotice();
+  useEffect(installRipple, []);
   return (
-    <>
+    <MotionRoot>
       <OceanCanvas />
       <a className="sr-only" href="#paquetes">
         Ir a los paquetes
       </a>
       <Navbar />
       <ScrollTop />
+      <PageTransition pageKey={pathname} lift={pathname === "/" ? 0 : 8} onExitComplete={toTop}>
       <ErrorBoundary key={pathname}>
-      <Routes>
+      <Routes location={location}>
         <Route path="/" element={maintenance.on ? <Maintenance message={maintenance.message} /> : <Home />} />
         <Route path="/pago/:code" element={<Pay />} />
         <Route path="/pedido/:code" element={<Status />} />
@@ -60,9 +65,10 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </ErrorBoundary>
+      </PageTransition>
       <CartBar />
       <CartSheet />
       <Notifications />
-    </>
+    </MotionRoot>
   );
 }

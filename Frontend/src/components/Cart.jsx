@@ -1,15 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+
+// El marco con React Spring + use-gesture se baja recién al abrir el carrito.
+const SheetFrame = lazy(() => import("./SheetFrame"));
+export const preloadSheet = () => import("./SheetFrame");
 import Jelly from "./Jelly";
 import { api } from "../lib/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MAX_QTY, useStore } from "../state/store";
 import { fmtAmount, money } from "../data/catalog";
 import Icon from "./Icon";
+import SlidingNumber from "../motion/SlidingNumber";
+import { AnimatePresence, m } from "motion/react";
+import { EASE_OUT } from "../motion/ease";
 import "./Cart.css";
 
 export function CartBar() {
   const { count, total, setCartOpen, cartOpen, soldOut } = useStore();
   const { pathname } = useLocation();
+  // Con algo en el carrito, bajar ya el marco animado para que abra sin espera.
+  useEffect(() => {
+    if (count) preloadSheet();
+  }, [count]);
   if (!count || cartOpen || pathname !== "/") return null;
   return (
     <div className="cartbar-wrap">
@@ -26,7 +37,9 @@ export function CartBar() {
               </>
             )}
           </small>
-          <strong>{money(total)}</strong>
+          <strong>
+            <SlidingNumber value={total} format={money} />
+          </strong>
         </span>
         <span className="cartbar-go">
           Ver carrito <Icon name="arrow" size={17} />
@@ -54,6 +67,7 @@ export function CartSheet() {
   // Verificación del ID con el proveedor: idle | checking | valid | invalid | unverifiable | unavailable
   const [player, setPlayer] = useState({ status: "idle", name: null });
   const sheetRef = useRef(null);
+  const closeRef = useRef(null); // cierre animado (lo pone SheetFrame)
   const nav = useNavigate();
 
   useEffect(() => {
@@ -65,7 +79,7 @@ export function CartSheet() {
     const prev = document.activeElement;
     document.body.style.overflow = "hidden";
     sheetRef.current?.focus();
-    const onKey = (e) => e.key === "Escape" && setCartOpen(false);
+    const onKey = (e) => e.key === "Escape" && (closeRef.current ? closeRef.current() : setCartOpen(false));
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
@@ -153,22 +167,18 @@ export function CartSheet() {
   };
 
   return (
-    <div className="sheet-layer" role="presentation">
-      <button className="sheet-scrim" aria-label="Cerrar carrito" onClick={() => setCartOpen(false)} />
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cart-title"
-        tabIndex={-1}
-        ref={sheetRef}
-      >
-        <div className="sheet-grab" aria-hidden="true" />
-        <div className="sheet-head">
-          <h2 id="cart-title">Tu carrito</h2>
-          <button className="round-btn" onClick={() => setCartOpen(false)} aria-label="Cerrar">
-            <Icon name="x" size={18} />
-          </button>
+    <Suspense fallback={null}>
+    <SheetFrame sheetRef={sheetRef} closeRef={closeRef} onClosed={() => setCartOpen(false)}>
+      {({ close, bind }) => (
+      <>
+        <div className="sheet-drag" {...bind()}>
+          <div className="sheet-grab" aria-hidden="true" />
+          <div className="sheet-head">
+            <h2 id="cart-title">Tu carrito</h2>
+            <button className="round-btn" onClick={() => close()} aria-label="Cerrar">
+              <Icon name="x" size={18} />
+            </button>
+          </div>
         </div>
 
         {items.length === 0 ? (
@@ -184,8 +194,17 @@ export function CartSheet() {
         ) : (
           <form className="sheet-form" onSubmit={submit} noValidate>
             <ul className="sheet-items">
+              <AnimatePresence initial={false}>
               {items.map((i) => (
-                <li key={i.id} className={`sheet-item ${i.available === false ? "is-out" : ""}`}>
+                <m.li
+                  key={i.id}
+                  layout
+                  className={`sheet-item ${i.available === false ? "is-out" : ""}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: -24, transition: { duration: 0.16 } }}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                >
                   <img className="sheet-thumb" src="/diamantes.webp" alt="" width="52" height="52" decoding="async" />
                   <span className="sheet-item-txt">
                     <strong>{fmtAmount(i.amount)} diamantes</strong>
@@ -200,14 +219,17 @@ export function CartSheet() {
                     <button type="button" onClick={() => remove(i.id)} aria-label={`Quitar uno de ${fmtAmount(i.amount)}`}>
                       <Icon name="minus" size={16} />
                     </button>
-                    <span aria-live="polite">{i.qty}</span>
+                    <span aria-live="polite">
+                      <SlidingNumber value={i.qty} />
+                    </span>
                     <button type="button" onClick={() => add(i.id)} disabled={i.qty >= MAX_QTY} aria-label={i.qty >= MAX_QTY ? `Máximo ${MAX_QTY} de ${fmtAmount(i.amount)} por pedido` : `Sumar uno de ${fmtAmount(i.amount)}`}>
                       <Icon name="plus" size={16} />
                     </button>
                   </span>
                   )}
-                </li>
+                </m.li>
               ))}
+              </AnimatePresence>
             </ul>
 
             <div className="sheet-who">
@@ -293,15 +315,23 @@ export function CartSheet() {
               )}
             </div>
             <button className="btn btn-dark sheet-pay" type="submit" disabled={sending || soldOut.length > 0} aria-busy={sending}>
-              <Icon name={sending ? "loader" : "lock"} size={17} /> {sending ? "Creando tu pedido…" : `Pagar ${money(total)}`}
+              <Icon name={sending ? "loader" : "lock"} size={17} /> {sending ? (
+                "Creando tu pedido…"
+              ) : (
+                <>
+                  Pagar <SlidingNumber value={total} format={money} />
+                </>
+              )}
             </button>
             <p className="sheet-safe">
               <Icon name="shield" size={14} /> Pago seguro con Chytapay
             </p>
           </form>
         )}
-      </div>
-    </div>
+      </>
+      )}
+    </SheetFrame>
+    </Suspense>
   );
 }
 

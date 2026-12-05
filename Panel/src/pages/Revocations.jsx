@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { ITEM } from "../motion/list";
 import { Link } from "react-router-dom";
 import { adminApi, dateTime } from "../adminApi";
 import { ActionButton, Badge, EmptyBox, ErrorLine, PageHead, Tabs, useLoad } from "../ui";
@@ -40,8 +42,9 @@ export default function Revocations() {
       <ErrorLine error={error} />
       {data && !data.length && <EmptyBox title={handled ? "Todavía no resolviste ninguno" : "No hay arrepentimientos pendientes"} />}
       <ul className="adm-stack">
+        <AnimatePresence initial={false} mode="popLayout">
         {data?.map((r) => (
-          <li key={r.id} className="adm-card adm-revo">
+          <m.li {...ITEM} key={r.id} className="adm-card adm-revo">
             <header className="adm-revo-head">
               <strong className="mono">{r.code}</strong>
               {r.orderStatus ? <Badge status={r.orderStatus} /> : <Badge tone="bad" icon="xCircle">Pedido inexistente</Badge>}
@@ -79,8 +82,9 @@ export default function Revocations() {
                 <ActionButton label="Marcar resuelto" confirm="Sí, ya lo hablé" run={() => adminApi(`/revocations/${r.id}/handled`, { method: "POST", body: {} })} done="Arrepentimiento resuelto" onDone={reload} />
               </div>
             )}
-          </li>
+          </m.li>
         ))}
+        </AnimatePresence>
       </ul>
     </>
   );

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { adminApi } from "./adminApi";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -16,6 +16,9 @@ import StoreSettings from "./pages/StoreSettings";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import { Notifications, notify } from "./lib/notify";
+import MotionRoot from "./motion/MotionRoot";
+import PageTransition from "./motion/PageTransition";
+import { preloadAnime } from "./motion/anime";
 import "./admin.css";
 import "./admin-finance.css";
 import "./admin-metrics.css";
@@ -55,12 +58,17 @@ function usePendingCount(enabled) {
 
 export default function AdminApp() {
   const [me, setMe] = useState(undefined); // undefined = cargando, null = sin sesión
+  const location = useLocation();
   const pending = usePendingCount(Boolean(me?.permissions?.includes("orders.view")));
   const load = useCallback(() => adminApi("/auth/me").then(setMe).catch(() => setMe(null)), []);
   useEffect(() => {
     document.title = "Panel · Pixie y Eze";
     load();
   }, [load]);
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 300));
+    idle(() => preloadAnime());
+  }, []);
   useEffect(() => {
     const expired = () => {
       notify.info("Tu sesión venció. Entrá de nuevo.", { id: "expired" });
@@ -74,17 +82,21 @@ export default function AdminApp() {
   if (me === null)
     return (
       <>
-        <Login onDone={load} />
+        <MotionRoot>
+          <Login onDone={load} />
+        </MotionRoot>
         <Notifications />
       </>
     );
   return (
+    <MotionRoot>
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
       <div className="adm adm-shell">
         <Sidebar me={{ ...me, logout: () => setMe(null) }} pending={pending} />
         <main className="adm-main">
           <TopBar />
-          <Routes>
+          <PageTransition pageKey={location.pathname} onExitComplete={() => window.scrollTo(0, 0)}>
+          <Routes location={location}>
             <Route index element={<Dashboard />} />
             <Route path="sin-entregar" element={<Pending />} />
             <Route path="pedidos" element={<Orders />} />
@@ -98,9 +110,11 @@ export default function AdminApp() {
             <Route path="cuenta" element={<Account />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </PageTransition>
         </main>
         <Notifications />
       </div>
     </MeContext.Provider>
+    </MotionRoot>
   );
 }

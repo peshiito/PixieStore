@@ -8,6 +8,7 @@ import Alerts from "../dashboard/Alerts";
 import ToAttend from "../dashboard/ToAttend";
 import WeekBars from "../dashboard/WeekBars";
 import LatestOrders from "../dashboard/LatestOrders";
+import CountUp from "../motion/CountUp";
 
 const none = () => Promise.resolve(null);
 
@@ -38,25 +39,32 @@ export default function Dashboard() {
         <div className="adm-stats">
           <div className="adm-stat">
             <span>Vendido hoy</span>
-            <strong className="mono">{money(data.salesToday)}</strong>
+            <strong className="mono">
+              <CountUp>{money(data.salesToday)}</CountUp>
+            </strong>
             {today && <Delta delta={today.totals.revenue.delta} vs="que ayer" />}
           </div>
           <div className="adm-stat">
             <span>Pedidos hoy</span>
-            <strong className="mono">{data.ordersToday}</strong>
+            <strong className="mono">
+              <CountUp>{data.ordersToday}</CountUp>
+            </strong>
             {today && <Delta delta={today.totals.orders.delta} vs="que ayer" />}
           </div>
           {profit && (
             <div className="adm-stat">
               <span>Ganancia hoy</span>
-              <strong className={`mono ${profit.value < 0 ? "is-neg" : ""}`}>{money(profit.value)}</strong>
+              <strong className={`mono ${profit.value < 0 ? "is-neg" : ""}`}><CountUp>{money(profit.value)}</CountUp>
+              </strong>
               <Delta delta={profit.delta} vs="que ayer" />
             </div>
           )}
           {provider && (
             <div className={`adm-stat ${provider.low ? "is-bad" : ""}`}>
               <span>Saldo en JADH</span>
-              <strong className="mono">{usd(provider.balance)}</strong>
+              <strong className="mono">
+                <CountUp>{usd(provider.balance)}</CountUp>
+              </strong>
               <small>
                 {provider.coversCheapest !== null ? `alcanza para ${provider.coversCheapest} recargas` : `libre ${usd(provider.free)}`}
                 {provider.api.status !== "ok" && " · API con problemas"}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { fmtAmount, money } from "../data/catalog";
 import { api, shortDate } from "../lib/api";
@@ -7,6 +7,8 @@ import { Seaweed } from "../components/Seaweed";
 import Jelly from "../components/Jelly";
 import { OrderIssue, OrderMissing, PayProblem, ServerError } from "./Errors";
 import { notify } from "../lib/notify";
+import { celebrate, markDone, staggerIn } from "../motion/anime";
+import { reducedMotion } from "../motion/ease";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -126,6 +128,18 @@ const ORDER = ["pago", "pendiente", "entregado"];
 export function Status() {
   const result = useOrder({ poll: true });
   const [copied, setCopied] = useState(false);
+  const listRef = useRef(null);
+  const doneRef = useRef(null); // cuántos pasos estaban hechos la vez anterior
+  const st = result.order?.status;
+  const doneCount = st ? (st === "entregado" ? STEPS.length : Math.max(0, ORDER.indexOf(st))) : null;
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || doneCount === null) return;
+    const steps = list.querySelectorAll(".step");
+    if (doneRef.current === null) staggerIn(steps);
+    else for (let i = doneRef.current; i < doneCount; i++) markDone(steps[i]);
+    doneRef.current = doneCount;
+  }, [doneCount]);
   const fallback = orderFallback(result);
   if (fallback) return fallback;
   const { order } = result;
@@ -153,7 +167,7 @@ export function Status() {
         </button>
       </p>
       <div className="flow-card timeline-card">
-        <ol className="timeline">
+        <ol className="timeline" ref={listRef}>
           {STEPS.map((s, i) => {
             const state = i < idx ? "done" : i === idx ? (status === "entregado" ? "done" : "now") : "todo";
             return (
@@ -204,13 +218,29 @@ export function Delivered() {
   const result = useOrder();
   const fallback = orderFallback(result);
   if (fallback) return fallback;
-  const { order } = result;
+  return <DeliveredView order={result.order} />;
+}
+
+const GEMS = Array.from({ length: 8 }, (_, i) => i);
+
+function DeliveredView({ order }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    celebrate(ref.current);
+  }, []);
   return (
-    <main className="flow container delivered">
+    <main className={`flow container delivered ${reducedMotion() ? "" : "is-anim"}`} ref={ref}>
       <div className="art-free">
         <span className="art-glow" aria-hidden="true" />
         <img className="art-echo" src="/personaje.webp" alt="" aria-hidden="true" width="1000" height="1007" />
         <img src="/personaje.webp" alt="El personaje de Pixie y Eze" width="1000" height="1007" />
+        <span className="burst" aria-hidden="true">
+          {GEMS.map((i) => (
+            <span key={i} className="burst-gem">
+              <Icon name="gem" size={18} />
+            </span>
+          ))}
+        </span>
         <span className="art-badge">
           <Icon name="check" size={14} stroke={3} /> Pedido entregado
         </span>

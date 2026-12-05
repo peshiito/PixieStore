@@ -1,5 +1,6 @@
 // Piezas de las métricas: variación contra el período anterior y línea chiquita.
 import Icon from "../components/Icon";
+import CountUp from "../motion/CountUp";
 
 const pct = (n) => `${Math.abs(n).toLocaleString("es-AR", { maximumFractionDigits: 1 })}`;
 
@@ -46,7 +47,9 @@ export function TrendStat({ label, value, delta, unit, spark, tone, note }) {
   return (
     <div className={`adm-stat adm-tstat ${tone ? `is-${tone}` : ""}`}>
       <span>{label}</span>
-      <strong className="mono">{value}</strong>
+      <strong className="mono">
+        <CountUp>{value}</CountUp>
+      </strong>
       <div className="adm-tstat-foot">
         <span className="adm-tstat-meta">
           <Delta delta={delta} unit={unit} vs={delta === null || delta === undefined ? undefined : "vs período anterior"} />

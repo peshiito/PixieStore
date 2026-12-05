@@ -243,3 +243,23 @@ p {
   z-index: -1;
   display: block;
 }
+
+/* Números que ruedan (motion/SlidingNumber) */
+.sn {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.sn-slot {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+}
+.sn-digit {
+  display: inline-block;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+}

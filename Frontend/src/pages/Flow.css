@@ -518,3 +518,31 @@
 .code-row-gap {
   margin-bottom: 44px;
 }
+
+/* Festejo de entregado (motion/anime.js → celebrate). Si anime.js no llegara a cargar, todo
+   aparece igual a los 1,6 s. */
+.burst {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14% + 12px);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.burst-gem {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  color: var(--rock);
+  opacity: 0;
+}
+.delivered.is-anim .delivered-copy > *,
+.delivered.is-anim .art-badge {
+  opacity: 0;
+  animation: reveal-late 0s linear 1.6s forwards;
+}
+@keyframes reveal-late {
+  to {
+    opacity: 1;
+  }
+}

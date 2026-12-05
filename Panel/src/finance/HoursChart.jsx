@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { growBars } from "../motion/anime";
 import { money } from "../adminApi";
 import Icon from "../components/Icon";
 
@@ -7,6 +8,10 @@ const range = (h) => `${h} a ${(h + 1) % 24} h`;
 /** ¿Cuándo compran?: pedidos por hora de Argentina. La mejor hora en Venice con su etiqueta. */
 export default function HoursChart({ hours }) {
   const [hover, setHover] = useState(null);
+  const cols = useRef(null);
+  useEffect(() => {
+    growBars(cols.current?.querySelectorAll("i"));
+  }, []);
   const total = hours.reduce((s, h) => s + h.orders, 0);
   if (!total) return <p className="adm-empty-box">Todavía no hay ventas en este período.</p>;
   const max = Math.max(...hours.map((h) => h.orders));
@@ -16,6 +21,7 @@ export default function HoursChart({ hours }) {
     <figure className="adm-hours">
       <div
         className="adm-hours-cols"
+        ref={cols}
         role="img"
         aria-label={`Pedidos por hora. Las que más venden: ${[...hours].sort((a, b) => b.orders - a.orders).slice(0, 3).map((h) => `${range(h.hour)} (${h.orders})`).join(", ")}`}
         onPointerLeave={() => setHover(null)}

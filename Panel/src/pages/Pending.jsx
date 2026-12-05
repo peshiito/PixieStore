@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { ITEM } from "../motion/list";
 import { Link } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
@@ -24,10 +26,11 @@ export default function Pending() {
       <ErrorLine error={error} />
       {data && !data.length && <p className="adm-empty-box">Todos los pedidos pagos están entregados.</p>}
       <ul className="adm-stack" aria-live="polite">
+        <AnimatePresence initial={false} mode="popLayout">
         {data?.map((o) => {
           const when = o.paidAt || o.createdAt;
           return (
-            <li key={o.code} className="adm-card adm-pending">
+            <m.li {...ITEM} key={o.code} className="adm-card adm-pending">
               <div className="adm-pending-head">
                 <Link to={`/pedidos/${o.code}`} className="mono adm-pending-code">
                   {o.code}
@@ -59,9 +62,10 @@ export default function Pending() {
                 </dl>
                 {me.can("orders.manage") && <ReasonActions code={o.code} action={o.reason.action} onDone={reload} />}
               </div>
-            </li>
+            </m.li>
           );
         })}
+        </AnimatePresence>
       </ul>
     </>
   );

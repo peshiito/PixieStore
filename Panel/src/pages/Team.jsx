@@ -2,6 +2,7 @@ import { useState } from "react";
 import { adminApi } from "../adminApi";
 import { ActionButton, Badge, Card, ErrorLine, PageHead, useLoad } from "../ui";
 import { notify } from "../lib/notify";
+import Checkbox from "../motion/Checkbox";
 
 /** Permisos en lista: una casilla por permiso con su explicación. */
 function Perms({ catalog, value, onChange, disabled }) {
@@ -9,7 +10,7 @@ function Perms({ catalog, value, onChange, disabled }) {
     <div className="adm-perms2">
       {Object.entries(catalog).map(([k, label]) => (
         <label key={k} className={`adm-perm ${value.includes(k) ? "on" : ""}`}>
-          <input type="checkbox" checked={value.includes(k)} disabled={disabled} onChange={(e) => onChange(e.target.checked ? [...value, k] : value.filter((x) => x !== k))} />
+          <Checkbox checked={value.includes(k)} disabled={disabled} onChange={(e) => onChange(e.target.checked ? [...value, k] : value.filter((x) => x !== k))} />
           <span>{label}</span>
         </label>
       ))}

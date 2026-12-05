@@ -4,6 +4,7 @@
 /* Navegación: en el celular solo las 4 principales + "Más"; en la compu, todas */
 .adm-navlink {
   position: relative;
+  isolation: isolate;
   border: 0;
   background: none;
   font-family: inherit;
@@ -33,7 +34,6 @@
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(16, 40, 58, 0.32);
   display: grid;
   align-items: end;
   overscroll-behavior: contain;
@@ -44,7 +44,28 @@
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   background: var(--a-surface);
   border-radius: 12px 12px 0 0;
-  animation: adm-sheet-in 200ms var(--a-ease);
+  position: relative;
+  will-change: transform;
+}
+.adm-more-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 40, 58, 0.32);
+}
+/* Manija para arrastrar la hoja hacia abajo */
+.adm-more-grab {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  margin: -8px 0 2px;
+  touch-action: none;
+  cursor: grab;
+}
+.adm-more-grab span {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--a-border);
 }
 .adm-more-link {
   display: flex;
@@ -258,14 +279,33 @@ a.adm-btn {
 .adm-seg button:not(.on):hover {
   color: var(--a-fg);
 }
+.adm-seg button {
+  position: relative;
+  isolation: isolate;
+}
 .adm-seg button.on {
-  background: var(--a-accent);
   color: #fff;
 }
 .adm-seg.is-light button.on {
-  background: var(--a-surface);
   color: var(--a-fg);
+}
+/* Fondo de la opción elegida: se desliza (motion/Highlight) */
+.adm-seg-hl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: var(--a-accent);
+}
+.adm-seg.is-light .adm-seg-hl {
+  background: var(--a-surface);
   box-shadow: 0 0 0 1px var(--a-border);
+}
+/* Switch con Motion: la posición la maneja Motion, no CSS */
+.adm-toggle.is-motion span,
+.adm-toggle.is-motion.on span {
+  transform: none;
+  transition: none;
 }
 .adm-numfield {
   display: grid;

@@ -3,6 +3,9 @@ import Icon from "./Icon";
 import MobileMore from "./MobileMore";
 import { adminApi } from "../adminApi";
 import { notify } from "../lib/notify";
+import Highlight from "../motion/Highlight";
+import SlidingNumber from "../motion/SlidingNumber";
+import usePhone from "../motion/usePhone";
 
 // Secciones del panel: cada una se muestra solo si el usuario tiene el permiso. `main`: va fija en
 // la barra de abajo del celular (el resto entra en "Más").
@@ -24,6 +27,8 @@ const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 export default function Sidebar({ me, pending }) {
   const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || [n.perm].flat().some((p) => me.permissions.includes(p)));
   const items = NAV.filter(can);
+  // Un solo fondo deslizante por pantalla: en el celular las secciones de "Más" no lo llevan (lo lleva "Más").
+  const phone = usePhone();
   const logout = async () => {
     await adminApi("/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
     notify.info("Sesión cerrada");
@@ -37,16 +42,21 @@ export default function Sidebar({ me, pending }) {
       </div>
       {items.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.end} className={`adm-navlink ${n.main ? "" : "is-more"}`}>
-          <Icon name={n.icon} size={18} />
-          <span>{n.label}</span>
-          {n.count && pending > 0 && (
-            <em className="adm-navcount" aria-label={`${pending} sin entregar`}>
-              {pending}
-            </em>
+          {({ isActive }) => (
+            <>
+              {isActive && (n.main || !phone) && <Highlight id="adm-nav-hl" className="adm-nav-hl" />}
+              <Icon name={n.icon} size={18} />
+              <span>{n.label}</span>
+              {n.count && pending > 0 && (
+                <em className="adm-navcount" aria-label={`${pending} sin entregar`}>
+                  <SlidingNumber value={pending} />
+                </em>
+              )}
+            </>
           )}
         </NavLink>
       ))}
-      <MobileMore items={[...items.filter((n) => !n.main), { to: "/cuenta", label: "Tu cuenta", icon: "user" }]} onLogout={logout} />
+      <MobileMore phone={phone} items={[...items.filter((n) => !n.main), { to: "/cuenta", label: "Tu cuenta", icon: "user" }]} onLogout={logout} />
       <div className="adm-who">
         <p className="adm-person">
           <span className="adm-avatar" aria-hidden="true">{initial(me.name)}</span>
@@ -56,8 +66,13 @@ export default function Sidebar({ me, pending }) {
           </span>
         </p>
         <NavLink to="/cuenta" className="adm-navlink">
-          <Icon name="userCog" size={18} />
-          <span>Tu cuenta</span>
+          {({ isActive }) => (
+            <>
+              {isActive && !phone && <Highlight id="adm-nav-hl" className="adm-nav-hl" />}
+              <Icon name="userCog" size={18} />
+              <span>Tu cuenta</span>
+            </>
+          )}
         </NavLink>
         <button type="button" className="adm-navlink adm-logout" onClick={logout}>
           <Icon name="logout" size={18} />

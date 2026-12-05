@@ -140,6 +140,13 @@
 }
 .adm-navlink.active {
   color: var(--a-accent);
+}
+/* Fondo que se desliza a la sección activa (Motion layoutId, motion/Highlight) */
+.adm-nav-hl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--a-radius);
   background: var(--a-accent-soft);
 }
 .adm-navlink:focus-visible,

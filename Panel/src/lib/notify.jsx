@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import Icon from "../components/Icon";
+import usePhone from "../motion/usePhone";
 
 /**
  * Avisos en pantalla del panel (react-hot-toast). Regla: toast = resultado de una acción o algo que
@@ -51,20 +51,8 @@ const STYLE = {
   maxWidth: 380,
 };
 
-function useIsPhone() {
-  const q = "(max-width: 899px)";
-  const [phone, setPhone] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setPhone(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return phone;
-}
-
 /** Va una sola vez: abajo a la derecha en la compu, arriba al centro en el celular (abajo están las pestañas). */
 export function Notifications() {
-  const phone = useIsPhone();
+  const phone = usePhone();
   return <Toaster position={phone ? "top-center" : "bottom-right"} gutter={8} containerClassName="adm-toasts" containerStyle={phone ? { top: "calc(64px + env(safe-area-inset-top))" } : undefined} toastOptions={{ className: "adm-toast", style: STYLE }} />;
 }

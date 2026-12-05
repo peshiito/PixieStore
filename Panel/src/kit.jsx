@@ -1,7 +1,10 @@
 // Piezas nuevas del panel (finanzas, ajustes): mismas reglas que ui.jsx — bordes finos, un solo
 // acento, color solo para estados, números en monoespaciada.
 import { useId } from "react";
+import { m } from "motion/react";
 import Icon from "./components/Icon";
+import Highlight from "./motion/Highlight";
+import { SLIDE } from "./motion/ease";
 
 /** Número grande con su etiqueta. `tone` solo cuando el número comunica algo (pérdida, aviso). */
 export function Stat({ label, value, hint, tone }) {
@@ -41,9 +44,19 @@ export function Toggle({ checked, onChange, label, hint, disabled }) {
 /** Interruptor solo (el texto que lo nombra va en `label`, para lectores de pantalla). */
 export function Switch({ checked, onChange, label, disabled }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`adm-toggle ${checked ? "on" : ""}`} onClick={() => onChange(!checked)} disabled={disabled}>
-      <span aria-hidden="true" />
-    </button>
+    <m.button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className={`adm-toggle is-motion ${checked ? "on" : ""}`}
+      onClick={() => onChange(!checked)}
+      disabled={disabled}
+      whileTap="press"
+    >
+      {/* Como el Switch de Animate UI: la perilla se estira un poco mientras se aprieta. */}
+      <m.span aria-hidden="true" initial={false} animate={{ x: checked ? 18 : 0 }} variants={{ press: { width: 24 } }} transition={SLIDE} />
+    </m.button>
   );
 }
 
@@ -65,6 +78,7 @@ export function SettingCard({ title, sub, control, children }) {
 
 /** Selector entre pocas opciones (ej. Automático / Manual). */
 export function Segmented({ value, options, onChange, label, light }) {
+  const id = useId();
   return (
     <div className={`adm-seg ${light ? "is-light" : ""}`} role="radiogroup" aria-label={label}>
       {options.map((o) => (
@@ -76,7 +90,8 @@ export function Segmented({ value, options, onChange, label, light }) {
           className={value === o.value ? "on" : ""}
           onClick={() => onChange(o.value)}
         >
-          {o.label}
+          {value === o.value && <Highlight id={`seg-${id}`} className="adm-seg-hl" />}
+          <span>{o.label}</span>
         </button>
       ))}
     </div>

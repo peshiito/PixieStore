@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { arToday } from "../format";
+import Highlight from "../motion/Highlight";
 
 const lastMonth = () => {
   const [y, m] = arToday().split("-").map(Number);
@@ -42,12 +43,14 @@ export default function Period({ from, to, onChange }) {
                 onChange(p.range());
               }}
             >
-              {p.label}
+              {on && <Highlight id="period-hl" className="adm-seg-hl" />}
+              <span>{p.label}</span>
             </button>
           );
         })}
         <button type="button" className={showDates ? "on" : ""} aria-pressed={showDates} onClick={() => setCustom(true)}>
-          Personalizado
+          {showDates && <Highlight id="period-hl" className="adm-seg-hl" />}
+          <span>Personalizado</span>
         </button>
       </div>
       {showDates && (

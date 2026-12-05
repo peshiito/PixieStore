@@ -72,12 +72,6 @@
   inset: 0;
   background: rgba(4, 22, 34, 0.6);
   backdrop-filter: blur(4px);
-  animation: fade 300ms var(--ease-out);
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
 }
 .sheet {
   position: relative;
@@ -88,18 +82,31 @@
   color: var(--ink);
   border-radius: 30px 30px 0 0;
   padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
-  animation: sheet-in 420ms var(--ease-out);
   outline: none;
-}
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
+  will-change: transform;
 }
 .sheet-curl {
   right: 10px;
   top: -8px;
   opacity: 0.95;
+}
+/* Manija + encabezado: zona para arrastrar la hoja hacia abajo (celular) */
+.sheet-drag {
+  touch-action: none;
+  cursor: grab;
+  margin: -10px -20px 0;
+  padding: 10px 20px 0;
+}
+.sheet-drag:active {
+  cursor: grabbing;
+}
+@media (min-width: 900px) {
+  .sheet-drag {
+    touch-action: auto;
+    cursor: auto;
+    margin: 0;
+    padding: 0;
+  }
 }
 .sheet-grab {
   width: 42px;
@@ -343,15 +350,9 @@
     max-height: none;
     border-radius: 30px 0 0 30px;
     padding: 28px 30px;
-    animation-name: drawer-in;
   }
   .sheet-grab {
     display: none;
-  }
-  @keyframes drawer-in {
-    from {
-      transform: translateX(100%);
-    }
   }
 }
 

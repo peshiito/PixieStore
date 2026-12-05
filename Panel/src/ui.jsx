@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { STATUS } from "./adminApi";
 import Icon from "./components/Icon";
 import { notify } from "./lib/notify";
+import Highlight from "./motion/Highlight";
 
 export function Badge({ status, children, tone, icon }) {
   const s = STATUS[status];
@@ -115,10 +116,12 @@ export function ActionButton({ label, confirm, run, onDone, done = "Listo", vari
 
 /** Pestañas con subrayado (Reseñas, Arrepentimientos). `count` opcional en la activa. */
 export function Tabs({ tabs, value, onChange, label }) {
+  const id = useId();
   return (
     <div className="adm-tabs" role="tablist" aria-label={label}>
       {tabs.map((t) => (
         <button key={t.value} type="button" role="tab" aria-selected={value === t.value} className={value === t.value ? "on" : ""} onClick={() => onChange(t.value)}>
+          {value === t.value && <Highlight id={`tab-${id}`} className="adm-tab-hl" />}
           {t.label}
           {t.count > 0 && <em>{t.count}</em>}
         </button>

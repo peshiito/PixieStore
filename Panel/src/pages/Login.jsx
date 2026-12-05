@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { adminApi } from "../adminApi";
+import { m } from "motion/react";
 import Icon from "../components/Icon";
+import { EASE_OUT } from "../motion/ease";
 
 export default function Login({ onDone }) {
   const [f, setF] = useState({ email: "", password: "" });
@@ -22,7 +24,13 @@ export default function Login({ onDone }) {
   };
   return (
     <div className="adm adm-login">
-      <form className="adm-card adm-login-card" onSubmit={submit}>
+      <m.form
+        className="adm-card adm-login-card"
+        onSubmit={submit}
+        initial={{ opacity: 0, scale: 0.98, y: 6 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: EASE_OUT }}
+      >
         <img src="/logo-pixie-eze-sm.webp" alt="Pixie y Eze Recargas" width="110" height="80" />
         <h1>Panel</h1>
         <p className="adm-login-sub">Entrá con tu usuario del equipo.</p>
@@ -48,7 +56,7 @@ export default function Login({ onDone }) {
           {busy ? "Entrando…" : "Entrar"}
         </button>
         <p className="adm-login-foot">¿Olvidaste la contraseña? Pedísela al dueño.</p>
-      </form>
+      </m.form>
     </div>
   );
 }

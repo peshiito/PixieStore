@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { growBars } from "../motion/anime";
 import { money } from "../adminApi";
 import { Card } from "../ui";
 
@@ -8,9 +10,13 @@ const DOW = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 export default function WeekBars({ days }) {
   const max = Math.max(...days.map((d) => d.revenue), 1);
   const total = days.reduce((s, d) => s + d.revenue, 0);
+  const ref = useRef(null);
+  useEffect(() => {
+    growBars(ref.current?.querySelectorAll(".adm-week-bar"));
+  }, []);
   return (
     <Card title="Ventas de la semana" actions={<small className="mono">{money(total)}</small>}>
-      <ol className="adm-week" aria-label="Ventas por día">
+      <ol className="adm-week" aria-label="Ventas por día" ref={ref}>
         {days.map((d, i) => {
           const today = i === days.length - 1;
           const label = today ? "Hoy" : DOW[new Date(`${d.day}T12:00:00Z`).getUTCDay()];

@@ -369,7 +369,6 @@
   border-radius: 3px 3px 0 0;
   background: var(--m-bar);
   transform-origin: bottom;
-  animation: adm-rise 500ms var(--ease-out) both;
   transition: background-color 120ms ease;
 }
 .adm-hours-cols .is-best i {

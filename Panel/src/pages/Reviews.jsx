@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { ITEM } from "../motion/list";
 import { adminApi, dateTime } from "../adminApi";
 import { ActionButton, Badge, EmptyBox, ErrorLine, PageHead, Tabs, useLoad } from "../ui";
 import Icon, { Star } from "../components/Icon";
@@ -23,8 +25,9 @@ export default function Reviews() {
       <ErrorLine error={error} />
       {data && !data.length && <EmptyBox title={EMPTY[tab]}>{tab === "HELD" && "Cuando llegue una de 1 a 3 estrellas, aparece acá."}</EmptyBox>}
       <ul className="adm-stack">
+        <AnimatePresence initial={false} mode="popLayout">
         {data?.map((r) => (
-          <li key={r.id} className="adm-card adm-review2">
+          <m.li {...ITEM} key={r.id} className="adm-card adm-review2">
             <div className="adm-review2-main">
               <p className="adm-review2-top">
                 <span className="adm-stars2" role="img" aria-label={`${r.rating} de 5 estrellas`}>
@@ -52,8 +55,9 @@ export default function Reviews() {
               {r.status !== "HIDDEN" && <ActionButton label="Ocultar" confirm="Sí, ocultar" run={act(r.id, "hide")} done="Reseña oculta" onDone={reload} variant="ghost" />}
               {r.status !== "PUBLISHED" && <ActionButton label="Publicar" run={act(r.id, "publish")} done="Reseña publicada" onDone={reload} />}
             </div>
-          </li>
+          </m.li>
         ))}
+        </AnimatePresence>
       </ul>
     </>
   );

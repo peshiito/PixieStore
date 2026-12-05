@@ -46,9 +46,22 @@
   color: var(--merino);
   transition: background-color 200ms, color 200ms;
 }
+.nav-pill a {
+  position: relative;
+  transition: color 200ms var(--ease-out);
+}
+.nav-pill a > span {
+  position: relative;
+}
 .nav-pill a.active {
-  background: var(--merino);
   color: var(--venice);
+}
+/* Pastilla que se desliza a la página activa (Motion layoutId) */
+.nav-hl {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--merino);
 }
 .nav-cart {
   position: relative;
