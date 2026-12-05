@@ -8,6 +8,8 @@ const TABS = [
   { value: "PUBLISHED", label: "Publicadas" },
   { value: "HIDDEN", label: "Ocultas" },
 ];
+// Las fotos las guarda el servidor con nombre uuid: solo se muestran si vienen de esa ruta.
+const safeImage = (u) => (typeof u === "string" && /^\/api\/media\/reviews\/[\w-]+\.webp$/.test(u) ? u : null);
 const EMPTY = { HELD: "No hay reseñas para moderar", PUBLISHED: "Todavía no hay reseñas publicadas", HIDDEN: "No hay reseñas ocultas" };
 
 export default function Reviews() {
@@ -41,9 +43,9 @@ export default function Reviews() {
                 </a>
               </p>
             </div>
-            {r.image && (
-              <a href={r.image} target="_blank" rel="noreferrer" className="adm-thumb2">
-                <img src={r.image} alt="Captura que mandó el cliente" width="72" height="72" loading="lazy" />
+            {safeImage(r.image) && (
+              <a href={safeImage(r.image)} target="_blank" rel="noreferrer" className="adm-thumb2">
+                <img src={safeImage(r.image)} alt="Captura que mandó el cliente" width="72" height="72" loading="lazy" />
               </a>
             )}
             <div className="adm-actions">
