@@ -22,7 +22,7 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 5. Integración API del proveedor (entrega automática)
 6. Reseñas y moderación
 7. Panel de administración (multiusuario con permisos)
-8. Deploy
+8. Deploy — **dos dominios en el mismo VPS de DonWeb (decidido 5/12):** la tienda en el dominio comprado en NIC.ar y el panel en el dominio que regala DonWeb con el VPS. El dominio del panel sirve el panel en `/` y su propio `/api` (mismo backend por proxy) → la cookie `pe_panel` sigue siendo del mismo sitio; el dominio de la tienda NO sirve `/panel` ni `/api/admin`. Prompts de Stitch para rediseñar el panel: `docs/stitch-prompts-panel.md`.
 
 ## Stack
 - Frontend: React + Vite (JSX).
