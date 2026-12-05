@@ -140,42 +140,6 @@
   gap: 4px;
 }
 
-/* Aviso de conexión (arriba, debajo del menú) */
-.net-toast {
-  position: fixed;
-  left: 50%;
-  top: 80px;
-  z-index: 60;
-  translate: -50% 0;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--merino);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 12px 30px rgba(3, 18, 30, 0.5);
-  animation: toast-in 320ms var(--ease-out);
-}
-.net-toast svg {
-  flex: none;
-  color: var(--venice);
-}
-.net-toast small {
-  font-weight: 600;
-  color: #46728c;
-}
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-
 /* Galería de muestra */
 .err-gallery {
   padding-top: 110px;
@@ -227,9 +191,8 @@
   color: #46728c;
   font-size: 13px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .net-toast {
-    animation: none;
-  }
+.err-toasts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

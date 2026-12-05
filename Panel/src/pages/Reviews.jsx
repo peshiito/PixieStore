@@ -49,8 +49,8 @@ export default function Reviews() {
               </a>
             )}
             <div className="adm-actions">
-              {r.status !== "HIDDEN" && <ActionButton label="Ocultar" confirm="Sí, ocultar" run={act(r.id, "hide")} onDone={reload} variant="ghost" />}
-              {r.status !== "PUBLISHED" && <ActionButton label="Publicar" run={act(r.id, "publish")} onDone={reload} />}
+              {r.status !== "HIDDEN" && <ActionButton label="Ocultar" confirm="Sí, ocultar" run={act(r.id, "hide")} done="Reseña oculta" onDone={reload} variant="ghost" />}
+              {r.status !== "PUBLISHED" && <ActionButton label="Publicar" run={act(r.id, "publish")} done="Reseña publicada" onDone={reload} />}
             </div>
           </li>
         ))}

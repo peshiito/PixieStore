@@ -5,6 +5,7 @@ import Icon from "../components/Icon";
 import { BUSINESS as B, isPending } from "../data/business";
 import { FAQ } from "../data/faq";
 import { api } from "../lib/api";
+import { notify } from "../lib/notify";
 import "./Info.css";
 
 // Dato del negocio: si todavía falta completarlo, se ve resaltado.
@@ -363,6 +364,7 @@ export function Withdrawal() {
         method: "POST",
         body: { orderCode: f.code.trim(), name: f.name.trim(), contact: f.contact.trim(), reason: f.reason.trim() || undefined },
       });
+      notify.ok("Recibimos tu solicitud");
       setSent(r.code);
     } catch (err) {
       setError(

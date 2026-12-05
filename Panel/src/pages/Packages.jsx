@@ -2,19 +2,20 @@ import { useState } from "react";
 import { adminApi, money } from "../adminApi";
 import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
 import Icon from "../components/Icon";
+import { notify } from "../lib/notify";
 
 function PackageRow({ p, onSaved }) {
   const [price, setPrice] = useState(String(p.priceArs));
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const save = async (body) => {
-    setError("");
+  const name = `${p.diamonds.toLocaleString("es-AR")} diamantes`;
+  const save = async (body, ok) => {
     setBusy(true);
     try {
       await adminApi(`/packages/${p.id}`, { method: "PATCH", body });
+      notify.ok(ok);
       onSaved();
     } catch (e) {
-      setError(e.message);
+      notify.error(e.message);
     } finally {
       setBusy(false);
     }
@@ -39,7 +40,7 @@ function PackageRow({ p, onSaved }) {
           className="adm-price"
           onSubmit={(e) => {
             e.preventDefault();
-            if (changed) save({ priceArs: Number(price) });
+            if (changed) save({ priceArs: Number(price) }, `${name}: ahora ${money(Number(price))}`);
           }}
         >
           <span className="adm-strip-field">
@@ -55,7 +56,7 @@ function PackageRow({ p, onSaved }) {
         {changed && <small className="adm-was">antes {money(p.priceArs)}</small>}
       </td>
       <td data-label="Destacado">
-        <button type="button" className={`adm-star ${p.popular ? "on" : ""}`} aria-pressed={p.popular} onClick={() => save({ popular: !p.popular })} disabled={busy}>
+        <button type="button" className={`adm-star ${p.popular ? "on" : ""}`} aria-pressed={p.popular} onClick={() => save({ popular: !p.popular }, p.popular ? `${name} ya no está destacado` : `${name}: “Más pedido”`)} disabled={busy}>
           <Icon name="star" size={15} />
           {p.popular ? "Más pedido" : "Destacar"}
         </button>
@@ -64,10 +65,9 @@ function PackageRow({ p, onSaved }) {
         {!p.active ? <Badge tone="muted" icon="pause">Pausado</Badge> : !p.jadhAvailable ? <Badge tone="bad" icon="clock">Sin stock en JADH</Badge> : <Badge tone="ok" icon="checkCircle">Activo</Badge>}
       </td>
       <td data-label="Acción" className="num">
-        <button className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => save({ active: !p.active })} disabled={busy}>
+        <button className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => save({ active: !p.active }, p.active ? `${name} pausado: no se ve en la tienda` : `${name} de vuelta en la tienda`)} disabled={busy}>
           {p.active ? "Pausar" : "Reactivar"}
         </button>
-        <ErrorLine error={error} />
       </td>
     </tr>
   );

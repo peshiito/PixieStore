@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { adminApi } from "../adminApi";
 import { ActionButton, Badge, Card, ErrorLine, PageHead, useLoad } from "../ui";
+import { notify } from "../lib/notify";
 
 /** Permisos en lista: una casilla por permiso con su explicación. */
 function Perms({ catalog, value, onChange, disabled }) {
@@ -29,6 +30,7 @@ function NewMember({ catalog, onDone }) {
     try {
       await adminApi("/team", { method: "POST", body: f });
       setF(START);
+      notify.ok(`Ayudante creado: ${f.name}`);
       onDone();
     } catch (err) {
       setError(err.code === "VALIDATION_ERROR" ? "Revisá los datos: la contraseña necesita al menos 12 caracteres." : err.message);
@@ -55,7 +57,11 @@ function NewMember({ catalog, onDone }) {
 
 export default function Team() {
   const { data, error, reload } = useLoad(() => adminApi("/team"), []);
-  const patch = (id, body) => adminApi(`/team/${id}`, { method: "PATCH", body }).then(reload);
+  const patch = (id, body) =>
+    adminApi(`/team/${id}`, { method: "PATCH", body })
+      .then(() => notify.ok("Permisos guardados", { id: `perm-${id}` }))
+      .catch((e) => notify.error(e.message))
+      .then(reload);
   return (
     <>
       <PageHead title="Equipo" sub="Solo el dueño ve esto. Cada ayudante entra con su usuario y ve solo lo que le permitas." />
@@ -83,6 +89,7 @@ export default function Team() {
                       label={m.active ? "Desactivar" : "Reactivar"}
                       confirm={m.active ? "Sí, sacarle el acceso" : undefined}
                       run={() => adminApi(`/team/${m.id}`, { method: "PATCH", body: { active: !m.active } })}
+                      done={m.active ? `${m.name} ya no puede entrar` : `${m.name} puede volver a entrar`}
                       onDone={reload}
                       variant="ghost"
                     />

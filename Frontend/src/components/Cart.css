@@ -467,49 +467,7 @@
   font-weight: 800;
 }
 
-/* Aviso de "no se puede sumar": arriba al centro, encima del carrito abierto también. */
-.cart-toast-wrap {
-  position: fixed;
-  inset: calc(84px + env(safe-area-inset-top)) 12px auto;
-  z-index: 70;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.cart-toast {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 420px;
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: var(--r-pill);
-  background: var(--merino);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.3;
-  box-shadow: 0 10px 28px rgba(3, 18, 30, 0.4);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-@starting-style {
-  .cart-toast {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-.cart-toast svg {
-  flex: none;
-  color: var(--venice);
-}
 .stepper button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cart-toast {
-    transition: opacity 200ms var(--ease-out);
-  }
 }

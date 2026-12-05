@@ -6,6 +6,7 @@ import Icon, { Star } from "../components/Icon";
 import { Seaweed } from "../components/Seaweed";
 import Jelly from "../components/Jelly";
 import { OrderIssue, OrderMissing, PayProblem, ServerError } from "./Errors";
+import { notify } from "../lib/notify";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -135,6 +136,7 @@ export function Status() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(order.code);
+      notify.ok(`Copiaste el pedido ${order.code}`, { id: "copy" });
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -258,7 +260,9 @@ export function Review() {
     setSending(true);
     setError("");
     try {
-      setSent(await api(`/orders/${order.code}/review`, { method: "POST", body: form }));
+      const r = await api(`/orders/${order.code}/review`, { method: "POST", body: form });
+      notify.ok(r.published ? "Reseña publicada" : "Reseña enviada");
+      setSent(r);
     } catch (err) {
       setError(
         err.code === "CONFLICT"

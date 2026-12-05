@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import Icon from "./Icon";
 import MobileMore from "./MobileMore";
 import { adminApi } from "../adminApi";
+import { notify } from "../lib/notify";
 
 // Secciones del panel: cada una se muestra solo si el usuario tiene el permiso. `main`: va fija en
 // la barra de abajo del celular (el resto entra en "Más").
@@ -25,6 +26,7 @@ export default function Sidebar({ me, pending }) {
   const items = NAV.filter(can);
   const logout = async () => {
     await adminApi("/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
+    notify.info("Sesión cerrada");
     me.logout();
   };
   return (

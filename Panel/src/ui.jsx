@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { STATUS } from "./adminApi";
 import Icon from "./components/Icon";
+import { notify } from "./lib/notify";
 
 export function Badge({ status, children, tone, icon }) {
   const s = STATUS[status];
@@ -18,6 +19,7 @@ export function Copy({ value, children, label = "Copiar" }) {
   const [done, setDone] = useState(false);
   const copy = () =>
     navigator.clipboard?.writeText(String(value)).then(() => {
+      notify.ok(`Copiado: ${value}`, { id: "copy" });
       setDone(true);
       setTimeout(() => setDone(false), 1400);
     });
@@ -80,21 +82,20 @@ export function useLoad(fn, deps) {
 
 /**
  * Botón de acción con confirmación en dos toques (sin ventanas del navegador): el primer toque pide
- * confirmar, el segundo ejecuta. Muestra el error si falla.
+ * confirmar, el segundo ejecuta. El resultado sale como aviso (`done` = texto del éxito).
  */
-export function ActionButton({ label, confirm, run, onDone, variant = "primary" }) {
+export function ActionButton({ label, confirm, run, onDone, done = "Listo", variant = "primary" }) {
   const [step, setStep] = useState("idle");
-  const [error, setError] = useState("");
   const click = async () => {
     if (confirm && step === "idle") return setStep("confirm");
     setStep("busy");
-    setError("");
     try {
       await run();
       setStep("idle");
+      notify.ok(done);
       onDone?.();
     } catch (e) {
-      setError(e.message);
+      notify.error(e.message);
       setStep("idle");
     }
   };
@@ -108,7 +109,6 @@ export function ActionButton({ label, confirm, run, onDone, variant = "primary" 
           Cancelar
         </button>
       )}
-      <ErrorLine error={error} />
     </span>
   );
 }

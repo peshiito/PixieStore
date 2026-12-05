@@ -33,7 +33,7 @@ export default function WhatToDo({ o, manage, reload }) {
         <div className="adm-stack">
           <Reason status="VENCIDO" text="No se pagó a tiempo. Si igual entró plata, devolvela y marcalo reembolsado." />
           <div className="adm-actions">
-            <ActionButton label="Marcar reembolsado" confirm="Ya devolví la plata" run={() => adminApi(`/orders/${code}/refunded`, { method: "POST", body: {} })} onDone={reload} variant="ghost" />
+            <ActionButton label="Marcar reembolsado" confirm="Ya devolví la plata" run={() => adminApi(`/orders/${code}/refunded`, { method: "POST", body: {} })} done="Marcado como reembolsado" onDone={reload} variant="ghost" />
           </div>
         </div>
       </Card>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PACKS } from "../data/catalog";
 import { api } from "../lib/api";
+import { notify } from "../lib/notify";
 
 const StoreContext = createContext(null);
 
@@ -72,14 +73,8 @@ export function StoreProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
-  // Aviso corto cuando no se puede sumar (tope o falta de stock). `id` cambia en cada aviso.
-  const [cartNotice, setCartNotice] = useState(null);
-  const say = (text) => setCartNotice({ text, id: Date.now() });
-  useEffect(() => {
-    if (!cartNotice) return;
-    const t = setTimeout(() => setCartNotice(null), 3800);
-    return () => clearTimeout(t);
-  }, [cartNotice]);
+  // Aviso corto cuando no se puede sumar (tope o falta de stock): uno solo, se reemplaza.
+  const say = (text) => notify.info(text, { id: "cart" });
 
   // Antes de sumar uno, el servidor confirma que el saldo alcanza para TODO el carrito así. Los toques
   // seguidos se encolan para que cada uno pregunte con el carrito ya actualizado.
@@ -142,7 +137,6 @@ export function StoreProvider({ children }) {
     total,
     diamonds,
     add: tryAdd,
-    cartNotice,
     remove: (id) => dispatch({ type: "remove", id }),
     drop: (id) => dispatch({ type: "drop", id }),
     soldOut,

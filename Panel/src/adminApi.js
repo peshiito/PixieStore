@@ -25,6 +25,7 @@ export async function adminApi(path, { method = "GET", body } = {}) {
     throw new ApiError(0, "NETWORK", "Sin conexión con el servidor");
   }
   const json = await res.json().catch(() => null);
+  if (res.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("adm:expired"));
   if (!res.ok || !json?.success) {
     throw new ApiError(res.status, json?.code || "INTERNAL_ERROR", json?.error || "Error del servidor");
   }

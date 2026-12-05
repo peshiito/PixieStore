@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
-import { CartBar, CartNotice, CartSheet } from "./components/Cart";
+import { CartBar, CartSheet } from "./components/Cart";
+import { Notifications, useNetworkNotice } from "./lib/notify";
 import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
-import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NetworkToast, NotFound, PayProblem, ServerError } from "./pages/Errors";
+import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -26,6 +27,7 @@ function ScrollTop() {
 export default function App() {
   const { pathname } = useLocation();
   const maintenance = useStoreStatus();
+  useNetworkNotice();
   return (
     <>
       <OceanCanvas />
@@ -34,7 +36,6 @@ export default function App() {
       </a>
       <Navbar />
       <ScrollTop />
-      <NetworkToast />
       <ErrorBoundary key={pathname}>
       <Routes>
         <Route path="/" element={maintenance.on ? <Maintenance message={maintenance.message} /> : <Home />} />
@@ -61,7 +62,7 @@ export default function App() {
       </ErrorBoundary>
       <CartBar />
       <CartSheet />
-      <CartNotice />
+      <Notifications />
     </>
   );
 }

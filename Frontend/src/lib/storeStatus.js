@@ -18,7 +18,7 @@ async function check() {
     const json = await res.json();
     if (json?.success) setMaintenance(Boolean(json.data.maintenance.on), json.data.maintenance.message ?? null);
   } catch {
-    /* sin conexión: no se cambia nada (el aviso de red lo muestra NetworkToast) */
+    /* sin conexión: no se cambia nada (el aviso de red lo muestra useNetworkNotice en lib/notify) */
   }
 }
 

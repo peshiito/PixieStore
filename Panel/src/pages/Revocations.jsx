@@ -76,7 +76,7 @@ export default function Revocations() {
             <p className="adm-quote">{r.reason || <em>No dejó motivo.</em>}</p>
             {!r.handled && (
               <div className="adm-actions adm-actions-end">
-                <ActionButton label="Marcar resuelto" confirm="Sí, ya lo hablé" run={() => adminApi(`/revocations/${r.id}/handled`, { method: "POST", body: {} })} onDone={reload} />
+                <ActionButton label="Marcar resuelto" confirm="Sí, ya lo hablé" run={() => adminApi(`/revocations/${r.id}/handled`, { method: "POST", body: {} })} done="Arrepentimiento resuelto" onDone={reload} />
               </div>
             )}
           </li>

@@ -78,6 +78,7 @@ export default function PriceTable() {
                         confirm={`Cambiar a ${money(r.suggestedPrice)}`}
                         variant="ghost"
                         run={() => adminApi(`/packages/${r.id}`, { method: "PATCH", body: { priceArs: r.suggestedPrice } })}
+                        done={`Precio cambiado a ${money(r.suggestedPrice)}`}
                         onDone={reload}
                       />
                     )}

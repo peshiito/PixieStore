@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { adminApi } from "./adminApi";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -15,6 +15,7 @@ import Finance from "./pages/Finance";
 import StoreSettings from "./pages/StoreSettings";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
+import { Notifications, notify } from "./lib/notify";
 import "./admin.css";
 import "./admin-finance.css";
 import "./admin-metrics.css";
@@ -26,9 +27,25 @@ export const useMe = () => useContext(MeContext);
 /** Cuántos pedidos pagos siguen sin entregar (contador de la pestaña). Se revisa cada 30 s. */
 function usePendingCount(enabled) {
   const [n, setN] = useState(0);
+  const last = useRef(null);
   useEffect(() => {
     if (!enabled) return;
-    const tick = () => adminApi("/orders/pending").then((r) => setN(r.length)).catch(() => {});
+    const tick = () =>
+      adminApi("/orders/pending")
+        .then((r) => {
+          if (last.current !== null && r.length > last.current) {
+            const more = r.length - last.current;
+            notify.info(
+              <span>
+                {more === 1 ? "Un pedido nuevo" : `${more} pedidos nuevos`} sin entregar · <Link to="/sin-entregar">Ver</Link>
+              </span>,
+              { id: "pending", duration: 8000 },
+            );
+          }
+          last.current = r.length;
+          setN(r.length);
+        })
+        .catch(() => {});
     tick();
     const t = setInterval(tick, 30_000);
     return () => clearInterval(t);
@@ -44,9 +61,23 @@ export default function AdminApp() {
     document.title = "Panel · Pixie y Eze";
     load();
   }, [load]);
+  useEffect(() => {
+    const expired = () => {
+      notify.info("Tu sesión venció. Entrá de nuevo.", { id: "expired" });
+      setMe(null);
+    };
+    window.addEventListener("adm:expired", expired);
+    return () => window.removeEventListener("adm:expired", expired);
+  }, []);
 
   if (me === undefined) return <div className="adm adm-loading">Cargando…</div>;
-  if (me === null) return <Login onDone={load} />;
+  if (me === null)
+    return (
+      <>
+        <Login onDone={load} />
+        <Notifications />
+      </>
+    );
   return (
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
       <div className="adm adm-shell">
@@ -68,6 +99,7 @@ export default function AdminApp() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <Notifications />
       </div>
     </MeContext.Provider>
   );

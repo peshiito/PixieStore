@@ -1,8 +1,9 @@
-import { Component, useEffect, useState } from "react";
+import { Component } from "react";
 import { Link, useParams } from "react-router-dom";
 import ErrorScreen from "../components/ErrorScreen";
 import Icon from "../components/Icon";
 import { money } from "../data/catalog";
+import { notify } from "../lib/notify";
 
 /* ───────── 404: la dirección no existe ───────── */
 export function NotFound() {
@@ -244,45 +245,6 @@ export class ErrorBoundary extends Component {
   }
 }
 
-/* ───────── Sin conexión: aviso arriba mientras no hay internet ───────── */
-export function NetworkToast() {
-  const [online, setOnline] = useState(() => navigator.onLine);
-  const [back, setBack] = useState(false);
-  useEffect(() => {
-    let t = 0;
-    const up = () => {
-      setOnline(true);
-      setBack(true);
-      clearTimeout(t);
-      t = setTimeout(() => setBack(false), 2600);
-    };
-    const down = () => {
-      setOnline(false);
-      setBack(false);
-    };
-    window.addEventListener("online", up);
-    window.addEventListener("offline", down);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("online", up);
-      window.removeEventListener("offline", down);
-    };
-  }, []);
-  if (online && !back) return null;
-  return (
-    <div className="net-toast" role="status" aria-live="polite">
-      <Icon name={online ? "check" : "wifiOff"} size={18} stroke={2.4} />
-      {online ? (
-        <span>Volviste a tener conexión</span>
-      ) : (
-        <span>
-          Sin conexión <small>· revisá tu internet; tu carrito no se pierde</small>
-        </span>
-      )}
-    </div>
-  );
-}
-
 /* ───────── Muestra de todas las pantallas (para revisarlas con el cliente; sacar antes de publicar) ───────── */
 const GALLERY = [
   ["compass", "Página que no existe (404)", "Una dirección mal escrita", "/esto-no-existe"],
@@ -302,6 +264,11 @@ export function ErrorGallery() {
     <main className="container err-gallery">
       <h1>Pantallas de error</h1>
       <p>Muestra para revisar. El aviso de «Sin conexión» aparece solo cuando el teléfono se queda sin internet.</p>
+      <p className="err-toasts">
+        <button className="mini-pill" onClick={() => notify.info("Podés llevar hasta 10 de 110 diamantes por pedido.", { id: "cart" })}>Aviso del carrito</button>
+        <button className="mini-pill" onClick={() => notify.ok("Copiaste el pedido AB771-244", { id: "copy" })}>Copiado</button>
+        <button className="mini-pill" onClick={() => notify.error("Sin conexión: revisá tu internet. Tu carrito no se pierde.", { id: "net", iconName: "wifiOff" })}>Sin conexión</button>
+      </p>
       <ul className="err-list">
         {GALLERY.map(([ic, t, d, to]) => (
           <li key={to}>

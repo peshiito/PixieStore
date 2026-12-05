@@ -3,30 +3,30 @@ import { adminApi } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { Card, ErrorLine, PageHead } from "../ui";
 import Icon from "../components/Icon";
+import { notify } from "../lib/notify";
 
 export default function Account() {
   const me = useMe();
   const [f, setF] = useState({ current: "", next: "" });
-  const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    setMsg("");
     setBusy(true);
     try {
       await adminApi("/auth/password", { method: "POST", body: f });
       setF({ current: "", next: "" });
-      setMsg("Listo. Cerramos tus otras sesiones abiertas.");
+      notify.ok("Contraseña cambiada. Cerramos tus otras sesiones.");
     } catch (err) {
-      setError(err.code === "INVALID_CREDENTIALS" ? "La contraseña actual no es correcta." : err.code === "VALIDATION_ERROR" ? "La nueva necesita al menos 12 caracteres." : err.message);
+      setError(err.code === "INVALID_CREDENTIALS" ? "La contraseña actual no es correcta." : err.code === "VALIDATION_ERROR" ? "La nueva necesita al menos 12 caracteres." : (notify.error(err.message), ""));
     } finally {
       setBusy(false);
     }
   };
   const logout = async () => {
     await adminApi("/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
+    notify.info("Sesión cerrada");
     me.logout();
   };
   return (
@@ -47,7 +47,6 @@ export default function Account() {
           <label className="adm-field"><span>Contraseña actual</span><input type="password" name="current-password" autoComplete="current-password" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} required /></label>
           <label className="adm-field"><span>Nueva (mín. 12 caracteres)</span><input type="password" name="new-password" autoComplete="new-password" minLength={12} value={f.next} onChange={(e) => setF({ ...f, next: e.target.value })} required /></label>
           <ErrorLine error={error} />
-          {msg && <p className="adm-ok" role="status">{msg}</p>}
           <button className="adm-btn adm-btn-primary" disabled={busy}>{busy ? "Cambiando…" : "Cambiar contraseña"}</button>
         </form>
       </Card>

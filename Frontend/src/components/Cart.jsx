@@ -7,20 +7,6 @@ import { fmtAmount, money } from "../data/catalog";
 import Icon from "./Icon";
 import "./Cart.css";
 
-/** Aviso corto arriba de la barra del carrito (o del carrito abierto): tope o falta de stock. */
-export function CartNotice() {
-  const { cartNotice } = useStore();
-  return (
-    <div className="cart-toast-wrap" aria-live="polite">
-      {cartNotice && (
-        <p key={cartNotice.id} className="cart-toast">
-          <Icon name="alert" size={16} stroke={2.4} /> {cartNotice.text}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function CartBar() {
   const { count, total, setCartOpen, cartOpen, soldOut } = useStore();
   const { pathname } = useLocation();
