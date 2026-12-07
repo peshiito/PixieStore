@@ -54,8 +54,10 @@ export function StoreProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, {});
   const [cartOpen, setCartOpen] = useState(false);
   const [buyer, setBuyerState] = useState(() => safeRead("pixie.buyer", null));
-  // Paquetes y precios del servidor; los de catalog.js son solo el respaldo mientras cargan.
+  // Paquetes y precios del servidor. Mientras llegan la tienda muestra el esqueleto (`packsReady`);
+  // los de catalog.js quedan solo de respaldo si el servidor no responde.
   const [packs, setPacks] = useState(PACKS);
+  const [packsReady, setPacksReady] = useState(false);
 
   /** Vuelve a pedir paquetes y stock; devuelve la lista nueva (o null si no hay conexión). */
   const refreshPacks = () =>
@@ -64,7 +66,8 @@ export function StoreProvider({ children }) {
         setPacks(list);
         return list;
       })
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => setPacksReady(true));
   useEffect(() => {
     refreshPacks();
     // Al volver a la pestaña se actualiza el stock, para no vender algo que ya no hay.
@@ -145,6 +148,7 @@ export function StoreProvider({ children }) {
     buyer,
     rememberBuyer,
     packs,
+    packsReady,
     refreshPacks,
     placeOrder,
   };

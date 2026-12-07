@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TbodySk } from "../skeleton/pages";
 import { adminApi, money } from "../adminApi";
 import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
 import Icon from "../components/Icon";
@@ -90,7 +91,7 @@ export default function Packages() {
               <th className="num">Acción</th>
             </tr>
           </thead>
-          <tbody>{data?.map((p) => <PackageRow key={`${p.id}-${p.priceArs}`} p={p} onSaved={reload} />)}</tbody>
+          <tbody>{!data && !error && <TbodySk cols={[150, 110, 60, 70, 80]} />}{data?.map((p) => <PackageRow key={`${p.id}-${p.priceArs}`} p={p} onSaved={reload} />)}</tbody>
         </table>
       </section>
       {data && <p className="adm-fine-plain">Uno de cada paquete activo suma {money(data.filter((p) => p.active).reduce((s, p) => s + p.priceArs, 0))}.</p>}

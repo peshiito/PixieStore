@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import { FinanceSk } from "../skeleton/pages";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { Card, ErrorLine, PageHead, useLoad } from "../ui";
@@ -53,6 +54,7 @@ export default function Finance() {
         )}
       </div>
       <ErrorLine error={error} />
+      {!m && !error && <FinanceSk />}
       {t && (
         <div className="adm-stats adm-stats-4">
           {full && (

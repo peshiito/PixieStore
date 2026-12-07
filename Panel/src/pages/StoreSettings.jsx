@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SettingsSk } from "../skeleton/pages";
 import { adminApi, dateTime, money } from "../adminApi";
 import { ActionButton, ErrorLine, PageHead, useLoad } from "../ui";
 import { NumberField, Segmented, SettingCard, Switch } from "../kit";
@@ -22,7 +23,7 @@ export default function StoreSettings() {
   const [ask, setAsk] = useState(null); // "fulfillment" | "maintenance": cambio que pide confirmar
   const [message, setMessage] = useState("");
   const [manualRate, setManualRate] = useState("");
-  if (!s) return <ErrorLine error={error} />;
+  if (!s) return error ? <ErrorLine error={error} /> : <SettingsSk />;
   const auto = s.fulfillment.mode === "AUTO";
   const m = s.maintenance;
   const done = () => (setAsk(null), reload());

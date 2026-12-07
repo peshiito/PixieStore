@@ -1,0 +1,88 @@
+/* Esqueletos de carga (components/Skeleton.jsx) */
+.ssk {
+  --ssk-a: rgba(245, 238, 221, 0.1);
+  --ssk-b: rgba(245, 238, 221, 0.24);
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 8px;
+  /* El degradado va fijo a la ventana: un solo brillo pasa por todas las piezas a la vez. */
+  background-color: var(--ssk-a);
+  background-image: linear-gradient(100deg, var(--ssk-a) 42%, var(--ssk-b) 50%, var(--ssk-a) 58%);
+  background-size: 300% 100%;
+  background-attachment: fixed;
+  animation: ssk-shine 1.7s linear infinite;
+}
+.ssk-round {
+  border-radius: 999px;
+}
+/* Dentro de las tarjetas crema van en celeste. */
+.flow-card .ssk,
+.history-row .ssk {
+  --ssk-a: rgba(132, 179, 206, 0.28);
+  --ssk-b: rgba(132, 179, 206, 0.1);
+}
+@keyframes ssk-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Las piezas aparecen de a una (--i); empiezan a los 80 ms para que una carga rápida no parpadee. */
+.ssk-in {
+  animation: ssk-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+@keyframes ssk-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.ssk-col {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ssk-push {
+  margin-left: auto;
+}
+.ssk-head {
+  justify-items: center;
+  margin-bottom: 18px;
+}
+
+/* Paquete fantasma: la pastilla sin relleno, solo el contorno. */
+.pack.pack-sk {
+  background: rgba(245, 238, 221, 0.05);
+  box-shadow: inset 0 0 0 1.5px rgba(245, 238, 221, 0.16);
+}
+
+.ssk-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ssk-step + .ssk-step {
+  margin-top: 22px;
+}
+.ssk-step .ssk-col {
+  flex: 1;
+}
+.ssk-pair {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssk,
+  .ssk-in {
+    animation: none;
+  }
+}

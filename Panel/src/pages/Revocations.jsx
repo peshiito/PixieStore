@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CardsSk } from "../skeleton/pages";
 import { AnimatePresence, m } from "motion/react";
 import { ITEM } from "../motion/list";
 import { Link } from "react-router-dom";
@@ -40,6 +41,7 @@ export default function Revocations() {
         ]}
       />
       <ErrorLine error={error} />
+      {!data && !error && <CardsSk count={2} label="Cargando los arrepentimientos…" />}
       {data && !data.length && <EmptyBox title={handled ? "Todavía no resolviste ninguno" : "No hay arrepentimientos pendientes"} />}
       <ul className="adm-stack">
         <AnimatePresence initial={false} mode="popLayout">

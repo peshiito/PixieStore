@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CardsSk } from "../skeleton/pages";
 import { AnimatePresence, m } from "motion/react";
 import { ITEM } from "../motion/list";
 import { adminApi, dateTime } from "../adminApi";
@@ -23,6 +24,7 @@ export default function Reviews() {
       <PageHead title="Reseñas" sub="Las de 4 y 5 estrellas se publican solas. Las de 1 a 3 (o las que frena el filtro) llegan acá primero, para que puedas ayudar al cliente." />
       <Tabs label="Reseñas" tabs={TABS.map((t) => ({ ...t, count: t.value === tab ? data?.length : 0 }))} value={tab} onChange={setTab} />
       <ErrorLine error={error} />
+      {!data && !error && <CardsSk label="Cargando las reseñas…" />}
       {data && !data.length && <EmptyBox title={EMPTY[tab]}>{tab === "HELD" && "Cuando llegue una de 1 a 3 estrellas, aparece acá."}</EmptyBox>}
       <ul className="adm-stack">
         <AnimatePresence initial={false} mode="popLayout">

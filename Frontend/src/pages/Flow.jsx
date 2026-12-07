@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { HistorySk, OrderSk } from "../components/Skeleton";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { fmtAmount, money } from "../data/catalog";
 import { api, shortDate } from "../lib/api";
@@ -51,13 +52,7 @@ function useOrder({ poll = false } = {}) {
 /** Lo que se muestra mientras carga o si falla, antes de tener el pedido. */
 function orderFallback({ order, error, loading }) {
   if (order) return null;
-  if (loading)
-    return (
-      <main className="flow container flow-center" aria-busy="true">
-        <Jelly width={96} height={130} tentLen={1.9} />
-        <p className="flow-sub">Buscando tu pedido…</p>
-      </main>
-    );
+  if (loading) return <OrderSk />;
   if (error?.code === "NOT_FOUND" || error?.code === "VALIDATION_ERROR") return <OrderMissing />;
   return <ServerError />;
 }
@@ -439,7 +434,8 @@ export function Track() {
           <Icon name={searching ? "loader" : "search"} size={20} />
         </button>
       </form>
-      {done && (
+      {searching && <HistorySk />}
+      {done && !searching && (
         <section aria-live="polite">
           <p className="eyebrow-note">
             {failed

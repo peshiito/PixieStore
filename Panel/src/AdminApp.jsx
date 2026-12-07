@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import ShellSk from "./skeleton/ShellSk";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { adminApi } from "./adminApi";
 import Login from "./pages/Login";
@@ -78,7 +79,7 @@ export default function AdminApp() {
     return () => window.removeEventListener("adm:expired", expired);
   }, []);
 
-  if (me === undefined) return <div className="adm adm-loading">Cargando…</div>;
+  if (me === undefined) return <ShellSk />;
   if (me === null)
     return (
       <>

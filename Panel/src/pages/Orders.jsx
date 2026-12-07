@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TableSk } from "../skeleton/pages";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { STATUS, adminApi, dateTime, money } from "../adminApi";
 import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
@@ -75,7 +76,8 @@ export default function Orders() {
       </section>
       <ErrorLine error={error} />
       <section className="adm-card adm-table-card2">
-        {data && !data.rows.length && <p className="adm-empty-box">{loading ? "Cargando…" : "No hay pedidos con ese filtro."}</p>}
+        {!data && !error && <TableSk label="Cargando los pedidos…" cols={[90, 110, 100, 90, 60, 70, 84]} />}
+        {data && !data.rows.length && !loading && <p className="adm-empty-box">No hay pedidos con ese filtro.</p>}
         {data?.rows.length > 0 && (
           <table className="adm-dtable adm-orders">
             <thead>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TbodySk } from "../skeleton/pages";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { ActionButton, Badge, ErrorLine, useLoad } from "../ui";
@@ -50,6 +51,7 @@ export default function PriceTable() {
             </tr>
           </thead>
           <tbody>
+            {!data && !error && <TbodySk cols={m !== null ? [130, 70, 80, 60, 70, 50, 70] : [130, 70, 80, 60, 70, 50]} />}
             {data?.rows.map((r) => (
               <tr key={r.id} className={r.stock.onSale ? "" : "is-off"}>
                 <th scope="row" className="mono">

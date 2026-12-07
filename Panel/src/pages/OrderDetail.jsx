@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { OrderSk } from "../skeleton/pages";
 import { adminApi, dateTime, money } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { Badge, Card, Copy, ErrorLine, useLoad } from "../ui";
@@ -18,7 +19,7 @@ export default function OrderDetail() {
     </Link>
   );
   if (error) return <>{back}<ErrorLine error={error} /></>;
-  if (!o) return <>{back}<p className="adm-muted">Cargando…</p></>;
+  if (!o) return <>{back}<OrderSk /></>;
   const manage = me.can("orders.manage") && !o.refundedAt;
   return (
     <>

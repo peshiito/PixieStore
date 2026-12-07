@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PacksSk } from "../components/Skeleton";
 import { Link } from "react-router-dom";
 import MedusaHero from "../components/MedusaHero";
 import JellyField from "../components/JellyField";
@@ -92,7 +93,7 @@ function Reviews() {
 }
 
 function Packs() {
-  const { add, drop, items, packs } = useStore();
+  const { add, drop, items, packs, packsReady } = useStore();
   const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
     <section id="paquetes" className="packs" aria-labelledby="packs-title" data-band="packs">
@@ -101,8 +102,9 @@ function Packs() {
           Elegí tu paquete
         </h2>
         <p className="sec-sub" data-fx>Precios finales en pesos. Se acredita directo en tu ID.</p>
-        <ul className="pack-list">
-          {packs.map((p) => {
+        <ul className="pack-list" aria-busy={!packsReady}>
+          {!packsReady && <PacksSk count={packs.length} />}
+          {packsReady && packs.map((p) => {
             const q = inCart(p.id);
             const off = p.available === false;
             return (

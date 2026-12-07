@@ -27,7 +27,9 @@ export default function ScrollDissolve() {
     resize();
     window.addEventListener("resize", resize);
 
-    const els = [...document.querySelectorAll("[data-fx]")];
+    // Se vuelven a buscar cuando cambia la página (p. ej. los paquetes reemplazan a su esqueleto).
+    let els = [...document.querySelectorAll("[data-fx]")];
+    let stale = false;
     const prev = new Map();
     const bubbles = [];
     let raf = 0;
@@ -57,6 +59,10 @@ export default function ScrollDissolve() {
       const vh = innerHeight;
       const dy = scrollY - lastY;
       lastY = scrollY;
+      if (stale) {
+        els = [...document.querySelectorAll("[data-fx]")];
+        stale = false;
+      }
       for (const el of els) {
         const r = el.getBoundingClientRect();
         // se mide desde el borde que se va (no desde el centro), así los bloques altos no quedan apagados
@@ -139,6 +145,11 @@ export default function ScrollDissolve() {
     // también cuando la página se reacomoda (p. ej. al pasar de PC a celular la medusa cambia de tamaño)
     const ro = new ResizeObserver(kick);
     ro.observe(document.body);
+    const mo = new MutationObserver(() => {
+      stale = true;
+      kick();
+    });
+    mo.observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
     // primer estado sin burbujas
     update();
     kick();
@@ -146,6 +157,7 @@ export default function ScrollDissolve() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      mo.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
       window.removeEventListener("resize", resize);

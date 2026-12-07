@@ -1,4 +1,5 @@
 import { adminApi, money } from "../adminApi";
+import { DashboardSk } from "../skeleton/pages";
 import { useMe } from "../AdminApp";
 import { ErrorLine, PageHead, useLoad } from "../ui";
 import { arToday, longToday, usd } from "../format";
@@ -34,6 +35,7 @@ export default function Dashboard() {
         </span>
       </PageHead>
       <ErrorLine error={error} />
+      {!data && !error && <DashboardSk />}
       <Alerts settings={settings} provider={provider} pending={pending?.length} toAttend={others} />
       {data && (
         <div className="adm-stats">

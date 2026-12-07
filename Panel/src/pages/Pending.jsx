@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { CardsSk } from "../skeleton/pages";
 import { AnimatePresence, m } from "motion/react";
 import { ITEM } from "../motion/list";
 import { Link } from "react-router-dom";
@@ -24,6 +25,7 @@ export default function Pending() {
         sub={data && (data.length ? `${data.length} ${data.length === 1 ? "pedido" : "pedidos"} · ${todo} para resolver · se actualiza sola cada 15 segundos` : "Se actualiza sola cada 15 segundos")}
       />
       <ErrorLine error={error} />
+      {!data && !error && <CardsSk label="Cargando los pedidos sin entregar…" />}
       {data && !data.length && <p className="adm-empty-box">Todos los pedidos pagos están entregados.</p>}
       <ul className="adm-stack" aria-live="polite">
         <AnimatePresence initial={false} mode="popLayout">

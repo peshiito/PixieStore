@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PeopleSk } from "../skeleton/pages";
 import { adminApi } from "../adminApi";
 import { ActionButton, Badge, Card, ErrorLine, PageHead, useLoad } from "../ui";
 import { notify } from "../lib/notify";
@@ -70,6 +71,7 @@ export default function Team() {
       <div className="adm-team">
         <Card title="Personas" actions={data && <small>{data.members.length}</small>}>
           <ul className="adm-people">
+            {!data && !error && <PeopleSk />}
             {data?.members.map((m) => (
               <li key={m.id}>
                 <div className="adm-person-row">

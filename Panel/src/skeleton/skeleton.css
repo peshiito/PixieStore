@@ -1,0 +1,187 @@
+/* Esqueletos de carga (skeleton/Skeleton.jsx). Mismo radio y bordes que las tarjetas reales. */
+.sk {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 6px;
+  /* Un solo brillo para toda la pantalla: el degradado se fija a la ventana, así pasa por todos los
+     bloques a la vez en vez de que cada uno brille por su cuenta. */
+  background-color: #e6edf2;
+  background-image: linear-gradient(100deg, #e6edf2 42%, #f3f7fa 50%, #e6edf2 58%);
+  background-size: 300% 100%;
+  background-attachment: fixed;
+  animation: sk-shine 1.6s linear infinite;
+}
+.sk-round {
+  border-radius: 999px;
+}
+@keyframes sk-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.sk-zone {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.adm-shell.sk-zone {
+  gap: 0;
+}
+ul.sk-zone {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Las tarjetas se arman de a una: aparecen en orden (--i) con una subida corta. Empiezan después
+   de 80 ms, así una carga rápida no llega a mostrar el esqueleto y no parpadea. */
+.sk-card,
+.sk-tr,
+.sk-person {
+  animation: sk-in 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+.sk-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sk-between {
+  justify-content: space-between;
+}
+.sk-col {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sk-end {
+  justify-items: end;
+}
+.sk-push {
+  margin-left: auto;
+}
+.sk-head {
+  margin-bottom: 4px;
+}
+.sk-line {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--a-border-soft);
+}
+.sk-line:last-child {
+  border-bottom: 0;
+}
+.sk-facts {
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.sk-pagehead {
+  display: grid;
+  gap: 8px;
+}
+/* Sobre el fondo gris (fuera de las tarjetas) el bloque va un poco más oscuro para que se vea. */
+.sk-pagehead .sk {
+  background-color: #dce5eb;
+  background-image: linear-gradient(100deg, #dce5eb 42%, #ebf0f4 50%, #dce5eb 58%);
+}
+
+/* Barras de la semana: crecen desde abajo como las reales. */
+.sk-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 160px;
+  padding-top: 8px;
+}
+.sk-bars .sk {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+.sk-chart {
+  border-radius: 8px;
+}
+
+/* Filas de tabla. En el celular quedan apiladas como las tarjetas de las tablas reales. */
+.sk-trow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--a-border-soft);
+}
+.sk-trow:last-child {
+  border-bottom: 0;
+}
+.sk-trow .sk:last-child {
+  margin-left: auto;
+}
+.sk-tr td {
+  vertical-align: middle;
+}
+.sk-person {
+  list-style: none;
+}
+
+/* Menú en la primera carga. */
+.sk-nav {
+  pointer-events: none;
+}
+.sk-only-phone {
+  display: grid;
+}
+@media (max-width: 899px) {
+  .sk-nav {
+    justify-items: center;
+  }
+  .sk-nav-label {
+    width: 70% !important;
+  }
+}
+@media (min-width: 900px) {
+  .sk-zone {
+    gap: 24px;
+  }
+  .sk-only-phone {
+    display: none;
+  }
+  .sk-trow {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk,
+  .sk-card,
+  .sk-tr,
+  .sk-person {
+    animation: none;
+  }
+}
