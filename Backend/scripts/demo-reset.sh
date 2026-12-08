@@ -18,6 +18,8 @@ PORT=4110
 CORS_ORIGIN=http://localhost:4173
 DATABASE_URL=$DEMO_URL
 DEMO_MODE=si
+# Visitante → Cloudflare/cloudflared → vite preview → backend: la IP real es la 2.ª desde el final.
+TRUST_PROXY=2
 CHYTAPAY_MODE=mock
 FULFILLMENT_MODE=jadh
 JADH_MODE=mock
