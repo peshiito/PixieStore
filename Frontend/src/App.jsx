@@ -11,6 +11,7 @@ import Home from "./pages/Home";
 import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
+import DemoBadge from "./components/DemoBadge";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
 /** Enlaces con # a otra página. Sin #, la vuelta arriba la hace la transición al terminar de salir. */
@@ -39,6 +40,7 @@ export default function App() {
         Ir a los paquetes
       </a>
       <Navbar />
+      <DemoBadge show={maintenance.demo} />
       <ScrollTop />
       <PageTransition pageKey={pathname} lift={pathname === "/" ? 0 : 8} onExitComplete={toTop}>
       <ErrorBoundary key={pathname}>

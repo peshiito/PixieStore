@@ -29,6 +29,8 @@ const envSchema = z.object({
   JADH_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   /** Carpeta de archivos subidos (fotos de reseñas). Fuera del repo. */
   UPLOADS_DIR: z.string().min(1).default('uploads'),
+  /** si = demo pública para mostrar (todo simulado, sin claves; ver docs/demo-guia.md). */
+  DEMO_MODE: optional(z.literal('si')),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -49,6 +51,9 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
   }
   if (data.CHYTAPAY_MODE !== 'mock') {
     throw new Error('Chytapay real todavía no está conectado: usar CHYTAPAY_MODE=mock');
+  }
+  if (data.DEMO_MODE && (data.JADH_MODE !== 'mock' || data.JADH_API_KEY)) {
+    throw new Error('DEMO_MODE=si exige JADH_MODE=mock y SIN JADH_API_KEY (nunca gastar saldo)');
   }
   return data;
 }

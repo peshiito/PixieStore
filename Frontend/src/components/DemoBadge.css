@@ -1,0 +1,38 @@
+/* Cinta fija de la demo: arriba a la izquierda, debajo del menú (no tapa la barra del carrito). */
+.demo-badge {
+  position: fixed;
+  z-index: 39;
+  top: calc(72px + env(safe-area-inset-top) + 8px);
+  left: 12px;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 6px 12px 6px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #f5eedd;
+  color: #123f57;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(8, 44, 66, 0.25);
+  pointer-events: none;
+}
+.demo-badge strong {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #16587b;
+  color: #f5eedd;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .demo-badge {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+  }
+}

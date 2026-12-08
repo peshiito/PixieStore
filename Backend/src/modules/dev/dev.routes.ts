@@ -29,6 +29,11 @@ devRouter.use((_req, _res, next) => {
   next();
 });
 
+// En la demo pública solo queda el simulador de pago (lo usa el botón "Ya pagué"): nadie con el link
+// puede tirar abajo la tienda ni cambiar el saldo simulado.
+const notInDemo = (_req: unknown, _res: unknown, next: (e?: unknown) => void) =>
+  next(env.DEMO_MODE ? new AppError(404, 'ROUTE_NOT_FOUND', 'No existe') : undefined);
+
 const input = z.object({
   code: orderCodeSchema,
   kind: z.enum(['total', 'partial', 'expired']).default('total'),
@@ -59,7 +64,7 @@ devRouter.post('/chytapay/simulate', async (req, res) => {
 });
 
 /** Simula que JADH o Chytapay se caen (solo los clientes simulados lo leen). */
-devRouter.post('/outage', (req, res) => {
+devRouter.post('/outage', notInDemo, (req, res) => {
   const body = z
     .object({ service: z.enum(['jadh', 'chytapay']), down: z.boolean() })
     .parse(req.body);
@@ -68,7 +73,7 @@ devRouter.post('/outage', (req, res) => {
 });
 
 /** Cambia el saldo del JADH SIMULADO (para probar "se acabó el saldo"). Con JADH real no existe. */
-devRouter.post('/jadh-balance', async (req, res) => {
+devRouter.post('/jadh-balance', notInDemo, async (req, res) => {
   if (jadhClient.mode !== 'mock') throw new AppError(404, 'ROUTE_NOT_FOUND', 'No existe');
   const { balance } = z.object({ balance: z.number().min(0).max(100_000) }).parse(req.body);
   mockJadhControls.setBalance(balance);

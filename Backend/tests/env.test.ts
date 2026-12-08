@@ -22,3 +22,21 @@ describe('configuración de JADH', () => {
     expect(live.JADH_MODE).toBe('live');
   });
 });
+
+describe('modo demo', () => {
+  it('arranca solo con todo simulado y sin la clave de JADH', () => {
+    expect(parseEnv({ ...base, DEMO_MODE: 'si' }).DEMO_MODE).toBe('si');
+    expect(() => parseEnv({ ...base, DEMO_MODE: 'si', JADH_API_KEY: 'jadh_x' })).toThrow(
+      /DEMO_MODE/,
+    );
+    expect(() =>
+      parseEnv({
+        ...base,
+        DEMO_MODE: 'si',
+        JADH_MODE: 'live',
+        JADH_API_KEY: 'jadh_x',
+        JADH_LIVE_CONFIRM: 'si',
+      }),
+    ).toThrow(/DEMO_MODE/);
+  });
+});

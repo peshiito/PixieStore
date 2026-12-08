@@ -20,7 +20,9 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "jadh:check": "tsx --env-file=.env scripts/jadh-check.ts",
-    "admin:create": "tsx --env-file=.env scripts/admin-create.ts"
+    "admin:create": "tsx --env-file=.env scripts/admin-create.ts",
+    "demo": "tsx --env-file=.env.demo src/server.ts",
+    "demo:reset": "bash scripts/demo-reset.sh"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
