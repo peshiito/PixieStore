@@ -28,5 +28,5 @@ resellersInsightsRouter.get('/insights/abuse', async (_req, res) => {
 });
 
 resellersInsightsRouter.get('/insights/coverage', async (_req, res) => {
-  sendOk(res, await resellerCoverage());
+  sendOk(res, await resellerCoverage(currentAdmin(res).permissions.includes('provider.view')));
 });

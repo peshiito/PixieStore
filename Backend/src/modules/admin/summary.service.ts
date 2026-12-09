@@ -24,7 +24,9 @@ export async function adminSummary(permissions: Permission[]) {
     ]);
   const stock = permissions.includes('provider.view') ? await refreshStock() : null;
   // Revendedores: saldo cargado vs. lo que alcanza JADH, y si el control diario encontró diferencias.
-  const resellers = permissions.includes('resellers.view') ? await resellerCoverage() : null;
+  const resellers = permissions.includes('resellers.view')
+    ? await resellerCoverage(permissions.includes('provider.view'))
+    : null;
   return {
     ordersToday,
     salesToday: salesToday._sum.totalArs ?? 0,
