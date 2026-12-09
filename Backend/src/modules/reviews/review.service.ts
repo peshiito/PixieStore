@@ -17,7 +17,10 @@ export function moderationReason(input: ReviewInput, nick: string | null): strin
 /** El comprador opina desde su pedido (el código es su credencial). Una reseña por pedido entregado. */
 export async function createReview(code: string, input: ReviewInput, photo?: Buffer) {
   const order = await prisma.order.findUnique({ where: { code } });
-  if (!order) throw new AppError(404, 'NOT_FOUND', 'No encontramos ese pedido');
+  // Los pedidos de revendedores no opinan: tienen muchos códigos y podrían llenar la tienda de 5 ★.
+  if (!order || order.channel === 'RESELLER') {
+    throw new AppError(404, 'NOT_FOUND', 'No encontramos ese pedido');
+  }
   if (order.status !== 'ENTREGADO') {
     throw new AppError(
       409,
