@@ -10,6 +10,7 @@ import { refreshUsdRate } from '../modules/finance/usd-rate.js';
 import { refreshChyHealth } from '../modules/payments/chy-health.js';
 import { watchStore } from '../modules/maintenance/store-watch.js';
 import { refreshStock } from '../modules/providers/stock-state.js';
+import { reconcileResellerWallets } from '../modules/resellers/wallet/wallet-reconcile.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
@@ -27,6 +28,8 @@ export function startJobs(): () => void {
     // ¿Chytapay responde? y mantenimiento automático si JADH o Chytapay están caídos unos minutos.
     scheduleJob('chytapay-health', 60_000, () => refreshChyHealth()),
     scheduleJob('store-watch', 60_000, () => watchStore(), false),
+    // Control diario: el saldo de cada revendedor = la suma de sus movimientos.
+    scheduleJob('reseller-reconcile', 24 * 60 * 60_000, () => reconcileResellerWallets()),
     ...(env.FULFILLMENT_MODE === 'fake'
       ? [scheduleJob('fake-fulfillment', 2000, () => deliverFakeOrders())]
       : [

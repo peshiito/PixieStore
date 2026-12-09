@@ -1,31 +1,32 @@
 /// Revendedor ("Pixie Revendedores"): cuenta creada SOLO por Ezequiel desde el panel (nadie se
 /// registra solo). Separada de los compradores (que no tienen cuenta) y del equipo (`Admin`).
 model Reseller {
-  id                 Int               @id @default(autoincrement())
+  id                 Int                @id @default(autoincrement())
   /// Con esto entra (minúsculas, letras, números, punto, guion y guion bajo).
-  username           String            @unique @db.VarChar(40)
-  name               String            @db.VarChar(60)
-  whatsapp           String            @db.VarChar(30)
+  username           String             @unique @db.VarChar(40)
+  name               String             @db.VarChar(60)
+  whatsapp           String             @db.VarChar(30)
   /// También puede entrar con el email (si Ezequiel lo cargó).
-  email              String?           @unique @db.VarChar(191)
-  passwordHash       String            @db.VarChar(255)
+  email              String?            @unique @db.VarChar(191)
+  passwordHash       String             @db.VarChar(255)
   /// true al crearla o cuando Ezequiel le pone una contraseña nueva: lo primero es cambiarla.
-  mustChangePassword Boolean           @default(true)
+  mustChangePassword Boolean            @default(true)
   /// Pausada = no entra, sus sesiones se cierran y el saldo queda congelado.
-  active             Boolean           @default(true)
+  active             Boolean            @default(true)
   /// Nota interna de Ezequiel (el revendedor nunca la ve).
-  notes              String?           @db.VarChar(300)
-  failedLogins       Int               @default(0)
+  notes              String?            @db.VarChar(300)
+  failedLogins       Int                @default(0)
   failWindowAt       DateTime?
   lockedUntil        DateTime?
   lastLoginAt        DateTime?
   /// Saldo en pesos. Solo lo cambia resellers/wallet.service.ts (siempre con su movimiento al lado).
-  balanceArs         Int               @default(0)
+  balanceArs         Int                @default(0)
   createdById        Int
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  createdBy          Admin             @relation("ResellerCreatedBy", fields: [createdById], references: [id])
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  createdBy          Admin              @relation("ResellerCreatedBy", fields: [createdById], references: [id])
   sessions           ResellerSession[]
+  movements          ResellerMovement[]
 }
 
 /// Sesión del revendedor (cookie pe_rev). En la DB solo el hash del token.
@@ -42,4 +43,38 @@ model ResellerSession {
   reseller   Reseller  @relation(fields: [resellerId], references: [id])
 
   @@index([resellerId, revokedAt])
+}
+
+enum ResellerMovementType {
+  /// Carga de saldo (por ahora solo a mano; después Chytapay o Binance).
+  TOPUP
+  /// Compra en Pixie Revendedores.
+  PURCHASE
+  /// Devolución de una recarga que no se pudo hacer.
+  REFUND
+  /// Ajuste a mano de Ezequiel (con motivo).
+  ADJUSTMENT
+  /// Ezequiel le devolvió saldo sin usar (transferencia fuera del sistema).
+  WITHDRAWAL
+}
+
+/// Cada cambio del saldo. Nada se borra ni se edita: el saldo se explica entero con esto.
+/// `reference` única = una carga, compra o devolución se anota una sola vez.
+model ResellerMovement {
+  id           Int                  @id @default(autoincrement())
+  resellerId   Int
+  type         ResellerMovementType
+  /// Con signo: +20000 entra, -1000 sale.
+  amountArs    Int
+  balanceAfter Int
+  /// Ej.: order:<id>, refund:unit:<id>, adjust:<uuid>, withdraw:<uuid>.
+  reference    String               @unique @db.VarChar(120)
+  reason       String?              @db.VarChar(200)
+  /// Quién del equipo lo hizo (ajustes, devoluciones de saldo); null si fue automático.
+  adminId      Int?
+  createdAt    DateTime             @default(now())
+  reseller     Reseller             @relation(fields: [resellerId], references: [id])
+  admin        Admin?               @relation("ResellerMovementBy", fields: [adminId], references: [id])
+
+  @@index([resellerId, createdAt])
 }

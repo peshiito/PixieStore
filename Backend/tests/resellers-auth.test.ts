@@ -1,9 +1,10 @@
 import type { Request, Response } from 'express';
 import { describe, expect, it } from 'vitest';
 import {
-  afterFailure,
   isLocked,
+  LOCK_MS,
   MAX_RESELLER_FAILS,
+  reachedLimit,
 } from '../src/modules/resellers/accounts/reseller-lock.js';
 import { requirePasswordChanged } from '../src/modules/resellers/accounts/reseller.middleware.js';
 import { resellerLoginSchema } from '../src/modules/resellers/reseller.schemas.js';
@@ -15,21 +16,12 @@ const t0 = new Date('2026-12-08T12:00:00Z');
 const later = (min: number) => new Date(t0.getTime() + min * 60_000);
 
 describe('bloqueo de la cuenta del revendedor', () => {
-  it('bloquea 15 min al llegar al tope dentro de la ventana', () => {
-    let s = { failedLogins: 0, failWindowAt: null as Date | null };
-    let last = afterFailure(s, t0);
-    for (let i = 1; i < MAX_RESELLER_FAILS; i++) {
-      s = { failedLogins: last.failedLogins, failWindowAt: last.failWindowAt };
-      last = afterFailure(s, later(i * 0.5));
-    }
-    expect(last.lockedUntil).not.toBeNull();
-    expect(isLocked(last.lockedUntil, later(10))).toBe(true);
-    expect(isLocked(last.lockedUntil, later(30))).toBe(false);
-  });
-
-  it('pasada la ventana, el contador vuelve a empezar', () => {
-    const out = afterFailure({ failedLogins: 9, failWindowAt: t0 }, later(16));
-    expect(out).toMatchObject({ failedLogins: 1, lockedUntil: null });
+  it('bloquea al llegar al tope y el bloqueo vence a los 15 min', () => {
+    expect(reachedLimit(MAX_RESELLER_FAILS - 1)).toBe(false);
+    expect(reachedLimit(MAX_RESELLER_FAILS)).toBe(true);
+    const until = new Date(t0.getTime() + LOCK_MS);
+    expect(isLocked(until, later(10))).toBe(true);
+    expect(isLocked(until, later(16))).toBe(false);
   });
 });
 

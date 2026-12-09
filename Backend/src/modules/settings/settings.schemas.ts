@@ -42,6 +42,11 @@ export const stockSchema = z.object({
   lowStockRecharges: z.number().int().min(0).max(500).default(10),
 });
 
+/** Pixie Revendedores: carga mínima de saldo (se usa cuando haya carga automática). */
+export const resellersSchema = z.object({
+  minTopupArs: z.number().int().min(0).max(10_000_000).default(10_000),
+});
+
 export const SETTINGS = {
   fulfillment: fulfillmentSchema,
   maintenance: maintenanceSchema,
@@ -49,6 +54,7 @@ export const SETTINGS = {
   fees: feesSchema,
   watch: watchSchema,
   stock: stockSchema,
+  resellers: resellersSchema,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

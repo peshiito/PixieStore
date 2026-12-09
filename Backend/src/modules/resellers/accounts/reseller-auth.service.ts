@@ -3,7 +3,7 @@ import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../shared/errors/app-error.js';
 import { hashPassword, verifyPassword } from '../../auth/password.js';
 import type { ClientMeta } from '../../auth/session.service.js';
-import { afterFailure, isLocked } from './reseller-lock.js';
+import { isLocked, registerResellerFailure } from './reseller-lock.js';
 import { createResellerSession, revokeResellerSessions } from './reseller-session.js';
 
 export const invalidReseller = () =>
@@ -24,9 +24,7 @@ export async function resellerLogin(login: string, password: string, meta: Clien
   const ok = await verifyPassword(r?.passwordHash ?? null, password);
   const locked = isLocked(r?.lockedUntil ?? null);
   if (!r || !ok || !r.active || locked) {
-    if (r && !locked) {
-      await prisma.reseller.update({ where: { id: r.id }, data: afterFailure(r, new Date()) });
-    }
+    if (r && !locked) await registerResellerFailure(r.id);
     throw invalidReseller();
   }
   await prisma.reseller.update({
