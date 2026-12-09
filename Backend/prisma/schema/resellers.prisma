@@ -27,6 +27,7 @@ model Reseller {
   createdBy          Admin              @relation("ResellerCreatedBy", fields: [createdById], references: [id])
   sessions           ResellerSession[]
   movements          ResellerMovement[]
+  orders             Order[]
 }
 
 /// Sesión del revendedor (cookie pe_rev). En la DB solo el hash del token.

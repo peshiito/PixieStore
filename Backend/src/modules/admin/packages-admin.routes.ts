@@ -20,6 +20,8 @@ const patchSchema = z.object({
   priceArs: z.number().int().min(100).max(10_000_000).optional(),
   active: z.boolean().optional(),
   popular: z.boolean().optional(),
+  /** Precio de Pixie Revendedores (null = no se vende a revendedores). */
+  resellerPriceArs: z.number().int().min(100).max(10_000_000).nullable().optional(),
 });
 
 /** Precio de venta, pausar/reactivar y "Más pedido". El costo en JADH no se toca desde acá. */

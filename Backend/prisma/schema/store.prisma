@@ -19,22 +19,30 @@ enum OrderStatus {
 /// Paquete que vende la tienda. El precio es el de venta (ARS) y lo decide Ezequiel.
 model Package {
   /// Mismo id que usa el frontend ("110", "572"…).
-  id            String          @id @db.VarChar(20)
-  diamonds      Int
-  priceArs      Int
-  popular       Boolean         @default(false)
-  active        Boolean         @default(true)
-  sortOrder     Int             @default(0)
+  id               String          @id @db.VarChar(20)
+  diamonds         Int
+  priceArs         Int
+  popular          Boolean         @default(false)
+  active           Boolean         @default(true)
+  sortOrder        Int             @default(0)
   /// Producto y paquete en JADH Store (provisorio hasta que JADH confirme el de Argentina).
-  jadhProductId Int?
-  jadhPackageId Int?
+  jadhProductId    Int?
+  jadhPackageId    Int?
   /// false si JADH lo marcó sin stock o pausado (lo actualiza el job del catálogo).
-  jadhAvailable Boolean         @default(true)
+  jadhAvailable    Boolean         @default(true)
   /// Lo que nos cobra JADH por este paquete (en la moneda de la cuenta, USD). Lo actualiza el job del
   /// catálogo. Es dato de la base: nunca va al repo.
-  jadhCostUsd   Decimal?        @db.Decimal(12, 4)
-  lines         OrderLine[]
-  units         ProviderOrder[]
+  /// Precio para Pixie Revendedores (ARS). null = no se vende a revendedores.
+  resellerPriceArs Int?
+  jadhCostUsd      Decimal?        @db.Decimal(12, 4)
+  lines            OrderLine[]
+  units            ProviderOrder[]
+}
+
+/// Por dónde entró el pedido: la tienda pública o Pixie Revendedores (pagado con saldo).
+enum OrderChannel {
+  STORE
+  RESELLER
 }
 
 /// Pedido del comprador. Nombre y teléfono son privados: nunca salen en la vista pública.
@@ -52,6 +60,8 @@ model Order {
   status           OrderStatus         @default(PAGO)
   /// Pedido de muestra (pantallas de seguimiento y error). El motor de recargas NUNCA lo toca.
   isDemo           Boolean             @default(false)
+  /// Por dónde entró: tienda pública o Pixie Revendedores (pagado con saldo).
+  channel          OrderChannel        @default(STORE)
   /// Cobro de Chytapay del pedido (su referenceId es el código del pedido).
   paymentRequestId String?             @db.VarChar(64)
   /// Hasta cuándo se puede pagar (después hay unos minutos de gracia).
@@ -69,6 +79,9 @@ model Order {
   payments         Payment[]
   review           Review?
   revocations      RevocationRequest[]
+  /// Revendedor que lo compró con su saldo (solo channel = RESELLER).
+  resellerId       Int?
+  reseller         Reseller?           @relation(fields: [resellerId], references: [id])
 
   @@index([playerId, createdAt])
   @@index([status, expiresAt])
@@ -122,6 +135,8 @@ model ProviderOrder {
   usdRate         Decimal?   @db.Decimal(12, 2)
   /// Lo que costó cargarla a mano (con otro proveedor), si el equipo lo informó.
   manualCostArs   Int?
+  /// Pedido de revendedor: cuándo se le devolvió el saldo de esta recarga fallida (nunca dos veces).
+  refundedAt      DateTime?
   /// Última respuesta completa de JADH (sin la clave).
   response        Json?
   createdAt       DateTime   @default(now())

@@ -4,6 +4,7 @@ import { createRateLimiter } from '../../middlewares/rate-limit.js';
 import { resellerAuthRouter } from './accounts/reseller-auth.routes.js';
 import { requirePasswordChanged, requireReseller } from './accounts/reseller.middleware.js';
 import { walletRouter } from './wallet/wallet.routes.js';
+import { resellerOrdersRouter } from './orders/reseller-orders.routes.js';
 
 /**
  * Pixie Revendedores (/api/resellers). Cookie propia (pe_rev) y el mismo anti-CSRF que el panel.
@@ -16,3 +17,4 @@ resellersRouter.use(resellerAuthRouter);
 // Desde acá: sesión + contraseña ya cambiada.
 resellersRouter.use(requireReseller, requirePasswordChanged);
 resellersRouter.use(walletRouter);
+resellersRouter.use(resellerOrdersRouter);

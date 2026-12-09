@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `Order` ADD COLUMN `channel` ENUM('STORE', 'RESELLER') NOT NULL DEFAULT 'STORE';

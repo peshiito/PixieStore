@@ -3,6 +3,7 @@ import { AppError } from '../../shared/errors/app-error.js';
 import { emitOrderPaid } from '../fulfillment/fulfillment-trigger.js';
 import { kickJadhFulfillment } from '../fulfillment/jadh-fulfillment.js';
 import { audit } from './admin-audit.js';
+import { refundResellerOrder } from '../resellers/orders/reseller-refund.js';
 
 /** AB790-803-1 → AB790-803-1-R1 → AB790-803-1-R2… (una referencia nueva por reintento). */
 export function nextRetryReference(ref: string): string {
@@ -33,6 +34,15 @@ export async function approvePayment(code: string, adminId: number): Promise<voi
 
 /** La plata se devolvió (por fuera). Atómico: no se marca dos veces ni pisa una aprobación. */
 export async function markRefunded(code: string, adminId: number, note?: string): Promise<void> {
+  const order = await find(code);
+  if (order.channel === 'RESELLER') {
+    // Revendedor: se le devuelve el SALDO (no plata por fuera), una sola vez.
+    if (order.status !== 'FALLIDO' || order.refundedAt)
+      throw badState('Ya se le devolvió el saldo');
+    const amount = await refundResellerOrder(order.id);
+    await audit(adminId, 'order.refunded_balance', code, { amount, ...(note && { note }) });
+    return;
+  }
   const { count } = await prisma.order.updateMany({
     where: { code, status: { in: ['FALLIDO', 'REVISION', 'VENCIDO'] }, refundedAt: null },
     data: { refundedAt: new Date() },

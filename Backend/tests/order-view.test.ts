@@ -12,6 +12,8 @@ const order = {
   totalArs: 1200,
   status: 'PENDIENTE' as const,
   isDemo: false,
+  channel: 'STORE' as const,
+  resellerId: null,
   paymentRequestId: null,
   refundedAt: null,
   feeArs: 0,
