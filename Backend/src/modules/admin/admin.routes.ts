@@ -14,6 +14,7 @@ import { metricsAdminRouter } from '../finance/metrics-admin.routes.js';
 import { providerAdminRouter } from '../providers/provider-admin.routes.js';
 import { resellersAdminRouter } from './resellers/resellers-admin.routes.js';
 import { resellersWalletAdminRouter } from './resellers/resellers-wallet-admin.routes.js';
+import { resellersInsightsRouter } from './resellers/resellers-insights.routes.js';
 
 /** /api/admin: todo exige sesión del panel y, lo que modifica, el header anti-CSRF. */
 export const adminRouter = Router();
@@ -33,4 +34,5 @@ adminRouter.use('/finance', financeAdminRouter);
 adminRouter.use('/provider', providerAdminRouter);
 // Antes que /resellers/:id: /resellers/settings no es una cuenta.
 adminRouter.use('/resellers', resellersWalletAdminRouter);
+adminRouter.use('/resellers', resellersInsightsRouter);
 adminRouter.use('/resellers', resellersAdminRouter);

@@ -1,3 +1,4 @@
+import type { OrderChannel } from '../../generated/prisma/client.js';
 import { customers } from './metrics-customers.js';
 import { financeReport } from './report.service.js';
 import { rangeSchema, type ReportRange } from './report-range.js';
@@ -8,13 +9,13 @@ import { cutAtSameMoment, trend } from './metrics.calc.js';
  * Métricas del período contra el anterior. Sin `full` (permiso de finanzas) no sale nada de
  * ganancia, costo, comisión ni margen: se quita acá, no en la pantalla.
  */
-export async function financeMetrics(range: ReportRange, full: boolean) {
+export async function financeMetrics(range: ReportRange, full: boolean, channel?: OrderChannel) {
   const prevRange = cutAtSameMoment(range, rangeSchema.parse(previousRange(range.from, range.to)));
   const [cur, prev, clients, prevClients] = await Promise.all([
-    financeReport(range),
-    financeReport(prevRange),
-    customers(range),
-    customers(prevRange),
+    financeReport(range, channel),
+    financeReport(prevRange, channel),
+    customers(range, channel),
+    customers(prevRange, channel),
   ]);
   const t = cur.totals;
   const p = prev.totals;

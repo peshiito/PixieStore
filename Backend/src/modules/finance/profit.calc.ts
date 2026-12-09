@@ -5,6 +5,8 @@ const num = (v: Num) => (v === null || v === undefined ? null : Number(v.toStrin
 
 export interface UnitCostInput {
   status: string;
+  /** Revendedor: se le devolvió el saldo de esta recarga (no cuenta como venta). */
+  refundedAt?: Date | null;
   costUsd: Num;
   usdRate: Num;
   manualCostArs: number | null;
@@ -36,7 +38,13 @@ export interface OrderProfitInput {
 /** Ganancia = venta − comisión de Chytapay − costo de las recargas. Devuelto = sin venta. */
 export function orderProfit(o: OrderProfitInput) {
   const costs = o.units.map(unitCostArs);
-  const revenue = o.refundedAt ? 0 : o.totalArs;
+  // Revendedor: se devuelve por recarga (puede quedar una parte vendida). Tienda: todo o nada.
+  const back = o.units.filter((u) => u.refundedAt).length;
+  const revenue = back
+    ? o.totalArs - Math.round((o.totalArs * back) / o.units.length)
+    : o.refundedAt
+      ? 0
+      : o.totalArs;
   const cost = costs.reduce((s, c) => s + c.ars, 0);
   return {
     revenue,

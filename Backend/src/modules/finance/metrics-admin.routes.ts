@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { currentAdmin } from '../../middlewares/admin-auth.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { sendOk } from '../../shared/http/response.js';
@@ -17,5 +18,9 @@ metricsAdminRouter.get('/', async (req, res) => {
   if (!full && !perms.includes('metrics.view')) {
     throw new AppError(403, 'FORBIDDEN', 'No tenés permiso para esto');
   }
-  sendOk(res, await financeMetrics(rangeSchema.parse(req.query), full));
+  const channel = z
+    .enum(['STORE', 'RESELLER'])
+    .optional()
+    .parse(req.query['channel'] || undefined);
+  sendOk(res, await financeMetrics(rangeSchema.parse(req.query), full, channel));
 });

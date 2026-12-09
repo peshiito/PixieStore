@@ -19,6 +19,9 @@ export const listQuerySchema = z.object({
   /** Rango de fechas (de creación), ej. 2026-12-01. `to` incluye todo ese día. */
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  /** Tienda pública o Pixie Revendedores (y un revendedor en particular). */
+  channel: z.enum(['STORE', 'RESELLER']).optional(),
+  resellerId: z.coerce.number().int().positive().optional(),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 const PAGE = 30;
@@ -28,6 +31,8 @@ export async function listOrders(input: z.infer<typeof listQuerySchema>) {
   const q = input.q?.toUpperCase();
   const where: Prisma.OrderWhereInput = {
     ...(input.status && { status: input.status }),
+    ...(input.channel && { channel: input.channel }),
+    ...(input.resellerId && { resellerId: input.resellerId }),
     ...((input.from ?? input.to) && {
       createdAt: {
         ...(input.from && { gte: input.from }),
@@ -47,6 +52,8 @@ export async function listOrders(input: z.infer<typeof listQuerySchema>) {
       select: {
         ...{ code: true, status: true, name: true, playerId: true, playerName: true },
         ...{ diamonds: true, totalArs: true, createdAt: true, refundedAt: true, isDemo: true },
+        channel: true,
+        reseller: { select: { id: true, name: true, username: true } },
       },
     }),
     prisma.order.count({ where }),

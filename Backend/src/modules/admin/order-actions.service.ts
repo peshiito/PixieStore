@@ -66,7 +66,8 @@ export async function retryRecharge(code: string, adminId: number): Promise<numb
     });
     if (count !== 1) throw badState('Solo se reintenta un pedido fallido sin reembolsar');
     const failed = await tx.providerOrder.findMany({
-      where: { orderId: order.id, status: 'FAILED' },
+      // Una recarga cuyo saldo ya se devolvió (revendedor) nunca se vuelve a mandar.
+      where: { orderId: order.id, status: 'FAILED', refundedAt: null },
     });
     for (const unit of failed) {
       await tx.providerOrder.update({

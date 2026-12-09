@@ -17,6 +17,7 @@ const UNIT_TEXT: Record<string, string> = {
 };
 
 export function orderTimeline(o: {
+  channel?: string;
   createdAt: Date;
   paidAt: Date | null;
   deliveredAt: Date | null;
@@ -40,7 +41,14 @@ export function orderTimeline(o: {
       text: `Aviso de pago de $${p.amountArs} (${p.kind})`,
     });
   }
-  if (o.paidAt) ev.push({ at: o.paidAt, kind: 'pago', text: 'Pago confirmado' });
+  const reseller = o.channel === 'RESELLER';
+  if (o.paidAt) {
+    ev.push({
+      at: o.paidAt,
+      kind: 'pago',
+      text: reseller ? 'Pagado con saldo' : 'Pago confirmado',
+    });
+  }
   for (const u of o.units) {
     ev.push({ at: u.createdAt, kind: 'recarga', text: `Recarga ${u.externalOrderId} creada` });
     if (u.status !== 'QUEUED' || u.lastError) {
@@ -58,6 +66,11 @@ export function orderTimeline(o: {
   }
   if (o.deliveredAt) ev.push({ at: o.deliveredAt, kind: 'pedido', text: 'Pedido entregado' });
   if (o.refundedAt)
-    ev.push({ at: o.refundedAt, kind: 'pedido', text: 'Plata devuelta al cliente' });
+    ev.push({
+      // Devolver el saldo también toca la recarga: que la devolución quede después de la falla.
+      at: new Date(Math.max(o.refundedAt.getTime(), ...o.units.map((u) => u.updatedAt.getTime()))),
+      kind: 'pedido',
+      text: reseller ? 'Saldo devuelto al revendedor' : 'Plata devuelta al cliente',
+    });
   return ev.sort((a, b) => a.at.getTime() - b.at.getTime());
 }

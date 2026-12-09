@@ -34,7 +34,7 @@ export async function buyWithBalance(who: AuthReseller, input: BuyInput) {
             ...{ name: reseller.name, phone: reseller.whatsapp.slice(0, 20) },
             ...{ playerId: input.playerId, playerName, status: 'PENDIENTE' },
             ...{ diamonds: (pkg?.diamonds ?? 0) * input.qty, totalArs: total, feeArs: 0 },
-            ...{ expiresAt: now, paidAt: now },
+            ...{ createdAt: now, expiresAt: now, paidAt: now },
             lines: { create: { packageId: input.packageId, quantity: input.qty, unitArs: unit } },
           },
         });

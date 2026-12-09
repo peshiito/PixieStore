@@ -29,6 +29,10 @@ export function summary(r: Report): SheetData {
     [bold('Ganancia'), { ...money(t.profit), fontWeight: 'bold' }],
     ['Ticket promedio', money(t.avgTicket)],
     ['Pedidos devueltos', t.refunds],
+    [],
+    ['Vendido en la tienda', money(r.channels.STORE.revenue)],
+    ['Vendido a revendedores', money(r.channels.RESELLER.revenue)],
+    ['Ganancia de revendedores', money(r.channels.RESELLER.profit)],
     ...(t.incomplete
       ? [[`Ojo: ${t.incomplete} pedidos sin costo o dólar guardado (ganancia aproximada)`] as Row]
       : []),

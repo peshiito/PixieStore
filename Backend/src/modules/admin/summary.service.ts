@@ -2,6 +2,7 @@ import { prisma } from '../../lib/prisma.js';
 import { jadhState } from '../providers/jadh-balance.js';
 import { refreshStock } from '../providers/stock-state.js';
 import type { Permission } from '../admins/permissions.js';
+import { resellerCoverage } from '../resellers/insights/coverage.js';
 
 /** Inicio del panel: lo que necesita atención y cómo viene el día. */
 export async function adminSummary(permissions: Permission[]) {
@@ -22,10 +23,13 @@ export async function adminSummary(permissions: Permission[]) {
       prisma.revocationRequest.count({ where: { handled: false } }),
     ]);
   const stock = permissions.includes('provider.view') ? await refreshStock() : null;
+  // Revendedores: saldo cargado vs. lo que alcanza JADH, y si el control diario encontró diferencias.
+  const resellers = permissions.includes('resellers.view') ? await resellerCoverage() : null;
   return {
     ordersToday,
     salesToday: salesToday._sum.totalArs ?? 0,
     attention: { review, failed, slow, heldReviews, revocations },
+    resellers,
     provider: permissions.includes('provider.view')
       ? {
           ...{ balance: jadhState.balance, low: jadhState.low, checkedAt: jadhState.checkedAt },

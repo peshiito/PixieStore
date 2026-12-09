@@ -38,8 +38,10 @@ export function aggregateReport(orders: ReportOrder[]) {
     if (!p.complete) totals.incomplete += 1;
     for (const l of o.lines) {
       const k = add(packages, l.packageId, () => ({ units: 0, revenue: 0, cost: 0, fee: 0 }));
-      const revenue = o.refundedAt ? 0 : l.unitArs * l.quantity;
-      k.units += o.refundedAt ? 0 : l.quantity;
+      // Lo vendido de verdad (un revendedor puede tener devuelta solo una parte del pedido).
+      const sold = o.totalArs ? p.revenue / o.totalArs : 0;
+      const revenue = Math.round(l.unitArs * l.quantity * sold);
+      k.units += Math.round(l.quantity * sold);
       k.revenue += revenue;
       k.fee += o.totalArs ? Math.round((o.feeArs * l.unitArs * l.quantity) / o.totalArs) : 0;
     }
@@ -50,10 +52,10 @@ export function aggregateReport(orders: ReportOrder[]) {
     d.orders += 1;
     d.revenue += p.revenue;
     d.profit += p.profit;
-    if (!o.refundedAt) {
+    if (p.revenue > 0) {
       const pl = add(players, o.playerId, () => ({ orders: 0, spent: 0 }));
       pl.orders += 1;
-      pl.spent += o.totalArs;
+      pl.spent += p.revenue;
     }
     return {
       code: o.code,

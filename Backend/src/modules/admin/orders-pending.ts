@@ -32,7 +32,8 @@ export async function listPending() {
       take: 200,
       select: {
         ...{ code: true, status: true, playerId: true, playerName: true, name: true },
-        ...{ diamonds: true, totalArs: true, paidAt: true, createdAt: true },
+        ...{ diamonds: true, totalArs: true, paidAt: true, createdAt: true, channel: true },
+        reseller: { select: { id: true, name: true } },
         units: { select: { status: true, lastError: true } },
       },
     }),

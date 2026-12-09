@@ -21,6 +21,7 @@ export async function orderDetail(code: string, permissions: Permission[]) {
       units: { orderBy: { id: 'asc' }, omit: { response: true } },
       review: true,
       revocations: { orderBy: { createdAt: 'desc' } },
+      reseller: { select: { id: true, name: true, username: true, whatsapp: true } },
     },
   });
   if (!order) throw new AppError(404, 'NOT_FOUND', 'No existe ese pedido');

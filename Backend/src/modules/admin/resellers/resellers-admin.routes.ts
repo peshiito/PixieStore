@@ -9,7 +9,7 @@ import {
 } from '../../resellers/reseller-admin.schemas.js';
 import { audit } from '../admin-audit.js';
 import * as svc from './resellers-admin.service.js';
-import { toResellerAdminView } from './resellers-admin.view.js';
+import { resellerStats, toResellerAdminView } from './resellers-admin.view.js';
 
 /** /api/admin/resellers: cuentas de Pixie Revendedores (las crea solo el panel). */
 export const resellersAdminRouter = Router();
@@ -19,11 +19,15 @@ const idOf = (p: Record<string, unknown>) => resellerIdParam.parse(p['id']);
 
 resellersAdminRouter.get('/', view, async (_req, res) => {
   const rows = await prisma.reseller.findMany({ orderBy: [{ active: 'desc' }, { name: 'asc' }] });
-  sendOk(res, { resellers: rows.map(toResellerAdminView) });
+  const stats = await resellerStats();
+  sendOk(res, {
+    resellers: rows.map((r) => ({ ...toResellerAdminView(r), ...stats(r.id) })),
+  });
 });
 
 resellersAdminRouter.get('/:id', view, async (req, res) => {
-  sendOk(res, { reseller: toResellerAdminView(await svc.mustExist(idOf(req.params))) });
+  const r = await svc.mustExist(idOf(req.params));
+  sendOk(res, { reseller: { ...toResellerAdminView(r), ...(await resellerStats())(r.id) } });
 });
 
 resellersAdminRouter.post('/', manage, async (req, res) => {

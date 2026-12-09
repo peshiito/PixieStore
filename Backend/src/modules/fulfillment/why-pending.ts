@@ -4,7 +4,7 @@ import { FAIL_TEXT, r, type PendingContext, type PendingReason } from './why-pen
 export type { PendingAction, PendingContext, PendingReason } from './why-pending.types.js';
 
 export function whyPending(
-  order: { status: string },
+  order: { status: string; channel?: string },
   units: { status: string; lastError: string | null }[],
   ctx: PendingContext,
 ): PendingReason {
@@ -13,6 +13,13 @@ export function whyPending(
       'pago_revision',
       'Pago en revisión: llegó otro monto o tarde. Aprobalo o devolvé la plata.',
       'aprobar_o_devolver',
+    );
+  }
+  if (order.channel === 'RESELLER' && order.status === 'FALLIDO') {
+    return r(
+      'devolucion_pendiente',
+      'Falló la recarga del revendedor: el saldo se le devuelve solo en unos minutos.',
+      'esperar',
     );
   }
   const failed = units.find((u) => u.status === 'FAILED');
