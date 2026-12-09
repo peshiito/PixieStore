@@ -189,22 +189,24 @@ Cada pedido tiene una línea de tiempo: pagado con saldo → enviado a JADH → 
 
 Todo se hace con JADH simulado y Chytapay en mock: **nunca se gasta saldo real.**
 
-## Decisiones abiertas (resumen para Ezequiel)
-- **D3:** el método de cobro.
-- **D4:** la moneda.
-- **D5:** carga mínima y comisión.
-- **D7:** compras en lote.
-- **D8:** prioridad en la cola.
-- **D9:** el estilo visual (A, B o C).
-- **D10:** el email de envío.
-- **D11:** las condiciones del saldo.
-- **D12:** si se muestra "hasta N" o solo "Sin stock".
-- **D13:** el interruptor de cargas sin cobertura.
+## Decisiones (repaso del 8/12)
 
-Ya decidido:
-- dentro de la tienda, con la opción "Revendedores";
-- cuentas creadas solo por Ezequiel;
-- lista de precios propia por paquete;
-- saldo dentro de la página, acreditado solo con el pago certificado;
-- el ID del jugador siempre visible en el panel.
+**Ya decididas:**
+- **Entrada:** dentro de la tienda, con la opción "Revendedores". Las cuentas las crea solo Ezequiel.
+- **Precios:** lista propia por paquete, la misma para todos los revendedores.
+- **Saldo:** dentro de la página, acreditado solo cuando se confirma el pago. El ID del jugador siempre visible en el panel.
+- **D4, moneda:** pesos. Saldo y precios en ARS, mostrando al lado cuánto es en USDT al dólar del día (`finance/usd-rate.ts`).
+- **D5, mínimo y comisión:**
+  - carga mínima fija, que Ezequiel cambia desde el panel (por ejemplo $10.000);
+  - **la comisión de cada carga la paga Ezequiel:** el revendedor carga $10.000 y recibe $10.000 de saldo, y la comisión se descuenta de la ganancia en Finanzas.
+- **D7, compras en lote:** no. De a un ID por compra, con cantidad.
+- **D8, cola de recargas:** todos por orden de pago, sea tienda o revendedor.
+- **D9, estilo visual:** **A. "Mar de noche".** Océano oscuro y profundo, tarjetas oscuras con texto crema, el saldo grande en Modak y las medusas apenas visibles.
+- **D11, saldo al pausar o dar de baja una cuenta:** lo decide Ezequiel caso por caso desde el panel. Puede **devolverlo** (queda un movimiento de retiro, `WITHDRAWAL`, con motivo) o **dejarlo congelado** hasta que la cuenta se reactive.
+- **D12, sin stock:** se muestra solo "Sin stock", sin revelar cantidades. Si pide de más, le dice que esa cantidad no está disponible.
+- **D13, cargas sin cobertura:** se aceptan igual y a Ezequiel le llega un aviso para cargar saldo en JADH.
 
+**Todavía abiertas:**
+- **D3, método de cobro:** Chytapay, Binance o los dos. Mientras tanto se puede avanzar con todo lo demás, más la carga a mano de Ezequiel.
+- **D10:** el email desde el que salen los avisos de "olvidé mi contraseña".
+- **Del negocio:** requisitos para ser revendedor, facturación y soporte (si hay un WhatsApp aparte).

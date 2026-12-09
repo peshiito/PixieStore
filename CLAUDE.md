@@ -109,4 +109,4 @@ Antes de resolver algo de pagos o proveedor, leer `../StarPage/CLAUDE.md` y `../
 - `DEMO_MODE=si` (env.ts): no arranca con `JADH_API_KEY` ni con JADH real; deja abierto solo `/api/dev/chytapay/simulate` (el botón "Ya pagué"), y `GET /api/store/status` devuelve `demo: true` → la tienda muestra la cinta "Demo · Todo es de prueba" (`components/DemoBadge.jsx`).
 
 ## Revendedores (concepto, 8/12 — sin implementar)
-- Concepto completo y decisiones abiertas (D3–D13: cobro, moneda, estilo visual A/B/C, etc.) en `docs/revendedores-concepto.md`. Falta que Ezequiel decida; después se divide en etapas R1–R8 con plan cada una. Base: Kafy de StarPage.
+- Concepto y decisiones (8/12: pesos con referencia USDT, mínimo fijo, comisión la paga Ezequiel, estilo "Mar de noche", de a un ID, cola por orden, solo "Sin stock", cargas sin cobertura se aceptan con aviso, saldo al pausar lo decide Ezequiel; ABIERTO: método de cobro y email) en `docs/revendedores-concepto.md`. Falta que Ezequiel decida; después se divide en etapas R1–R8 con plan cada una. Base: Kafy de StarPage.
