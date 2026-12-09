@@ -5,22 +5,23 @@ enum AdminRole {
 }
 
 model Admin {
-  id           Int            @id @default(autoincrement())
-  email        String         @unique @db.VarChar(191)
-  passwordHash String         @db.VarChar(255)
-  name         String         @db.VarChar(60)
-  role         AdminRole      @default(STAFF)
+  id               Int            @id @default(autoincrement())
+  email            String         @unique @db.VarChar(191)
+  passwordHash     String         @db.VarChar(255)
+  name             String         @db.VarChar(60)
+  role             AdminRole      @default(STAFF)
   /// Desactivado = no puede entrar.
-  active       Boolean        @default(true)
+  active           Boolean        @default(true)
   /// Permisos del STAFF (claves de admins/permissions.ts). El OWNER tiene todos.
-  permissions  Json?
+  permissions      Json?
   /// Intentos fallidos seguidos (anti fuerza bruta). Se reinicia al entrar.
-  failedLogins Int            @default(0)
-  lockedUntil  DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  sessions     AdminSession[]
-  actions      AdminAction[]
+  failedLogins     Int            @default(0)
+  lockedUntil      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  sessions         AdminSession[]
+  actions          AdminAction[]
+  resellersCreated Reseller[]     @relation("ResellerCreatedBy")
 }
 
 /// Sesión del panel (cookie). Se guarda solo el hash del token: un volcado de la base no sirve para entrar.

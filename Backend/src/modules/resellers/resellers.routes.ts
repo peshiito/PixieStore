@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { requireCsrfHeader } from '../../middlewares/admin-auth.js';
+import { createRateLimiter } from '../../middlewares/rate-limit.js';
+import { resellerAuthRouter } from './accounts/reseller-auth.routes.js';
+
+/**
+ * Pixie Revendedores (/api/resellers). Cookie propia (pe_rev) y el mismo anti-CSRF que el panel.
+ * Lo que mueve saldo exige la contraseña ya cambiada (`requirePasswordChanged`).
+ */
+export const resellersRouter = Router();
+resellersRouter.use(createRateLimiter(240), requireCsrfHeader);
+resellersRouter.use(resellerAuthRouter);

@@ -9,6 +9,9 @@ export const PERMISSIONS = {
   'finance.view': 'Ver costos, ganancias, métricas y el Excel',
   'metrics.view': 'Ver métricas de ventas (sin costos ni ganancias)',
   'store.manage': 'Mantenimiento, cargas automáticas, dólar y comisión',
+  'resellers.view': 'Revendedores: ver cuentas, compras y ranking',
+  'resellers.manage': 'Revendedores: crear, editar, pausar y cambiar contraseñas',
+  'resellers.balance': 'Revendedores: sumar, restar o devolver saldo a mano',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;

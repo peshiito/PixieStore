@@ -19,56 +19,56 @@ enum OrderStatus {
 /// Paquete que vende la tienda. El precio es el de venta (ARS) y lo decide Ezequiel.
 model Package {
   /// Mismo id que usa el frontend ("110", "572"…).
-  id            String        @id @db.VarChar(20)
+  id            String          @id @db.VarChar(20)
   diamonds      Int
   priceArs      Int
-  popular       Boolean       @default(false)
-  active        Boolean       @default(true)
-  sortOrder     Int           @default(0)
+  popular       Boolean         @default(false)
+  active        Boolean         @default(true)
+  sortOrder     Int             @default(0)
   /// Producto y paquete en JADH Store (provisorio hasta que JADH confirme el de Argentina).
   jadhProductId Int?
   jadhPackageId Int?
   /// false si JADH lo marcó sin stock o pausado (lo actualiza el job del catálogo).
-  jadhAvailable Boolean       @default(true)
+  jadhAvailable Boolean         @default(true)
   /// Lo que nos cobra JADH por este paquete (en la moneda de la cuenta, USD). Lo actualiza el job del
   /// catálogo. Es dato de la base: nunca va al repo.
-  jadhCostUsd   Decimal?      @db.Decimal(12, 4)
+  jadhCostUsd   Decimal?        @db.Decimal(12, 4)
   lines         OrderLine[]
   units         ProviderOrder[]
 }
 
 /// Pedido del comprador. Nombre y teléfono son privados: nunca salen en la vista pública.
 model Order {
-  id          Int             @id @default(autoincrement())
+  id               Int                 @id @default(autoincrement())
   /// Código público, formato AB790-803.
-  code        String          @unique @db.VarChar(12)
-  name        String          @db.VarChar(60)
-  phone       String          @db.VarChar(20)
-  playerId    String          @db.VarChar(20)
+  code             String              @unique @db.VarChar(12)
+  name             String              @db.VarChar(60)
+  phone            String              @db.VarChar(20)
+  playerId         String              @db.VarChar(20)
   /// Nick que devolvió la verificación del ID (Etapa C).
-  playerName  String?         @db.VarChar(60)
-  diamonds    Int
-  totalArs    Int
-  status      OrderStatus     @default(PAGO)
+  playerName       String?             @db.VarChar(60)
+  diamonds         Int
+  totalArs         Int
+  status           OrderStatus         @default(PAGO)
   /// Pedido de muestra (pantallas de seguimiento y error). El motor de recargas NUNCA lo toca.
-  isDemo      Boolean         @default(false)
+  isDemo           Boolean             @default(false)
   /// Cobro de Chytapay del pedido (su referenceId es el código del pedido).
-  paymentRequestId String?    @db.VarChar(64)
+  paymentRequestId String?             @db.VarChar(64)
   /// Hasta cuándo se puede pagar (después hay unos minutos de gracia).
-  expiresAt   DateTime        @default(now())
-  paidAt      DateTime?
+  expiresAt        DateTime            @default(now())
+  paidAt           DateTime?
   /// El equipo devolvió la plata (pedido fallido, pago de más o pago tarde).
-  refundedAt  DateTime?
+  refundedAt       DateTime?
   /// Comisión de Chytapay del cobro (según los ajustes del momento en que se pagó).
-  feeArs      Int             @default(0)
-  deliveredAt DateTime?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  lines       OrderLine[]
-  units       ProviderOrder[]
-  payments    Payment[]
-  review      Review?
-  revocations RevocationRequest[]
+  feeArs           Int                 @default(0)
+  deliveredAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  lines            OrderLine[]
+  units            ProviderOrder[]
+  payments         Payment[]
+  review           Review?
+  revocations      RevocationRequest[]
 
   @@index([playerId, createdAt])
   @@index([status, expiresAt])

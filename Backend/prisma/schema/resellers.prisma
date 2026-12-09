@@ -1,0 +1,45 @@
+/// Revendedor ("Pixie Revendedores"): cuenta creada SOLO por Ezequiel desde el panel (nadie se
+/// registra solo). Separada de los compradores (que no tienen cuenta) y del equipo (`Admin`).
+model Reseller {
+  id                 Int               @id @default(autoincrement())
+  /// Con esto entra (minúsculas, letras, números, punto, guion y guion bajo).
+  username           String            @unique @db.VarChar(40)
+  name               String            @db.VarChar(60)
+  whatsapp           String            @db.VarChar(30)
+  /// También puede entrar con el email (si Ezequiel lo cargó).
+  email              String?           @unique @db.VarChar(191)
+  passwordHash       String            @db.VarChar(255)
+  /// true al crearla o cuando Ezequiel le pone una contraseña nueva: lo primero es cambiarla.
+  mustChangePassword Boolean           @default(true)
+  /// Pausada = no entra, sus sesiones se cierran y el saldo queda congelado.
+  active             Boolean           @default(true)
+  /// Nota interna de Ezequiel (el revendedor nunca la ve).
+  notes              String?           @db.VarChar(300)
+  failedLogins       Int               @default(0)
+  failWindowAt       DateTime?
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  /// Saldo en pesos. Solo lo cambia resellers/wallet.service.ts (siempre con su movimiento al lado).
+  balanceArs         Int               @default(0)
+  createdById        Int
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  createdBy          Admin             @relation("ResellerCreatedBy", fields: [createdById], references: [id])
+  sessions           ResellerSession[]
+}
+
+/// Sesión del revendedor (cookie pe_rev). En la DB solo el hash del token.
+model ResellerSession {
+  id         Int       @id @default(autoincrement())
+  resellerId Int
+  tokenHash  String    @unique @db.Char(64)
+  ip         String?   @db.VarChar(45)
+  userAgent  String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  reseller   Reseller  @relation(fields: [resellerId], references: [id])
+
+  @@index([resellerId, revokedAt])
+}

@@ -15,6 +15,7 @@ import { revocationsRouter } from './modules/revocations/revocation.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { storeRouter } from './modules/store/store.routes.js';
+import { resellersRouter } from './modules/resellers/resellers.routes.js';
 import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 
@@ -40,6 +41,7 @@ export function createApp(): express.Express {
   app.use('/api/revocations', revocationsRouter);
   app.use('/api/media', mediaRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/resellers', resellersRouter);
   app.use('/api/players', playersRouter);
   // Simulador de Chytapay: nunca existe en producción ni fuera del modo mock.
   if (env.CHYTAPAY_MODE === 'mock' && env.NODE_ENV !== 'production') {
