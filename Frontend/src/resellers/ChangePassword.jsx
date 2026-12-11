@@ -13,9 +13,8 @@ export default function ChangePassword() {
   return (
     <div className="rs-wrap rs-narrow">
       <div className="rs-card rs-in" style={{ "--i": 0 }}>
-        <p className="rs-kicker">Hola, {me?.name}</p>
-        <h1 className="rs-h2">Elegí tu contraseña</h1>
-        <p className="rs-muted rs-gap">Entraste con una contraseña temporal. Cambiala para empezar a comprar.</p>
+        <h1 className="rs-h2">Hola, {me?.name?.split(" ")[0]}. Elegí tu contraseña</h1>
+        <p className="rs-muted rs-gap">La que te pasaron es temporal. Poné una tuya, que solo sepas vos, y ya podés empezar a comprar.</p>
         <PasswordForm onDone={() => navigate("/revendedores/inicio", { replace: true })} />
       </div>
     </div>

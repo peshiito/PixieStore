@@ -116,24 +116,54 @@
 }
 
 /* ── Portal (entrada) ── */
-.rs-portal { display: grid; justify-items: center; gap: 30px; padding-top: clamp(4px, 4vh, 40px); }
-.rs-portal-head { text-align: center; }
-.rs-portal-cards { display: grid; gap: 18px; width: 100%; max-width: 900px; align-items: stretch; }
-.rs-portal .rs-card { padding: 28px; display: flex; flex-direction: column; }
-.rs-portal .rs-muted { margin-bottom: 20px; }
-.rs-join-ic {
-  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 16px; border-radius: 16px;
-  background: rgba(143, 214, 168, 0.12); color: var(--wa); border: 1px solid rgba(143, 214, 168, 0.3);
+.rs-portal { display: grid; justify-items: center; gap: 28px; padding-top: clamp(12px, 6vh, 64px); }
+.rs-portal-head { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.rs-portal-logo { width: 132px; height: auto; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35)); }
+.rs-portal-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 900px; align-items: stretch; }
+.rs-portal .rs-card { position: relative; padding: 28px; display: flex; flex-direction: column; }
+.rs-portal .rs-muted { margin: 4px 0 22px; }
+.rs-join { overflow: hidden; background: linear-gradient(160deg, rgba(22, 88, 123, 0.42), rgba(4, 24, 42, 0.6)); }
+/* el personaje de la tienda asomando en la esquina: la tarjeta es de esta marca, no un molde */
+.rs-join-art {
+  position: absolute; right: -22px; top: -10px; width: 128px; height: auto; pointer-events: none;
+  opacity: 0.9; transform: rotate(8deg);
+  mask-image: linear-gradient(200deg, #000 45%, transparent 85%);
 }
-.rs-login-ic { background: rgba(132, 179, 206, 0.14); color: var(--rock); border-color: var(--line-2); }
-.rs-join { background: linear-gradient(160deg, rgba(22, 88, 123, 0.32), rgba(4, 24, 42, 0.55)); }
+.rs-join > :not(.rs-join-art) { position: relative; }
+.rs-join .rs-h2, .rs-join > .rs-muted { max-width: 68%; }
+.rs-join .rs-perks { padding-top: 6px; }
 .rs-perks { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; }
-.rs-perks li { display: flex; gap: 10px; align-items: center; color: var(--text-2); font-weight: 600; }
-.rs-perks svg { flex: none; color: var(--rock); }
+.rs-perks li { display: flex; gap: 10px; align-items: baseline; color: var(--text-2); line-height: 1.4; }
+.rs-perks strong { color: var(--merino); font-weight: 800; }
+.rs-perks svg { flex: none; color: var(--rock); transform: translateY(2px); }
 .rs-join .rs-btn { margin-top: auto; }
 .rs-login .rs-error { margin-bottom: 12px; }
+.rs-field > label { font-size: 14px; font-weight: 700; color: var(--text-2); }
+.rs-pass { position: relative; display: block; }
+.rs-pass input { padding-right: 52px; }
+.rs-eye {
+  position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: transparent; color: var(--text-3); cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.rs-eye:hover, .rs-eye[aria-pressed="true"] { color: var(--merino); background: rgba(132, 179, 206, 0.12); }
+.rs-eye:focus-visible, .rs-swap:focus-visible { outline: 2px solid var(--rock); outline-offset: 2px; }
 .rs-forgot { align-self: center; margin-top: 14px; font-size: 14px; }
 .rs-back { font-size: 15px; }
+
+/* Celular: tarjetas apiladas, la de atrás asoma arriba */
+.rs-deck { display: grid; width: 100%; max-width: 440px; padding-top: 26px; }
+.rs-deck-card { grid-area: 1 / 1; transform-origin: 50% 0; }
+.rs-deck-card > .rs-card { height: 100%; background: #0b2c43; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.8); }
+.rs-deck-card > .rs-join { background: linear-gradient(160deg, #11466a, #072338); }
+.rs-deck-card [inert] { pointer-events: none; }
+.rs-swap {
+  align-self: center; margin-top: 18px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--r-pill);
+  background: rgba(132, 179, 206, 0.08); color: var(--merino); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  touch-action: manipulation; transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.rs-swap:hover { background: rgba(132, 179, 206, 0.16); }
+.rs-swap:active { transform: scale(0.97); }
 
 .rs-narrow { max-width: 440px; }
 .rs-narrow .rs-muted { margin: 0 0 20px; }
@@ -289,7 +319,6 @@ span.rs-pack.rs-sk { min-height: 72px; border: 0; }
   .rs-top-in { gap: 10px; }
 }
 @media (min-width: 720px) {
-  .rs-portal-cards { grid-template-columns: 1fr 1fr; }
   .rs-balance { grid-template-columns: 1fr 300px; align-items: end; padding: 32px; }
 }
 @media (min-width: 980px) {

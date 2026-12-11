@@ -1,103 +1,99 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { m } from "motion/react";
 import Icon from "../components/Icon";
-import { revApi, waLink } from "./revApi";
-import { useSession } from "./session";
+import { waLink } from "./revApi";
 import { WaIcon } from "./ui";
+import LoginCard from "./LoginCard";
 
 const ASK = "Hola Eze, quiero ser revendedor de Pixie y Eze Recargas. Mi nombre es ";
-const PERKS = ["Precios de revendedor en todos los paquetes", "Saldo en pesos, con su valor en USDT", "Cargás al ID de tus clientes al instante"];
+const PERKS = [
+  ["Precio de revendedor", "en todos los paquetes"],
+  ["Saldo en pesos", "y lo ves también en USDT"],
+  ["Cargas al instante", "al ID de cada cliente"],
+];
 
-// Entrada al portal: directo a entrar o a pedir una cuenta. Nada más.
-export default function Landing() {
+function useWide() {
+  const q = "(min-width: 900px)";
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+function JoinCard({ aside, inert }) {
   return (
-    <div className="rs-wrap rs-portal">
-      <header className="rs-portal-head rs-in" style={{ "--i": 0 }}>
-        <span className="rs-chip">
-          <Icon name="gem" size={13} stroke={2.4} /> Pixie y Eze Recargas
-        </span>
-        <h1 className="rs-title">Portal de revendedores</h1>
-        <p className="rs-lead">Esta es la web para revendedores. Entrá con tu cuenta o, si todavía no tenés, pedísela a Ezequiel.</p>
-      </header>
-      <div className="rs-portal-cards">
-        <LoginCard />
-        <section className="rs-card rs-join rs-in" style={{ "--i": 2 }} aria-labelledby="join-t">
-          <span className="rs-join-ic">
-            <WaIcon size={26} />
-          </span>
-          <h2 id="join-t" className="rs-h2">
-            ¿Querés ser revendedor?
-          </h2>
-          <p className="rs-muted">Las cuentas las crea Ezequiel. Escribile por WhatsApp, arreglan las condiciones y te pasa tu usuario.</p>
-          <ul className="rs-perks">
-            {PERKS.map((p) => (
-              <li key={p}>
-                <Icon name="check" size={16} stroke={2.6} /> {p}
-              </li>
-            ))}
-          </ul>
-          <a className="rs-btn rs-btn-wa" href={waLink(ASK)} target="_blank" rel="noreferrer">
-            <WaIcon size={20} /> Hablar con Ezequiel
-          </a>
-        </section>
-      </div>
-      <Link to="/" className="rs-link rs-back rs-in" style={{ "--i": 3 }}>
-        <Icon name="chevronL" size={16} /> Volver a la tienda
-      </Link>
+    <section className="rs-card rs-join" aria-labelledby="join-t" inert={inert}>
+      <img className="rs-join-art" src="/personaje.webp" alt="" width="1000" height="1007" loading="lazy" />
+      <h2 id="join-t" className="rs-h2">
+        ¿Querés ser revendedor?
+      </h2>
+      <p className="rs-muted">Escribinos y te armamos la cuenta.</p>
+      <ul className="rs-perks">
+        {PERKS.map(([t, d]) => (
+          <li key={t}>
+            <Icon name="check" size={16} stroke={2.6} />
+            <span>
+              <strong>{t}</strong> {d}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <a className="rs-btn rs-btn-wa" href={waLink(ASK)} target="_blank" rel="noreferrer">
+        <WaIcon size={20} /> Hablar con Ezequiel
+      </a>
+      {aside}
+    </section>
+  );
+}
+
+// En el celular las dos tarjetas están apiladas: la de atrás asoma arriba y se cambian con un botón.
+const SPRING = { type: "spring", duration: 0.5, bounce: 0.18 };
+const pose = (front) => (front ? { y: 0, scale: 1, opacity: 1 } : { y: -22, scale: 0.92, opacity: 0.55 });
+
+function Deck() {
+  const [join, setJoin] = useState(false);
+  const swap = (label, to) => (
+    <button type="button" className="rs-swap" onClick={() => setJoin(to)}>
+      {label}
+    </button>
+  );
+  return (
+    <div className="rs-deck">
+      <m.div className="rs-deck-card" style={{ zIndex: join ? 1 : 2 }} animate={pose(!join)} transition={SPRING}>
+        <LoginCard inert={join} aside={swap("¿Querés ser revendedor? Mirá los beneficios", true)} />
+      </m.div>
+      <m.div className="rs-deck-card" style={{ zIndex: join ? 2 : 1 }} initial={false} animate={pose(join)} transition={SPRING}>
+        <JoinCard inert={!join} aside={swap("Ya tengo una cuenta", false)} />
+      </m.div>
     </div>
   );
 }
 
-function LoginCard() {
-  const { refresh } = useSession();
-  const navigate = useNavigate();
-  const [form, setForm] = useState({ login: "", password: "" });
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  async function submit(e) {
-    e.preventDefault();
-    if (busy) return;
-    if (!form.login.trim() || !form.password) return setError("Completá tu usuario y tu contraseña.");
-    setBusy(true);
-    setError("");
-    try {
-      const r = await revApi("/auth/login", { method: "POST", body: form });
-      await refresh();
-      navigate(r.mustChangePassword ? "/revendedores/clave" : "/revendedores/inicio", { replace: true });
-    } catch (err) {
-      setError(err.status === 422 ? "Completá tu usuario y tu contraseña." : err.message);
-      setBusy(false);
-    }
-  }
-
+export default function Landing() {
+  const wide = useWide();
   return (
-    <form className="rs-card rs-login rs-in" style={{ "--i": 1 }} onSubmit={submit} noValidate aria-labelledby="login-t">
-      <span className="rs-join-ic rs-login-ic">
-        <Icon name="lock" size={22} />
-      </span>
-      <h2 id="login-t" className="rs-h2">
-        Iniciar sesión
-      </h2>
-      <p className="rs-muted">Con el usuario que te pasó Ezequiel.</p>
-      <label className="rs-field">
-        <span>Usuario o email</span>
-        <input name="username" autoComplete="username" spellCheck={false} autoCapitalize="none" value={form.login} onChange={set("login")} />
-      </label>
-      <label className="rs-field">
-        <span>Contraseña</span>
-        <input name="password" type="password" autoComplete="current-password" value={form.password} onChange={set("password")} />
-      </label>
-      <p className="rs-error" role="alert" aria-live="polite">
-        {error}
-      </p>
-      <button className="rs-btn rs-btn-main" disabled={busy}>
-        {busy ? "Entrando…" : "Entrar"}
-      </button>
-      <a className="rs-link rs-forgot" href={waLink("Hola Eze, me olvidé la contraseña de revendedor. Mi usuario es ")} target="_blank" rel="noreferrer">
-        ¿Te olvidaste la contraseña?
-      </a>
-    </form>
+    <div className="rs-wrap rs-portal">
+      <header className="rs-portal-head rs-in" style={{ "--i": 0 }}>
+        <h1 className="rs-title">Portal de revendedores</h1>
+      </header>
+      <div className="rs-in" style={{ "--i": 1, width: "100%", display: "grid", justifyItems: "center" }}>
+        {wide ? (
+          <div className="rs-portal-cards">
+            <LoginCard />
+            <JoinCard />
+          </div>
+        ) : (
+          <Deck />
+        )}
+      </div>
+      <Link to="/" className="rs-link rs-back rs-in" style={{ "--i": 2 }}>
+        <Icon name="chevronL" size={16} /> Volver a la tienda
+      </Link>
+    </div>
   );
 }
