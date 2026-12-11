@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
@@ -13,6 +13,9 @@ import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
 import DemoBadge from "./components/DemoBadge";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, ServerError } from "./pages/Errors";
+
+// Pixie Revendedores: otro lugar, con su propio fondo y su barra (se baja solo al entrar).
+const ResellerApp = lazy(() => import("./resellers/ResellerApp"));
 
 /** Enlaces con # a otra página. Sin #, la vuelta arriba la hace la transición al terminar de salir. */
 function ScrollTop() {
@@ -33,6 +36,18 @@ export default function App() {
   const maintenance = useStoreStatus();
   useNetworkNotice();
   useEffect(installRipple, []);
+  if (pathname === "/revendedores" || pathname.startsWith("/revendedores/")) {
+    return (
+      <MotionRoot>
+        <Suspense fallback={<div className="rs-fallback" />}>
+          <Routes>
+            <Route path="/revendedores/*" element={<ResellerApp maintenance={maintenance} />} />
+          </Routes>
+        </Suspense>
+        <Notifications />
+      </MotionRoot>
+    );
+  }
   return (
     <MotionRoot>
       <OceanCanvas />

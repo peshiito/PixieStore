@@ -284,6 +284,7 @@ export default function Home() {
               <a href="#paquetes">Paquetes</a>
               <Link to="/seguir">Seguir mi pedido</Link>
               <Link to="/ayuda#id">Cómo encontrar mi ID</Link>
+              <Link to="/revendedores">Revendedores</Link>
             </div>
             <div>
               <h3>Ayuda</h3>

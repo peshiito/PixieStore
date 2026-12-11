@@ -263,3 +263,4 @@ p {
   background: currentColor;
   pointer-events: none;
 }
+.rs-fallback { min-height: 100svh; background: #04182a; }
