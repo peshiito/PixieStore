@@ -766,3 +766,40 @@ a.adm-row:hover .adm-row-main strong {
 .adm-copy button:focus-visible {
   outline: 2px solid var(--a-accent);
 }
+
+/* Contenido de cada página. PageTransition lo envuelve en .page: sin esto todo quedaba pegado
+   (el espacio de .adm-main solo llegaba a sus hijos directos). */
+.page {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.page > .adm-head {
+  padding-bottom: 4px;
+}
+@media (min-width: 900px) {
+  .page {
+    gap: 24px;
+  }
+  .page > .adm-head {
+    padding-bottom: 8px;
+  }
+}
+/* Las piezas de cada página entran de a una (sutil: el panel se usa muchas veces por día). */
+@media (prefers-reduced-motion: no-preference) {
+  .page > * {
+    animation: adm-rise 380ms var(--a-ease) both;
+  }
+  .page > :nth-child(2) { animation-delay: 40ms; }
+  .page > :nth-child(3) { animation-delay: 80ms; }
+  .page > :nth-child(4) { animation-delay: 120ms; }
+  .page > :nth-child(5) { animation-delay: 160ms; }
+  .page > :nth-child(n + 6) { animation-delay: 200ms; }
+}
+@keyframes adm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

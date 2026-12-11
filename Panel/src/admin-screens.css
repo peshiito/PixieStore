@@ -1408,3 +1408,94 @@
 .adm-week-bar {
   transform-origin: bottom;
 }
+
+/* Paquetes: costo y ganancia (solo con finance.view) */
+.adm-money2 {
+  display: inline-grid;
+  justify-items: end;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-money2 strong {
+  font-family: var(--a-mono, "JetBrains Mono", monospace);
+  font-size: 14px;
+  font-weight: 700;
+}
+.adm-money2 small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+.adm-profit[data-tone="ok"] strong { color: var(--a-ok); }
+.adm-profit[data-tone="warn"] strong { color: var(--a-warn); }
+.adm-profit[data-tone="bad"] strong { color: var(--a-bad); }
+.adm-muted-cell {
+  color: var(--a-faint);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .adm-pkgs.has-cost tr {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "name state"
+      "price price"
+      "cost profit"
+      "star action";
+    align-items: center;
+  }
+  .adm-pkgs.has-cost td[data-label="Paquete"] { grid-area: name; }
+  .adm-pkgs.has-cost td[data-label="Estado"] { grid-area: state; }
+  .adm-pkgs.has-cost td[data-label="Precio"] { grid-area: price; }
+  .adm-pkgs.has-cost td[data-label="Costo"] { grid-area: cost; }
+  .adm-pkgs.has-cost td[data-label="Ganancia"] { grid-area: profit; }
+  .adm-pkgs.has-cost td[data-label="Destacado"] { grid-area: star; }
+  .adm-pkgs.has-cost td[data-label="Acción"] { grid-area: action; }
+  .adm-pkgs td[data-label="Costo"],
+  .adm-pkgs td[data-label="Ganancia"] {
+    display: grid;
+    gap: 2px;
+  }
+  .adm-pkgs td[data-label="Costo"]::before,
+  .adm-pkgs td[data-label="Ganancia"]::before {
+    content: attr(data-label);
+    color: var(--a-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .adm-pkgs td[data-label="Ganancia"] .adm-money2,
+  .adm-pkgs td[data-label="Costo"] .adm-money2 {
+    justify-items: start;
+  }
+}
+
+/* Jerarquía más tranquila (10/12): los avisos ya no pelean con el contenido.
+   El banner va sobre blanco y el color queda solo en el ícono; el motivo del pedido sin borde. */
+.adm-banner {
+  background: var(--a-surface) !important;
+  border-color: var(--a-border);
+  color: var(--a-fg);
+  padding: 16px 20px;
+}
+.adm-banner > svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 8px;
+}
+.adm-banner.tone-warn > svg { color: var(--a-warn); background: var(--a-warn-bg); }
+.adm-banner.tone-bad > svg { color: var(--a-bad); background: var(--a-bad-bg); }
+.adm-banner.tone-ok > svg { color: var(--a-ok); background: var(--a-ok-bg); }
+.adm-reason {
+  border: 0;
+  background: color-mix(in srgb, currentColor 7%, var(--a-surface)) !important;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.adm-reason span {
+  color: var(--a-fg2);
+}
+@media (min-width: 900px) {
+  .adm-pending {
+    padding: 24px;
+    gap: 16px;
+  }
+}
