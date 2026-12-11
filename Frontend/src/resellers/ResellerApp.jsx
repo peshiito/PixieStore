@@ -1,11 +1,12 @@
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import Icon from "../components/Icon";
-import Jelly from "../components/Jelly";
 import { Maintenance } from "../pages/Errors";
 import { SessionProvider, useSession } from "./session";
 import Landing from "./Landing";
 import ChangePassword from "./ChangePassword";
 import Dashboard from "./Dashboard";
+import NightSea from "./NightSea";
+import "./night-sea.css";
 import "./reseller.css";
 
 // Pixie Revendedores, estilo "Mar de noche": el mismo océano, de noche y en lo profundo.
@@ -53,8 +54,15 @@ function TopBar() {
         <div className="rs-top-end">
           {me ? (
             <>
-              <span className="rs-who" translate="no">{me.name}</span>
-              <button className="rs-link" onClick={logout}>
+              <span className="rs-user">
+                <span className="rs-avatar" aria-hidden="true">
+                  {initials(me.name)}
+                </span>
+                <span className="rs-who" translate="no">
+                  {me.name}
+                </span>
+              </span>
+              <button className="rs-out" onClick={logout}>
                 Salir
               </button>
             </>
@@ -69,13 +77,10 @@ function TopBar() {
   );
 }
 
-/** Fondo fijo: abismo con un resplandor arriba y medusas apenas visibles. */
-function NightSea() {
-  return (
-    <div className="rs-sea" aria-hidden="true">
-      <Jelly width={150} className="rs-jelly j1" phase={0.4} />
-      <Jelly width={90} className="rs-jelly j2" phase={2.1} />
-      <Jelly width={60} className="rs-jelly j3" phase={3.7} />
-    </div>
-  );
-}
+const initials = (name = "") =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");

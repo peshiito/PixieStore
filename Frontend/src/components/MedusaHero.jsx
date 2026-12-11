@@ -22,9 +22,14 @@ export default function MedusaHero() {
           <a href="#paquetes" className="btn btn-primary hero-cta">
             <Icon name="gem" size={18} /> Comprar diamantes
           </a>
-          <Link to="/seguir" className="hero-track">
-            <Icon name="package" size={17} /> Seguir mi pedido
-          </Link>
+          <div className="hero-links">
+            <Link to="/seguir" className="hero-track">
+              <Icon name="package" size={17} /> Seguir mi pedido
+            </Link>
+            <Link to="/revendedores" className="hero-track">
+              <Icon name="store" size={17} /> Soy revendedor
+            </Link>
+          </div>
         </div>
       </div>
     </section>

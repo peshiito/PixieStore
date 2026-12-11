@@ -55,34 +55,36 @@ export default function BuyPanel({ balance, onBought }) {
   }
 
   return (
-    <section className="rs-card rs-buy" aria-labelledby="comprar-t">
-      <h1 className="rs-h1" id="comprar-t">
-        Comprar diamantes
-      </h1>
-      <PlayerField value={playerId} onChange={setPlayerId} player={player} />
+    <section className="rs-card rs-buy rs-in" style={{ "--i": 2 }} aria-labelledby="comprar-t">
+      <h2 className="rs-h2" id="comprar-t">
+        Nueva compra
+      </h2>
+      <Step n="1" title="ID del jugador">
+        <PlayerField value={playerId} onChange={setPlayerId} player={player} />
+      </Step>
 
-      <fieldset className="rs-packs" aria-label="Paquete">
-        <legend className="rs-label">Paquete</legend>
-        {packs === null
-          ? Array.from({ length: 6 }, (_, i) => <span key={i} className="rs-pack rs-sk" />)
-          : packs.map((p) => (
-              <label key={p.id} className={`rs-pack ${pick === p.id ? "on" : ""} ${p.available ? "" : "off"}`}>
-                <input type="radio" name="pack" value={p.id} checked={pick === p.id} disabled={!p.available} onChange={() => setPick(p.id)} />
-                <span className="rs-pack-gem">
-                  <Icon name="gem" size={16} />
-                </span>
-                <span className="rs-pack-d">{nf.format(p.diamonds)}</span>
-                <span className="rs-pack-p">{p.available ? money(p.priceArs) : "Sin stock"}</span>
-              </label>
-            ))}
-        {packs?.length === 0 && <p className="rs-muted">Todavía no hay paquetes para revendedores. Consultale a Ezequiel.</p>}
-      </fieldset>
+      <Step n="2" title="Paquete">
+        <fieldset className="rs-packs">
+          <legend className="sr-only">Paquete</legend>
+          {packs === null
+            ? Array.from({ length: 6 }, (_, i) => <span key={i} className="rs-pack rs-sk" />)
+            : packs.map((p) => (
+                <label key={p.id} className={`rs-pack ${pick === p.id ? "on" : ""} ${p.available ? "" : "off"}`}>
+                  <input type="radio" name="pack" value={p.id} checked={pick === p.id} disabled={!p.available} onChange={() => setPick(p.id)} />
+                  <img src="/diamantes.webp" alt="" width="40" height="40" loading="lazy" />
+                  <span className="rs-pack-d">
+                    {nf.format(p.diamonds)} <small>diamantes</small>
+                  </span>
+                  <span className="rs-pack-p">{p.available ? money(p.priceArs) : "Sin stock"}</span>
+                  {p.popular && p.available && <span className="rs-pack-tag">Más pedido</span>}
+                </label>
+              ))}
+          {packs?.length === 0 && <p className="rs-muted">Todavía no hay paquetes para revendedores. Consultale a Ezequiel.</p>}
+        </fieldset>
+      </Step>
 
-      <div className="rs-qty-row">
-        <span className="rs-label" id="qty-l">
-          Cantidad
-        </span>
-        <div className="rs-stepper" role="group" aria-labelledby="qty-l">
+      <Step n="3" title="Cantidad" inline>
+        <div className="rs-stepper" role="group" aria-label="Cantidad">
           <button type="button" aria-label="Uno menos" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>
             <Icon name="minus" size={16} stroke={2.6} />
           </button>
@@ -91,34 +93,43 @@ export default function BuyPanel({ balance, onBought }) {
             <Icon name="plus" size={16} stroke={2.6} />
           </button>
         </div>
-      </div>
+      </Step>
 
-      <dl className="rs-sum">
-        <div>
-          <dt>Total</dt>
-          <dd>{pack ? money(total) : "—"}</dd>
-        </div>
-        <div>
-          <dt>Te queda</dt>
-          <dd className={short ? "neg" : ""}>{pack && balance !== null ? money(balance - total) : "—"}</dd>
-        </div>
-      </dl>
-      {short > 0 && <p className="rs-error">Te faltan {money(short)}. Cargá saldo para hacer esta compra.</p>}
-      <p className="rs-error" role="alert">
-        {error}
-      </p>
-      <button className={`rs-btn rs-btn-main rs-buy-btn ${arm ? "armed" : ""}`} onClick={buy} disabled={!ready || busy}>
-        {busy
-          ? "Comprando…"
-          : arm
-            ? `Confirmar ${money(total)}`
-            : pack
-              ? `Comprar ${nf.format(pack.diamonds * qty)} diamantes`
-              : "Elegí un paquete"}
-      </button>
-      {arm && !busy && <p className="rs-hint rs-center">
-          Tocá de nuevo para cargar al ID <strong translate="no">{playerId.trim()}</strong>. Se descuenta de tu saldo.
-        </p>}
+      <div className="rs-checkout">
+        <dl className="rs-sum">
+          <div>
+            <dt>Total</dt>
+            <dd>{pack ? money(total) : "—"}</dd>
+          </div>
+          <div>
+            <dt>Saldo después</dt>
+            <dd className={short ? "neg" : ""}>{pack && balance !== null ? money(balance - total) : "—"}</dd>
+          </div>
+        </dl>
+        {short > 0 && <p className="rs-error">Te faltan {money(short)}. Cargá saldo para hacer esta compra.</p>}
+        <p className="rs-error" role="alert">
+          {error}
+        </p>
+        <button className={`rs-btn rs-btn-main rs-buy-btn ${arm ? "armed" : ""}`} onClick={buy} disabled={!ready || busy}>
+          {busy ? "Comprando…" : arm ? `Confirmar ${money(total)}` : pack ? `Comprar ${nf.format(pack.diamonds * qty)} diamantes` : "Elegí un paquete"}
+        </button>
+        {arm && !busy && (
+          <p className="rs-hint rs-center">
+            Tocá de nuevo para cargar al ID <strong translate="no">{playerId.trim()}</strong>. Se descuenta de tu saldo.
+          </p>
+        )}
+      </div>
     </section>
+  );
+}
+
+function Step({ n, title, inline, children }) {
+  return (
+    <div className={`rs-step ${inline ? "rs-step-inline" : ""}`}>
+      <p className="rs-step-t">
+        <span className="rs-step-n">{n}</span> {title}
+      </p>
+      {children}
+    </div>
   );
 }

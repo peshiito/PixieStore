@@ -1,0 +1,116 @@
+/* Fondo de Pixie Revendedores. Siluetas en Rock Blue muy bajito: decoran sin competir con las tarjetas. */
+.ns {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(110% 55% at 50% -12%, rgba(22, 88, 123, 0.6), transparent 62%),
+    radial-gradient(70% 45% at 100% 105%, rgba(11, 58, 85, 0.55), transparent 70%),
+    radial-gradient(60% 40% at -10% 70%, rgba(22, 88, 123, 0.25), transparent 70%),
+    linear-gradient(#062338, #04182a 58%, #031322);
+}
+.ns svg { position: absolute; fill: rgba(132, 179, 206, 0.16); }
+
+.ns-rays {
+  position: absolute;
+  inset: -20% -10% 40%;
+  background: repeating-linear-gradient(100deg, transparent 0 70px, rgba(169, 203, 223, 0.05) 70px 110px, transparent 110px 190px);
+  mask-image: linear-gradient(#000, transparent 85%);
+  transform-origin: 50% 0;
+  animation: ns-rays 16s ease-in-out infinite alternate;
+}
+@keyframes ns-rays { from { transform: skewX(-4deg) translateX(-2%); } to { transform: skewX(4deg) translateX(2%); } }
+
+.ns-plankton {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(245, 238, 221, 0.7), transparent),
+    radial-gradient(1px 1px at 34% 64%, rgba(245, 238, 221, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 58% 36%, rgba(169, 203, 223, 0.8), transparent),
+    radial-gradient(1px 1px at 76% 78%, rgba(245, 238, 221, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 88% 14%, rgba(169, 203, 223, 0.7), transparent),
+    radial-gradient(1px 1px at 22% 88%, rgba(245, 238, 221, 0.5), transparent),
+    radial-gradient(1px 1px at 66% 8%, rgba(245, 238, 221, 0.5), transparent);
+  background-size: 420px 420px;
+  animation: ns-twinkle 5s ease-in-out infinite alternate;
+}
+.ns-plankton-b { background-size: 300px 300px; background-position: 140px 90px; animation-delay: -2.5s; opacity: 0.6; }
+@keyframes ns-twinkle { from { opacity: 0.25; } to { opacity: 0.9; } }
+
+/* Cardúmenes: cruzan la pantalla y cada pez mueve la cola */
+.ns-school { width: 220px; }
+.ns-school-a { top: 18%; left: 0; animation: ns-swim-r 46s linear infinite; }
+.ns-school-b { top: 64%; left: 0; width: 150px; opacity: 0.7; animation: ns-swim-l 62s linear infinite; animation-delay: -20s; }
+.ns-school-b .ns-fish { transform: none; }
+.ns-fish { transform-box: fill-box; transform-origin: center; animation: ns-wiggle 0.9s ease-in-out infinite alternate; animation-delay: var(--d); }
+@keyframes ns-wiggle { from { translate: 0 -1.5px; } to { translate: 0 1.5px; } }
+@keyframes ns-swim-r { from { transform: translateX(-260px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes ns-swim-l { from { transform: translateX(calc(100vw + 40px)) scaleX(-1); } to { transform: translateX(-260px) scaleX(-1); } }
+
+/* Manta: planea en diagonal y aletea */
+.ns-manta { width: 170px; top: 40%; left: 0; fill: rgba(132, 179, 206, 0.12) !important; animation: ns-glide 80s linear infinite; animation-delay: -30s; }
+.ns-manta-body { transform-box: fill-box; transform-origin: center; animation: ns-flap 3.2s ease-in-out infinite; }
+.ns-line { fill: none; stroke: rgba(132, 179, 206, 0.14); stroke-width: 2; }
+@keyframes ns-flap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.82); } }
+@keyframes ns-glide {
+  from { transform: translate(-220px, 12vh) rotate(90deg); }
+  to { transform: translate(calc(100vw + 40px), -18vh) rotate(80deg); }
+}
+
+/* Tortuga: cruza lento remando con las aletas */
+.ns-turtle { width: 96px; bottom: 12%; left: 0; animation: ns-turtle 110s linear infinite; animation-delay: -64s; }
+.ns-turtle .ns-shell { fill: none; stroke: rgba(4, 24, 42, 0.5); stroke-width: 2; }
+.ns-flip { transform-box: fill-box; animation: ns-row 2.6s ease-in-out infinite; }
+.ns-flip-l { transform-origin: 100% 60%; }
+.ns-flip-r { transform-origin: 0 60%; animation-name: ns-row-r; }
+@keyframes ns-row { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-24deg); } }
+@keyframes ns-row-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(24deg); } }
+@keyframes ns-turtle {
+  from { transform: translate(calc(100vw + 40px), 0) rotate(-90deg); }
+  to { transform: translate(-140px, -6vh) rotate(-96deg); }
+}
+
+/* Medusas: suben y bajan muy despacio */
+.ns-jelly { position: absolute; opacity: 0.2; animation: ns-drift 24s ease-in-out infinite alternate; }
+.ns-j1 { top: 10%; right: 4%; }
+.ns-j2 { top: 56%; left: 3%; opacity: 0.14; filter: blur(1.5px); animation-duration: 30s; animation-delay: -8s; }
+.ns-j3 { bottom: 4%; right: 26%; opacity: 0.1; filter: blur(2.5px); animation-duration: 34s; animation-delay: -14s; }
+@keyframes ns-drift { from { transform: translate(0, 0); } to { transform: translate(-26px, -60px); } }
+
+/* Burbujas */
+.ns-bubble {
+  position: absolute;
+  bottom: -20px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 1px solid rgba(207, 226, 236, 0.35);
+  background: radial-gradient(circle at 30% 30%, rgba(245, 238, 221, 0.35), transparent 60%);
+  animation: ns-rise var(--t) linear infinite;
+  animation-delay: var(--delay);
+}
+@keyframes ns-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(12px, -55vh); }
+  100% { transform: translate(-6px, -110vh); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+  .ns-manta { width: 120px; }
+  .ns-school-a { width: 160px; }
+  .ns-j1 { right: -30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns *, .ns { animation: none !important; }
+  .ns-school-a { transform: translateX(8vw); }
+  .ns-school-b { transform: translateX(62vw) scaleX(-1); }
+  .ns-manta { transform: translate(55vw, 0) rotate(85deg); }
+  .ns-turtle { transform: translate(18vw, 0) rotate(-92deg); }
+  .ns-bubble { display: none; }
+}

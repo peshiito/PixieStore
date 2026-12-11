@@ -38,9 +38,9 @@ export default function ChangePassword() {
 
   return (
     <div className="rs-wrap rs-narrow">
-      <form className="rs-card" onSubmit={submit} noValidate>
+      <form className="rs-card rs-in" style={{ "--i": 0 }} onSubmit={submit} noValidate>
         <p className="rs-kicker">Hola, {me?.name}</p>
-        <h1 className="rs-h1">Elegí tu contraseña</h1>
+        <h1 className="rs-h2">Elegí tu contraseña</h1>
         <p className="rs-muted">
           {me?.mustChangePassword
             ? "Entraste con una contraseña temporal. Cambiala para empezar a comprar."

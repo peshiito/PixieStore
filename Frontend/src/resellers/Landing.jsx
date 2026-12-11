@@ -1,66 +1,49 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
 import { revApi, waLink } from "./revApi";
 import { useSession } from "./session";
+import { WaIcon } from "./ui";
 
 const ASK = "Hola Eze, quiero ser revendedor de Pixie y Eze Recargas. Mi nombre es ";
+const PERKS = ["Precios de revendedor en todos los paquetes", "Saldo en pesos, con su valor en USDT", "Cargás al ID de tus clientes al instante"];
 
-const STEPS = [
-  ["chat", "Hablás con Ezequiel", "Le escribís por WhatsApp y arreglan las condiciones."],
-  ["user", "Te crea la cuenta", "Te pasa tu usuario y una clave temporal que cambiás al entrar."],
-  ["gem", "Cargás saldo y comprás", "Con tu saldo cargás diamantes directo al ID de tus clientes."],
-];
-
-const RULES = [
-  "Las cuentas las crea solo Ezequiel. No hay registro abierto.",
-  "Tus precios son de revendedor y son solo para tu cuenta.",
-  "El saldo está en pesos; al lado ves cuánto es en USDT al dólar del día.",
-  "Cada compra va a un solo ID de jugador. Revisalo antes de confirmar.",
-  "Si una carga falla, el saldo de lo que no se cargó vuelve solo a tu cuenta.",
-  "Tus compras y movimientos quedan registrados y Ezequiel los puede ver.",
-];
-
+// Entrada al portal: directo a entrar o a pedir una cuenta. Nada más.
 export default function Landing() {
   return (
-    <div className="rs-wrap rs-landing">
-      <header className="rs-intro-head">
-        <p className="rs-kicker">Zona de revendedores</p>
-        <h1 className="rs-title">Diamantes a precio de revendedor</h1>
-        <p className="rs-lead">
-          Comprá con tu saldo y cargá diamantes de Free Fire directo al ID de tus clientes. Sin pagar cada compra por
-          separado y sin esperar.
-        </p>
+    <div className="rs-wrap rs-portal">
+      <header className="rs-portal-head rs-in" style={{ "--i": 0 }}>
+        <span className="rs-chip">
+          <Icon name="gem" size={13} stroke={2.4} /> Pixie y Eze Recargas
+        </span>
+        <h1 className="rs-title">Portal de revendedores</h1>
+        <p className="rs-lead">Esta es la web para revendedores. Entrá con tu cuenta o, si todavía no tenés, pedísela a Ezequiel.</p>
       </header>
-      <LoginCard />
-      <section className="rs-intro" aria-label="Cómo ser revendedor">
-        <ol className="rs-steps">
-          {STEPS.map(([icon, title, text]) => (
-            <li key={title}>
-              <span className="rs-step-ic">
-                <Icon name={icon} size={18} />
-              </span>
-              <div>
-                <strong>{title}</strong>
-                <span>{text}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <a className="rs-btn rs-btn-ghost" href={waLink(ASK)} target="_blank" rel="noreferrer">
-          <Icon name="chat" size={18} /> Quiero ser revendedor
-        </a>
-        <details className="rs-rules">
-          <summary>
-            Condiciones <Icon name="chevronR" size={16} />
-          </summary>
-          <ul>
-            {RULES.map((r) => (
-              <li key={r}>{r}</li>
+      <div className="rs-portal-cards">
+        <LoginCard />
+        <section className="rs-card rs-join rs-in" style={{ "--i": 2 }} aria-labelledby="join-t">
+          <span className="rs-join-ic">
+            <WaIcon size={26} />
+          </span>
+          <h2 id="join-t" className="rs-h2">
+            ¿Querés ser revendedor?
+          </h2>
+          <p className="rs-muted">Las cuentas las crea Ezequiel. Escribile por WhatsApp, arreglan las condiciones y te pasa tu usuario.</p>
+          <ul className="rs-perks">
+            {PERKS.map((p) => (
+              <li key={p}>
+                <Icon name="check" size={16} stroke={2.6} /> {p}
+              </li>
             ))}
           </ul>
-        </details>
-      </section>
+          <a className="rs-btn rs-btn-wa" href={waLink(ASK)} target="_blank" rel="noreferrer">
+            <WaIcon size={20} /> Hablar con Ezequiel
+          </a>
+        </section>
+      </div>
+      <Link to="/" className="rs-link rs-back rs-in" style={{ "--i": 3 }}>
+        <Icon name="chevronL" size={16} /> Volver a la tienda
+      </Link>
     </div>
   );
 }
@@ -76,6 +59,7 @@ function LoginCard() {
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
+    if (!form.login.trim() || !form.password) return setError("Completá tu usuario y tu contraseña.");
     setBusy(true);
     setError("");
     try {
@@ -89,15 +73,21 @@ function LoginCard() {
   }
 
   return (
-    <form className="rs-card rs-login" onSubmit={submit} noValidate>
-      <h2>Entrar</h2>
+    <form className="rs-card rs-login rs-in" style={{ "--i": 1 }} onSubmit={submit} noValidate aria-labelledby="login-t">
+      <span className="rs-join-ic rs-login-ic">
+        <Icon name="lock" size={22} />
+      </span>
+      <h2 id="login-t" className="rs-h2">
+        Iniciar sesión
+      </h2>
+      <p className="rs-muted">Con el usuario que te pasó Ezequiel.</p>
       <label className="rs-field">
         <span>Usuario o email</span>
-        <input name="username" autoComplete="username" spellCheck={false} autoCapitalize="none" value={form.login} onChange={set("login")} required />
+        <input name="username" autoComplete="username" spellCheck={false} autoCapitalize="none" value={form.login} onChange={set("login")} />
       </label>
       <label className="rs-field">
         <span>Contraseña</span>
-        <input name="password" type="password" autoComplete="current-password" value={form.password} onChange={set("password")} required />
+        <input name="password" type="password" autoComplete="current-password" value={form.password} onChange={set("password")} />
       </label>
       <p className="rs-error" role="alert" aria-live="polite">
         {error}
@@ -106,7 +96,7 @@ function LoginCard() {
         {busy ? "Entrando…" : "Entrar"}
       </button>
       <a className="rs-link rs-forgot" href={waLink("Hola Eze, me olvidé la contraseña de revendedor. Mi usuario es ")} target="_blank" rel="noreferrer">
-        ¿Te olvidaste la contraseña? Pedile una nueva a Ezequiel
+        ¿Te olvidaste la contraseña?
       </a>
     </form>
   );

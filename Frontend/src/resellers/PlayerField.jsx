@@ -31,7 +31,7 @@ export default function PlayerField({ value, onChange, player }) {
   return (
     <div className="rs-player">
       <label className="rs-field">
-        <span className="rs-label">ID del jugador</span>
+        <span className="sr-only">ID del jugador</span>
         <input
           name="playerId"
           inputMode="numeric"

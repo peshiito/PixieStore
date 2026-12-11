@@ -144,6 +144,12 @@
 .hero-cta svg {
   color: var(--venice);
 }
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
 .hero-track {
   display: inline-flex;
   align-items: center;
