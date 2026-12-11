@@ -12,6 +12,8 @@ import { useStore } from "../state/store";
 import { api } from "../lib/api";
 import { FAQ } from "../data/faq";
 import SlidingNumber from "../motion/SlidingNumber";
+import JellyAvatar from "../components/JellyAvatar";
+import { m } from "motion/react";
 import { BUSINESS } from "../data/business";
 import "./Home.css";
 
@@ -62,14 +64,26 @@ function Reviews() {
           onMouseLeave={() => setPaused(false)}
         >
           <span className="rev-av" aria-hidden="true">
-            <Icon name="user" size={26} />
+            <JellyAvatar key={r.name} name={r.name} />
           </span>
-          <figure key={r.id} className="rev-body">
+          <m.figure
+            key={r.id}
+            className="rev-body"
+            drag={list.length > 1 ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.35}
+            dragSnapToOrigin
+            onDragStart={() => setPaused(true)}
+            onDragEnd={(_, info) => {
+              const dx = info.offset.x + info.velocity.x * 0.2;
+              if (Math.abs(dx) > 50) setI((n) => (n + (dx < 0 ? 1 : list.length - 1)) % list.length);
+            }}
+          >
             <blockquote>“{r.text}”</blockquote>
             <figcaption>
               — {r.name} · compró {fmtAmount(r.pack)} diamantes
             </figcaption>
-          </figure>
+          </m.figure>
         </div>
         <div className="rev-dots" data-fx role="group" aria-label="Elegir reseña">
           {list.map((rv, k) => (
@@ -93,7 +107,7 @@ function Reviews() {
 }
 
 function Packs() {
-  const { add, drop, items, packs, packsReady } = useStore();
+  const { add, drop, remove, items, packs, packsReady } = useStore();
   const inCart = (id) => items.find((it) => it.id === id)?.qty || 0;
   return (
     <section id="paquetes" className="packs" aria-labelledby="packs-title" data-band="packs">
@@ -108,7 +122,7 @@ function Packs() {
             const q = inCart(p.id);
             const off = p.available === false;
             return (
-              <li key={p.id} className={`pack ${p.popular && !off ? "pack-hot" : ""} ${off ? "pack-off" : ""}`} data-fx>
+              <li key={p.id} className={`pack ${p.popular && !off ? "pack-hot" : ""} ${off ? "pack-off" : ""} ${q > 0 && !off ? "has-q" : ""}`} data-fx>
                 {p.popular && !off && <em className="pack-tag">Más pedido</em>}
                 <img className="pack-photo" src="/diamantes.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
                 <span className="pack-amount">
@@ -133,15 +147,22 @@ function Packs() {
                     </span>
                   )
                 ) : (
-                  <button className="pack-add" onClick={() => add(p.id)} aria-label={`Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}>
-                    {q > 0 ? (
-                      <span className="pack-q">
-                        <SlidingNumber value={q} />
-                      </span>
-                    ) : (
-                      <Icon name="plus" size={20} stroke={2.6} />
+                  <span className="pack-ctrl">
+                    {q > 0 && (
+                      <button className="pack-sub" onClick={() => remove(p.id)} aria-label={`Sacar uno de ${fmtAmount(p.amount)} diamantes (tenés ${q})`}>
+                        <Icon name="minus" size={18} stroke={2.8} />
+                      </button>
                     )}
-                  </button>
+                    <button className="pack-add" onClick={() => add(p.id)} aria-label={q > 0 ? `Sumar otro de ${fmtAmount(p.amount)} diamantes (tenés ${q})` : `Agregar ${fmtAmount(p.amount)} diamantes por ${money(p.price)}`}>
+                      {q > 0 ? (
+                        <span className="pack-q">
+                          <SlidingNumber value={q} />
+                        </span>
+                      ) : (
+                        <Icon name="plus" size={20} stroke={2.6} />
+                      )}
+                    </button>
+                  </span>
                 )}
               </li>
             );
@@ -156,10 +177,35 @@ function Packs() {
 }
 
 const STEPS = [
-  { icon: "gem", title: "Elegí tu paquete", text: "Sumá al carrito los diamantes que quieras. Los precios ya son finales." },
-  { icon: "gamepad", title: "Pegá tu ID de jugador", text: "Lo encontrás en Free Fire tocando tu avatar. No hace falta tu contraseña ni crear cuenta." },
-  { icon: "zap", title: "Pagás y te llega", text: "Pagás con Chytapay y la recarga entra sola en 1 a 3 minutos. Te avisamos cuando está." },
+  { tile: "photo", title: "Elegí tu paquete", text: "Sumá al carrito los diamantes que quieras. Los precios ya son finales." },
+  { tile: "id", title: "Pegá tu ID de jugador", text: "Lo encontrás en Free Fire tocando tu avatar. No hace falta tu contraseña ni crear cuenta." },
+  { tile: "time", title: "Pagás y te llega", text: "Pagás con Chytapay y la recarga entra sola en 1 a 3 minutos. Te avisamos cuando está." },
 ];
+
+/** Lo que muestra cada paso: el paquete real, cómo se ve un ID y cuánto tarda. */
+function StepTile({ kind }) {
+  if (kind === "photo")
+    return (
+      <span className="how-ic how-photo" aria-hidden="true">
+        <img src="/diamantes.webp" alt="" width="52" height="52" loading="lazy" />
+      </span>
+    );
+  if (kind === "id")
+    return (
+      <span className="how-ic how-id" aria-hidden="true">
+        <b>ID</b>
+        <small>
+          123•••789<i />
+        </small>
+      </span>
+    );
+  return (
+    <span className="how-ic how-time" aria-hidden="true">
+      <b>1–3</b>
+      <small>min</small>
+    </span>
+  );
+}
 
 function HowItWorks() {
   return (
@@ -177,9 +223,7 @@ function HowItWorks() {
               <span className="how-num" aria-hidden="true">
                 {k + 1}
               </span>
-              <span className="how-ic" aria-hidden="true">
-                <Icon name={st.icon} size={26} />
-              </span>
+              <StepTile kind={st.tile} />
               <h3>{st.title}</h3>
               <p>{st.text}</p>
             </li>
@@ -191,10 +235,10 @@ function HowItWorks() {
 }
 
 const PERKS = [
-  { icon: "zap", title: "Entrega automática", text: "Sin esperar a que alguien conteste." },
-  { icon: "user", title: "Sin cuenta", text: "Solo tu ID de jugador." },
-  { icon: "lock", title: "Pago seguro", text: "Cobramos con Chytapay." },
-  { icon: "chat", title: "Soporte real", text: "Te respondemos por WhatsApp." },
+  { value: "1–3 min", title: "Entrega automática", text: "La recarga sale sola apenas se acredita el pago, también de madrugada." },
+  { value: "Solo tu ID", title: "Sin cuenta", text: "Nunca te pedimos la contraseña de Free Fire ni que te registres." },
+  { value: "Chytapay", title: "Pago seguro", text: "Si un pago no cierra, lo revisamos a mano antes de cargar." },
+  { value: "WhatsApp", title: "Soporte real", text: "Te contesta una persona, no un bot.", link: true },
 ];
 
 function Perks() {
@@ -203,18 +247,20 @@ function Perks() {
       <ul className="container perk-list">
         {PERKS.map((pk) => (
           <li key={pk.title} className="perk" data-fx>
-            <Icon name={pk.icon} size={22} />
-            <span>
-              <strong>{pk.title}</strong>
-              <small>{pk.text}</small>
-            </span>
+            <span className="perk-value">{pk.value}</span>
+            <strong>{pk.title}</strong>
+            <small>{pk.text}</small>
+            {pk.link && (
+              <a className="perk-link" href={BUSINESS.whatsappUrl} target="_blank" rel="noreferrer">
+                Escribinos <Icon name="chevronR" size={14} stroke={2.6} />
+              </a>
+            )}
           </li>
         ))}
       </ul>
     </section>
   );
 }
-
 
 function Faq() {
   return (

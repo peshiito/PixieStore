@@ -20,7 +20,7 @@ export default function MedusaHero() {
         <p className="hero-sub" data-fx>Elegí tu paquete, pegá tu ID de jugador y la recarga entra sola. Sin crear cuenta.</p>
         <div className="hero-actions" data-fx>
           <a href="#paquetes" className="btn btn-primary hero-cta">
-            <Icon name="gem" size={18} /> Comprar diamantes
+            <img className="hero-cta-gem" src="/favicon.png" alt="" width="22" height="22" /> Comprar diamantes
           </a>
           <div className="hero-links">
             <Link to="/seguir" className="hero-track">

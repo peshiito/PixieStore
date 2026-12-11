@@ -577,37 +577,54 @@
   margin: 0 auto;
   padding-block: 0;
   max-width: 460px;
+  align-items: stretch;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 .perk {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 20px;
-  background: rgba(245, 238, 221, 0.07);
-  border: 1px solid rgba(169, 203, 223, 0.18);
-}
-.perk svg {
-  flex: none;
-  color: var(--rock-soft);
-  margin-top: 1px;
-}
-.perk span {
-  display: flex;
   flex-direction: column;
-  line-height: 1.3;
+  gap: 3px;
+  padding: 16px;
+  border-radius: 20px;
+  background: rgba(8, 44, 66, 0.82);
+  border: 1px solid rgba(169, 203, 223, 0.22);
+  line-height: 1.35;
+}
+.perk-value {
+  margin-bottom: 6px;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--rock-soft);
 }
 .perk strong {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 900;
   color: var(--merino);
 }
 .perk small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--mist);
+}
+.perk-link {
+  margin-top: auto;
+  padding-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--merino);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.perk-link:focus-visible {
+  outline: 2px solid var(--rock);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .faq {
@@ -753,6 +770,134 @@
 @media (prefers-reduced-motion: reduce) {
   .rev-body,
   .buried {
+    animation: none;
+  }
+}
+
+/* Cómo funciona: en vez de íconos, lo que muestra cada paso */
+.how-photo {
+  background: #050b14;
+  box-shadow: 0 0 0 2px var(--rock);
+  overflow: hidden;
+}
+.how-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.how-id,
+.how-time {
+  align-content: center;
+  gap: 0;
+  background: var(--merino);
+  color: var(--venice);
+  line-height: 1;
+}
+.how-id b,
+.how-time b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+}
+.how-id small,
+.how-time small {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #46728c;
+  white-space: nowrap;
+}
+.how-id small {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 8.5px;
+}
+/* cursor que titila en el ID, como si se estuviera pegando */
+.how-id i {
+  display: inline-block;
+  width: 1.5px;
+  height: 9px;
+  margin-left: 1px;
+  vertical-align: -1px;
+  background: var(--venice);
+  animation: how-caret 1.1s steps(1) infinite;
+}
+@keyframes how-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Paquetes: restar desde la lista */
+.pack-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pack.has-q {
+  grid-template-columns: auto 1fr auto auto;
+  gap: 10px;
+}
+.pack-sub {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(15, 50, 72, 0.25);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  animation: pack-sub-in 220ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), background-color 160ms ease;
+}
+.pack-sub:hover {
+  background: rgba(132, 179, 206, 0.25);
+}
+.pack-sub:active {
+  transform: scale(0.9);
+}
+.pack-sub:focus-visible {
+  outline: 3px solid var(--rock);
+  outline-offset: 2px;
+}
+@keyframes pack-sub-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.85);
+  }
+}
+@media (max-width: 420px) {
+  .pack.has-q .pack-price {
+    font-size: 17px;
+  }
+}
+
+/* Reseñas: avatar medusa y deslizar */
+.rev-av {
+  background: none;
+  box-shadow: 0 0 0 3px rgba(169, 203, 223, 0.3);
+  overflow: hidden;
+}
+.jelly-av {
+  display: block;
+}
+.rev-body {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.rev-body:active {
+  cursor: grabbing;
+}
+.hero-cta-gem {
+  width: 22px;
+  height: 22px;
+  margin: -2px 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-id i,
+  .pack-sub {
     animation: none;
   }
 }
