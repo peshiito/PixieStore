@@ -5,23 +5,38 @@ import { SessionProvider, useSession } from "./session";
 import Landing from "./Landing";
 import ChangePassword from "./ChangePassword";
 import Dashboard from "./Dashboard";
+import Orders from "./Orders";
+import Movements from "./Movements";
+import Account from "./Account";
+import { BottomTabs, TopNav } from "./Nav";
+import { initials } from "./initials";
 import NightSea from "./NightSea";
 import "./night-sea.css";
 import "./reseller.css";
+import "./pages.css";
 
 // Pixie Revendedores, estilo "Mar de noche": el mismo océano, de noche y en lo profundo.
 // Se carga aparte (lazy) para que la tienda no pese más.
 export default function ResellerApp({ maintenance }) {
   return (
     <SessionProvider>
-      <div className="rs">
-        <NightSea />
-        <TopBar />
-        <main className="rs-main" id="contenido">
-          {maintenance.on ? <Maintenance message={maintenance.message} /> : <RevRoutes />}
-        </main>
-      </div>
+      <Shell maintenance={maintenance} />
     </SessionProvider>
+  );
+}
+
+function Shell({ maintenance }) {
+  const { me } = useSession();
+  const tabs = Boolean(me && !me.mustChangePassword);
+  return (
+    <div className={`rs ${tabs ? "has-tabs" : ""}`}>
+      <NightSea />
+      <TopBar tabs={tabs} />
+      <main className="rs-main" id="contenido">
+        {maintenance.on ? <Maintenance message={maintenance.message} /> : <RevRoutes />}
+      </main>
+      {tabs && <BottomTabs />}
+    </div>
   );
 }
 
@@ -35,12 +50,21 @@ function RevRoutes() {
       <Route index element={home} />
       <Route path="clave" element={inside(<ChangePassword />)} />
       <Route path="inicio" element={inside(me?.mustChangePassword ? <Navigate to="/revendedores/clave" replace /> : <Dashboard />)} />
+      <Route path="pedidos" element={inside(<Ready><Orders /></Ready>)} />
+      <Route path="movimientos" element={inside(<Ready><Movements /></Ready>)} />
+      <Route path="cuenta" element={inside(<Ready><Account /></Ready>)} />
       <Route path="*" element={<Navigate to="/revendedores" replace />} />
     </Routes>
   );
 }
 
-function TopBar() {
+/** Con la clave temporal todavía no puede usar el resto. */
+function Ready({ children }) {
+  const { me } = useSession();
+  return me?.mustChangePassword ? <Navigate to="/revendedores/clave" replace /> : children;
+}
+
+function TopBar({ tabs }) {
   const { me, logout } = useSession();
   return (
     <header className="rs-top">
@@ -51,17 +75,18 @@ function TopBar() {
         <span className="rs-seal">
           <Icon name="gem" size={13} stroke={2.4} /> Revendedores
         </span>
+        {tabs && <TopNav />}
         <div className="rs-top-end">
           {me ? (
             <>
-              <span className="rs-user">
+              <Link className="rs-user" to="/revendedores/cuenta" aria-label="Mi cuenta">
                 <span className="rs-avatar" aria-hidden="true">
                   {initials(me.name)}
                 </span>
                 <span className="rs-who" translate="no">
                   {me.name}
                 </span>
-              </span>
+              </Link>
               <button className="rs-out" onClick={logout}>
                 Salir
               </button>
@@ -77,10 +102,3 @@ function TopBar() {
   );
 }
 
-const initials = (name = "") =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("");

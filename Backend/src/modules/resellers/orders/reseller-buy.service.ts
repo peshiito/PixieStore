@@ -41,7 +41,7 @@ export async function buyWithBalance(who: AuthReseller, input: BuyInput) {
         await applyMovement(tx, {
           ...{ resellerId: reseller.id, amountArs: total, direction: 'out', type: 'PURCHASE' },
           reference: `order:${o.id}`,
-          reason: `${o.diamonds} diamantes · ID ${input.playerId}`,
+          reason: `${o.diamonds} diamantes · ID ${input.playerId} (${o.code})`,
           requireActive: true,
         });
         return o;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import { notify } from "../lib/notify";
 import { money, PLAYER_ID, revApi } from "./revApi";
@@ -9,10 +10,12 @@ const nf = new Intl.NumberFormat("es-AR");
 
 // Comprar: ID del jugador → paquete → cantidad → confirmar (dos toques, porque descuenta saldo).
 export default function BuyPanel({ balance, onBought }) {
+  // "Repetir" desde Mis pedidos llega con ?id=&pack=&qty= y deja la compra armada.
+  const [params] = useSearchParams();
   const [packs, setPacks] = useState(null);
-  const [playerId, setPlayerId] = useState("");
-  const [pick, setPick] = useState(null);
-  const [qty, setQty] = useState(1);
+  const [playerId, setPlayerId] = useState(() => (PLAYER_ID.test(params.get("id") ?? "") ? params.get("id") : ""));
+  const [pick, setPick] = useState(() => params.get("pack"));
+  const [qty, setQty] = useState(() => Math.min(MAX_QTY, Math.max(1, Number(params.get("qty")) || 1)));
   const [arm, setArm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

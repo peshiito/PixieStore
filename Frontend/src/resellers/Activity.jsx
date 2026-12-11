@@ -1,17 +1,11 @@
 import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { money, revApi } from "./revApi";
 import { ago } from "./ui";
+import { isLive, nf, STATUS } from "./status";
 
-const STATUS = {
-  pendiente: ["loader", "Cargando"],
-  demorado: ["clock", "Demorada"],
-  entregado: ["check", "Entregada"],
-  fallido: ["alert", "No se cargó"],
-};
-const LIVE = new Set(["pendiente", "demorado"]);
-const nf = new Intl.NumberFormat("es-AR");
 
 // Últimas compras con estado en vivo: cada 3 s si hay alguna en curso, si no cada 30 s.
 export default function Activity({ refreshKey, onSettled }) {
@@ -26,7 +20,7 @@ export default function Activity({ refreshKey, onSettled }) {
       if (!alive) return;
       const list = r?.orders?.slice(0, 6) ?? [];
       if (r) setOrders(list);
-      const live = list.some((o) => LIVE.has(o.status) || (o.status === "fallido" && !o.refunded));
+      const live = list.some(isLive);
       // Terminó la última en curso: el saldo pudo cambiar (devolución).
       if (liveBefore.current && !live) onSettled?.();
       liveBefore.current = live;
@@ -41,9 +35,14 @@ export default function Activity({ refreshKey, onSettled }) {
 
   return (
     <section className="rs-card rs-activity rs-in" style={{ "--i": 3 }} aria-labelledby="act-t">
-      <h2 className="rs-h2" id="act-t">
-        Actividad reciente
-      </h2>
+      <div className="rs-card-head">
+        <h2 className="rs-h2" id="act-t">
+          Actividad reciente
+        </h2>
+        <Link className="rs-link rs-small" to="/revendedores/pedidos">
+          Ver todos
+        </Link>
+      </div>
       {orders === null ? (
         <div className="rs-act-sk">
           {[0, 1, 2].map((i) => (
