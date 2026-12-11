@@ -628,7 +628,17 @@
 }
 
 .faq {
+  position: relative;
   padding: 50px 0 20px;
+}
+/* el personaje en cuadraditos, a la izquierda de las preguntas; se funde abajo */
+.faq-char {
+  position: absolute;
+  left: max(12px, calc((100% - 620px) / 4 - 170px));
+  top: 30px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
 }
 .faq-list {
   margin-top: 20px;

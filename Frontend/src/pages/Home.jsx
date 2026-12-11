@@ -13,6 +13,7 @@ import { api } from "../lib/api";
 import { FAQ } from "../data/faq";
 import SlidingNumber from "../motion/SlidingNumber";
 import JellyAvatar from "../components/JellyAvatar";
+import CharacterDots from "../components/CharacterDots";
 import { m } from "motion/react";
 import { BUSINESS } from "../data/business";
 import "./Home.css";
@@ -262,9 +263,24 @@ function Perks() {
   );
 }
 
+/** true en pantallas anchas (los costados quedan vacíos y hay lugar para el personaje). */
+function useWide(min) {
+  const q = `(min-width: ${min}px) and (hover: hover)`;
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [q]);
+  return wide;
+}
+
 function Faq() {
+  const wide = useWide(1180);
   return (
     <section id="ayuda" className="faq" aria-labelledby="faq-title">
+      {wide && <CharacterDots className="faq-char" width={340} />}
       <div className="container sec-in">
         <h2 id="faq-title" className="sec-title" data-fx>
           Preguntas frecuentes

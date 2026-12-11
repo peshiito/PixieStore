@@ -72,6 +72,9 @@
   right: 6%;
   top: 4%;
   width: 84px;
+  /* la cadena viene de arriba: se funde en vez de cortarse en seco */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%);
+  mask-image: linear-gradient(to bottom, transparent, #000 32%);
 }
 .wk-fish-a {
   left: 4%;
@@ -136,9 +139,10 @@
     bottom: 140px;
     width: 640px;
   }
+  /* al costado de las tarjetas de "Cómo funciona" (980 px de ancho), nunca debajo de ellas */
   .wk-anchor {
     right: auto;
-    left: 7%;
+    left: max(8px, calc((100% - 980px) / 2 - 130px));
     top: 0;
     width: 110px;
   }
@@ -166,5 +170,12 @@
   .wk-fish-b,
   .wk-gem {
     animation: none;
+  }
+}
+
+/* donde no hay costado libre, el ancla no entra entera: mejor no mostrarla */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .wk-anchor {
+    display: none;
   }
 }
