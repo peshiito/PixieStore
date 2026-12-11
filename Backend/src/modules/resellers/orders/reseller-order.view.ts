@@ -20,6 +20,13 @@ export function resellerOrderNote(o: Full): string | null {
   return 'En camino: se está cargando.';
 }
 
+/** Cuántas recargas tiene la compra y cómo van (una por unidad del paquete). */
+const unitSummary = (units: Full['units']) => ({
+  total: units.length,
+  done: units.filter((u) => u.status === 'COMPLETED' || u.status === 'MANUAL').length,
+  failed: units.filter((u) => u.status === 'FAILED').length,
+});
+
 /** Lo que ve el revendedor de cada compra. */
 export function toResellerOrderView(o: Full) {
   const line = o.lines[0];
@@ -30,6 +37,7 @@ export function toResellerOrderView(o: Full) {
     qty: line?.quantity ?? 0,
     refunded: Boolean(o.refundedAt),
     note: resellerOrderNote(o),
+    units: unitSummary(o.units),
     createdAt: o.createdAt,
     deliveredAt: o.deliveredAt,
   };

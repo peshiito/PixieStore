@@ -173,7 +173,7 @@
 .rs-dash { display: grid; gap: 20px; }
 .rs-hello { display: grid; gap: 2px; }
 .rs-date { margin: 0; color: var(--text-3); font-size: 14px; font-weight: 700; }
-.rs-hello-t { margin: 0; font-family: var(--font-body); font-size: clamp(24px, 5vw, 30px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+.rs-hello-t { margin: 0; font-family: var(--font-body); font-size: clamp(30px, 7.4vw, 42px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
 
 .rs-balance {
   position: relative; overflow: hidden; display: grid; gap: 22px; padding: 26px; border-radius: var(--r-lg);

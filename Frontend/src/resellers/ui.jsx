@@ -59,3 +59,16 @@ export function ago(iso) {
   if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
   return rtf.format(Math.round(s / 86400), "day");
 }
+
+/** true en pantallas de PC (≥900 px); se actualiza al cambiar el tamaño. */
+export function useWide() {
+  const q = "(min-width: 900px)";
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import Icon from "../components/Icon";
 import { money, revApi, usdtFmt, waLink } from "./revApi";
 import { useSession } from "./session";
-import { ago, greeting, today, useCountUp, WaIcon } from "./ui";
+import { ago, greeting, today, useCountUp, useWide, WaIcon } from "./ui";
 import BuyPanel from "./BuyPanel";
 import Activity from "./Activity";
 
@@ -13,6 +12,7 @@ export default function Dashboard() {
   const { me } = useSession();
   const [wallet, setWallet] = useState(null);
   const [tick, setTick] = useState(0);
+  const wide = useWide();
 
   const loadWallet = useCallback(() => revApi("/wallet").then(setWallet).catch(() => {}), []);
   useEffect(() => {
@@ -21,9 +21,16 @@ export default function Dashboard() {
     const t = setInterval(loadWallet, 30_000);
     const onShow = () => document.visibilityState === "visible" && loadWallet();
     document.addEventListener("visibilitychange", onShow);
+    // Compra hecha desde la hoja del celular.
+    const onBought = () => {
+      loadWallet();
+      setTick((n) => n + 1);
+    };
+    window.addEventListener("rev:bought", onBought);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("rev:bought", onBought);
     };
   }, [loadWallet]);
 
@@ -38,13 +45,7 @@ export default function Dashboard() {
       </header>
       <Balance wallet={wallet} name={me?.name} />
       <div className="rs-dash-grid">
-        <BuyPanel
-          balance={wallet?.balanceArs ?? null}
-          onBought={() => {
-            loadWallet();
-            setTick((n) => n + 1);
-          }}
-        />
+        {wide && <BuyPanel balance={wallet?.balanceArs ?? null} onBought={() => window.dispatchEvent(new Event("rev:bought"))} />}
         <Activity refreshKey={tick} onSettled={loadWallet} />
       </div>
     </div>

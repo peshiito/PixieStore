@@ -2,6 +2,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
+import OrderDetail from "./OrderDetail";
 import { notify } from "../lib/notify";
 import { money, PLAYER_ID, revApi } from "./revApi";
 import { isLive, nf, STATUS, when } from "./status";
@@ -11,6 +12,7 @@ export default function Orders() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("");
   const [orders, setOrders] = useState(null);
+  const [openCode, setOpenCode] = useState(null);
   const [next, setNext] = useState(null);
   const [more, setMore] = useState(false);
 
@@ -120,8 +122,8 @@ export default function Orders() {
           <ul className="rs-olist">
             <AnimatePresence initial={false}>
               {orders.map((o) => (
-                <m.li key={o.code} layout="position" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className={`rs-orow is-${o.status}`}>
-                  <OrderRow o={o} />
+                <m.li key={o.code} layout="position" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className={`rs-orow is-${o.status} ${openCode === o.code ? "is-open" : ""}`}>
+                  <OrderRow o={o} open={openCode === o.code} onToggle={() => setOpenCode((c) => (c === o.code ? null : o.code))} />
                 </m.li>
               ))}
             </AnimatePresence>
@@ -137,11 +139,11 @@ export default function Orders() {
   );
 }
 
-function OrderRow({ o }) {
+function OrderRow({ o, open, onToggle }) {
   const [icon, label] = STATUS[o.status] ?? STATUS.pendiente;
   const each = o.qty ? o.diamonds / o.qty : o.diamonds;
   const copy = () => navigator.clipboard?.writeText(o.playerId).then(() => notify.ok(`ID ${o.playerId} copiado`));
-  const again = `/revendedores/inicio?${new URLSearchParams({ id: o.playerId, ...(o.packageId && { pack: o.packageId }), qty: String(o.qty || 1) })}`;
+  const again = `/revendedores/inicio?${new URLSearchParams({ comprar: "1", id: o.playerId, ...(o.packageId && { pack: o.packageId }), qty: String(o.qty || 1) })}`;
   return (
     <>
       <div className="rs-oc rs-oc-main">
@@ -169,10 +171,16 @@ function OrderRow({ o }) {
       </div>
       <div className="rs-oc-foot">
         {o.note && o.status !== "pendiente" ? <p className="rs-act-note">{o.note}</p> : <span />}
-        <Link className="rs-again" to={again}>
-          <Icon name="refresh" size={14} stroke={2.4} /> Repetir
-        </Link>
+        <span className="rs-oc-btns">
+          <Link className="rs-again" to={again}>
+            <Icon name="refresh" size={14} stroke={2.4} /> Repetir
+          </Link>
+          <button type="button" className="rs-otoggle" aria-expanded={open} onClick={onToggle} aria-label={open ? "Cerrar detalle" : `Ver detalle de ${o.code}`}>
+            <Icon name="chevronR" size={18} />
+          </button>
+        </span>
       </div>
+      <AnimatePresence initial={false}>{open && <OrderDetail o={o} />}</AnimatePresence>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import Icon from "../components/Icon";
 
 export const TABS = [
@@ -22,14 +22,23 @@ export function TopNav() {
 }
 
 export function BottomTabs() {
+  const { pathname } = useLocation();
+  const tab = ([to, icon, , short]) => (
+    <NavLink key={to} to={to}>
+      <Icon name={icon} size={20} />
+      <span>{short}</span>
+    </NavLink>
+  );
   return (
     <nav className="rs-tabs" aria-label="Secciones">
-      {TABS.map(([to, icon, , short]) => (
-        <NavLink key={to} to={to}>
-          <Icon name={icon} size={20} />
-          <span>{short}</span>
-        </NavLink>
-      ))}
+      {TABS.slice(0, 2).map(tab)}
+      <Link to={{ pathname, search: "?comprar=1" }} className="rs-fab" aria-label="Nueva compra">
+        <span className="rs-fab-btn">
+          <Icon name="plus" size={26} stroke={2.6} />
+        </span>
+        <span>Comprar</span>
+      </Link>
+      {TABS.slice(2).map(tab)}
     </nav>
   );
 }

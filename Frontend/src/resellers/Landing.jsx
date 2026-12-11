@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { m } from "motion/react";
 import Icon from "../components/Icon";
 import { waLink } from "./revApi";
-import { WaIcon } from "./ui";
+import { useWide, WaIcon } from "./ui";
 import LoginCard from "./LoginCard";
 
 const ASK = "Hola Eze, quiero ser revendedor de Pixie y Eze Recargas. Mi nombre es ";
@@ -12,18 +12,6 @@ const PERKS = [
   ["Saldo en pesos", "y lo ves también en USDT"],
   ["Cargas al instante", "al ID de cada cliente"],
 ];
-
-function useWide() {
-  const q = "(min-width: 900px)";
-  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(q);
-    const on = () => setWide(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
 
 function JoinCard({ aside, inert }) {
   return (

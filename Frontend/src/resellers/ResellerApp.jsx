@@ -11,6 +11,8 @@ import Account from "./Account";
 import { BottomTabs, TopNav } from "./Nav";
 import { initials } from "./initials";
 import NightSea from "./NightSea";
+import BuySheet from "./BuySheet";
+import { useWide } from "./ui";
 import "./night-sea.css";
 import "./reseller.css";
 import "./pages.css";
@@ -28,6 +30,7 @@ export default function ResellerApp({ maintenance }) {
 function Shell({ maintenance }) {
   const { me } = useSession();
   const tabs = Boolean(me && !me.mustChangePassword);
+  const wide = useWide();
   return (
     <div className={`rs ${tabs ? "has-tabs" : ""}`}>
       <NightSea />
@@ -36,6 +39,7 @@ function Shell({ maintenance }) {
         {maintenance.on ? <Maintenance message={maintenance.message} /> : <RevRoutes />}
       </main>
       {tabs && <BottomTabs />}
+      {tabs && !wide && !maintenance.on && <BuySheet />}
     </div>
   );
 }
