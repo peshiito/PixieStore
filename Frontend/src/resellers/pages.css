@@ -235,3 +235,17 @@
   background: rgba(132, 179, 206, 0.16); color: var(--merino); font-weight: 900;
 }
 .rs-sheet-body .rs-checkout { position: sticky; bottom: 0; z-index: 2; background: #0a3047; box-shadow: 0 -14px 24px -12px #082a40; }
+
+/* Filtros de Movimientos */
+.rs-chips { display: flex; gap: 8px; margin: 0 -20px 14px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+.rs-chips::-webkit-scrollbar { display: none; }
+.rs-chip-f { flex: none; }
+.rs-chip-f {
+  min-height: 38px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--line-2);
+  background: rgba(2, 14, 26, 0.45); color: var(--text-2); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  touch-action: manipulation; transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
+}
+.rs-chip-f:hover { color: var(--merino); }
+.rs-chip-f:active { transform: scale(0.97); }
+.rs-chip-f[aria-pressed="true"] { background: var(--merino); color: var(--venice); border-color: var(--merino); }
+.rs-chip-f:focus-visible { outline: 2px solid var(--rock); outline-offset: 2px; }

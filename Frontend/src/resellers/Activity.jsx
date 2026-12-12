@@ -37,7 +37,7 @@ export default function Activity({ refreshKey, onSettled }) {
     <section className="rs-card rs-activity rs-in" style={{ "--i": 3 }} aria-labelledby="act-t">
       <div className="rs-card-head">
         <h2 className="rs-h2" id="act-t">
-          Actividad reciente
+          Últimas compras
         </h2>
         <Link className="rs-link rs-small" to="/revendedores/pedidos">
           Ver todos

@@ -10,12 +10,21 @@ const TYPE = {
   ADJUSTMENT: ["wrench", "Ajuste"],
   WITHDRAWAL: ["arrow", "Retiro de saldo"],
 };
+const FILTERS = [
+  ["", "Todo"],
+  ["TOPUP", "Cargas"],
+  ["PURCHASE", "Compras"],
+  ["REFUND", "Devoluciones"],
+];
+// Ajustes y retiros los hace Ezequiel a mano: van junto con las cargas.
+const matches = (f, type) => !f || type === f || (f === "TOPUP" && (type === "ADJUSTMENT" || type === "WITHDRAWAL"));
 const hour = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
 
 // Movimientos de la billetera: cada peso que entró o salió, agrupado por día, con el saldo después.
 export default function Movements() {
   const [data, setData] = useState(null);
   const [more, setMore] = useState(false);
+  const [filter, setFilter] = useState("");
 
   useEffect(() => {
     revApi("/wallet")
@@ -30,7 +39,8 @@ export default function Movements() {
     setMore(false);
   }
 
-  const list = data?.movements ?? [];
+  const all = data?.movements ?? [];
+  const list = all.filter((mv) => matches(filter, mv.type));
   return (
     <div className="rs-wrap rs-page rs-page-narrow">
       <header className="rs-page-head rs-in" style={{ "--i": 0 }}>
@@ -47,7 +57,15 @@ export default function Movements() {
         )}
       </header>
 
-      <section className="rs-card rs-in" style={{ "--i": 1 }} aria-label="Movimientos">
+      <div className="rs-chips rs-in" style={{ "--i": 1 }} role="group" aria-label="Mostrar">
+        {FILTERS.map(([k, label]) => (
+          <button key={k || "all"} type="button" className="rs-chip-f" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <section className="rs-card rs-in" style={{ "--i": 2 }} aria-label="Movimientos">
         {data === null ? (
           <div className="rs-act-sk">
             {[0, 1, 2, 3].map((i) => (
@@ -57,7 +75,7 @@ export default function Movements() {
         ) : list.length === 0 ? (
           <div className="rs-empty">
             <Icon name="card" size={26} />
-            <p>Todavía no hay movimientos. Cuando Ezequiel te cargue saldo, aparece acá.</p>
+            <p>{all.length ? "No hay movimientos de este tipo en lo que se cargó. Probá con “Cargar más” o con “Todo”." : "Todavía no hay movimientos. Cuando Ezequiel te cargue saldo, aparece acá."}</p>
           </div>
         ) : (
           <ul className="rs-mlist">
