@@ -337,7 +337,7 @@ export default function Home() {
       <footer className="footer">
         <div className="container footer-in">
           <div className="footer-brand">
-            <img src="/logo-pixie-eze.webp" alt="Pixie y Eze Recargas" width="900" height="662" loading="lazy" />
+            <img src="/pixieshop.webp" alt="PixieShop Recargas" width="900" height="515" loading="lazy" />
             <small>Diamantes para Free Fire, directo a tu ID.</small>
           </div>
           <nav className="footer-cols" aria-label="Pie de página">

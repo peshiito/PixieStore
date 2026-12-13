@@ -229,6 +229,7 @@ function DeliveredView({ order }) {
         <span className="art-glow" aria-hidden="true" />
         <img className="art-echo" src="/personaje.webp" alt="" aria-hidden="true" width="1000" height="1007" />
         <img src="/personaje.webp" alt="El personaje de Pixie y Eze" width="1000" height="1007" />
+        <img className="art-logo" src="/pixieshop.webp" alt="PixieShop Recargas" width="900" height="515" />
         <span className="burst" aria-hidden="true">
           {GEMS.map((i) => (
             <span key={i} className="burst-gem">

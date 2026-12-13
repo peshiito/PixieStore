@@ -16,7 +16,6 @@ const PERKS = [
 function JoinCard({ aside, inert }) {
   return (
     <section className="rs-card rs-join" aria-labelledby="join-t" inert={inert}>
-      <img className="rs-join-art" src="/personaje.webp" alt="" width="1000" height="1007" loading="lazy" />
       <h2 id="join-t" className="rs-h2">
         ¿Querés ser revendedor?
       </h2>
@@ -69,7 +68,8 @@ export default function Landing() {
       <header className="rs-portal-head rs-in" style={{ "--i": 0 }}>
         <h1 className="rs-title">Portal de revendedores</h1>
       </header>
-      <div className="rs-in" style={{ "--i": 1, width: "100%", display: "grid", justifyItems: "center" }}>
+      <div className="rs-stage rs-in" style={{ "--i": 1 }}>
+        <img className="rs-peek" src="/pixieshop-asoma.webp" alt="" width="460" height="417" />
         {wide ? (
           <div className="rs-portal-cards">
             <LoginCard />

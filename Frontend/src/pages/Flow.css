@@ -292,6 +292,18 @@
   mask-size: 100% 100%, 5px 5px;
   mask-composite: intersect;
 }
+/* El logo chibi de PixieShop apoyado sobre el fundido de abajo, corrido a un costado: no tapa la cara */
+.art-free img.art-logo {
+  position: absolute;
+  left: -6%;
+  bottom: 6%;
+  width: 60%;
+  rotate: -6deg;
+  z-index: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: drop-shadow(0 10px 22px rgba(4, 22, 34, 0.55));
+}
 .delivered {
   overflow-x: clip;
 }
@@ -306,9 +318,9 @@
 }
 .art-badge {
   position: absolute;
-  left: 50%;
+  right: 2%;
   bottom: 14%;
-  translate: -50% 0;
+  z-index: 2;
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(4, 22, 34, 0.45);
   display: inline-flex;
@@ -523,7 +535,7 @@
    aparece igual a los 1,6 s. */
 .burst {
   position: absolute;
-  left: 50%;
+  right: calc(2% + 75px);
   bottom: calc(14% + 12px);
   width: 0;
   height: 0;
@@ -545,4 +557,8 @@
   to {
     opacity: 1;
   }
+}
+
+@media (max-width: 899px) {
+  .art-free img.art-logo { left: 0; bottom: 8%; width: 54%; }
 }
