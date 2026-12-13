@@ -35,7 +35,7 @@ export default function Dashboard() {
       </PageHead>
       <ErrorLine error={error} />
       {!data && !error && <DashboardSk />}
-      <Alerts settings={settings} provider={provider} pending={pending?.length} toAttend={others} />
+      <Alerts settings={settings} provider={provider} pending={pending?.length} toAttend={others} resellers={data?.resellers} />
       {data && (
         <div className={`adm-home ${provider ? "" : "no-prov"} ${week ? "" : "no-week"}`}>
           <div className="adm-home-today">

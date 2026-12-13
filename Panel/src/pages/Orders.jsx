@@ -15,7 +15,8 @@ const PERIODS = [
   { key: "mes", label: "Este mes", from: () => `${arToday().slice(0, 7)}-01` },
 ];
 
-export default function Orders() {
+/** Historial de pedidos. Con `reseller` muestra solo los de revendedores (Revendedores → Pedidos). */
+export default function Orders({ reseller = false }) {
   const go = useNavigate();
   const [params, setParams] = useSearchParams();
   const status = params.get("status") || "";
@@ -23,15 +24,20 @@ export default function Orders() {
   const page = Number(params.get("page") || 1);
   const from = params.get("from") || "";
   const to = params.get("to") || "";
+  const resellerId = params.get("resellerId") || "";
   const [text, setText] = useState(q);
+  const who = useLoad(() => (reseller ? adminApi("/resellers") : Promise.resolve(null)), [reseller]);
   const { data, error, loading } = useLoad(
-    () => adminApi(`/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }), ...(from && { from }), ...(to && { to }), page })}`),
-    [status, q, page, from, to],
+    () =>
+      adminApi(
+        `/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }), ...(from && { from }), ...(to && { to }), ...(reseller && { channel: "RESELLER" }), ...(reseller && resellerId && { resellerId }), page })}`,
+      ),
+    [status, q, page, from, to, reseller, resellerId],
   );
   const set = (patch) => setParams({ ...Object.fromEntries(params), page: "1", ...patch });
   return (
     <>
-      <PageHead title="Pedidos" sub={data ? `${data.total.toLocaleString("es-AR")} ${data.total === 1 ? "pedido" : "pedidos"}${q || status || from ? " con este filtro" : " en total"}` : " "} />
+      <PageHead title={reseller ? "Pedidos de revendedores" : "Pedidos"} sub={data ? `${data.total.toLocaleString("es-AR")} ${data.total === 1 ? "pedido" : "pedidos"}${q || status || from ? " con este filtro" : " en total"}` : " "} />
       <section className="adm-card adm-filters">
         <div className="adm-filters-row">
           <form
@@ -66,6 +72,15 @@ export default function Orders() {
             <input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} />
           </label>
         </div>
+        {reseller && who.data?.resellers.length > 0 && (
+          <div className="adm-chips" role="group" aria-label="Filtrar por revendedor">
+            {[{ id: "", name: "Todos los revendedores" }, ...who.data.resellers].map((r) => (
+              <button key={r.id || "all"} type="button" className={`adm-chip ${resellerId === String(r.id) ? "on" : ""}`} aria-pressed={resellerId === String(r.id)} onClick={() => set({ resellerId: String(r.id) })}>
+                {r.name}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="adm-chips" role="group" aria-label="Filtrar por estado">
           {["", ...Object.keys(STATUS)].map((s) => (
             <button key={s || "all"} type="button" className={`adm-chip ${status === s ? "on" : ""}`} aria-pressed={status === s} onClick={() => set({ status: s })}>
@@ -84,7 +99,7 @@ export default function Orders() {
               <tr>
                 <th>Código</th>
                 <th>Fecha y hora</th>
-                <th>Cliente</th>
+                <th>{reseller ? "Revendedor" : "Cliente"}</th>
                 <th>ID de jugador</th>
                 <th className="num">Diamantes</th>
                 <th className="num">Total</th>
@@ -101,8 +116,9 @@ export default function Orders() {
                     {o.isDemo && <em className="adm-tag">Muestra</em>}
                   </td>
                   <td data-label="Fecha" className="mono muted">{dateTime(o.createdAt)}</td>
-                  <td data-label="Cliente">
-                    {o.name}
+                  <td data-label={reseller ? "Revendedor" : "Cliente"}>
+                    {o.reseller?.name ?? o.name}
+                    {!reseller && o.channel === "RESELLER" && <em className="adm-tag">Revendedor</em>}
                     {o.playerName && <small>{o.playerName}</small>}
                   </td>
                   <td data-label="ID" className="mono">{o.playerId}</td>

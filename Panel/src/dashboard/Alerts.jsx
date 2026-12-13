@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { dateTime } from "../adminApi";
+import { dateTime, money } from "../adminApi";
 import { Banner } from "../kit";
 
 /** Avisos importantes arriba, en orden de gravedad. */
-export default function Alerts({ settings, provider, pending, toAttend }) {
+export default function Alerts({ settings, provider, pending, toAttend, resellers }) {
   const m = settings?.maintenance;
   const toStore = <Link to="/tienda" className="adm-btn adm-btn-ghost">Ver</Link>;
   return (
@@ -22,6 +22,11 @@ export default function Alerts({ settings, provider, pending, toAttend }) {
             El saldo libre cubre {provider.top?.covers} recargas de {provider.top?.diamonds} diamantes (el más vendido).
           </Banner>
         )
+      )}
+      {(resellers?.short || resellers?.walletMismatches > 0) && (
+        <Banner tone={resellers.walletMismatches > 0 ? "bad" : "warn"} title={resellers.walletMismatches > 0 ? "Diferencia en la billetera de un revendedor" : "El saldo de JADH no cubre lo que tienen cargado los revendedores"} action={<Link to="/revendedores" className="adm-btn adm-btn-ghost">Ver</Link>}>
+          {resellers.walletMismatches > 0 ? "El control diario encontró un saldo que no coincide con sus movimientos." : `Tienen ${money(resellers.owedArs)} y JADH cubre ${money(resellers.coverArs)}.`}
+        </Banner>
       )}
       {settings?.fulfillment.mode === "MANUAL" && (
         <Banner tone="warn" title="Cargas automáticas apagadas" action={<Link to="/tienda" className="adm-btn adm-btn-ghost">Prender</Link>}>

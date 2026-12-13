@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { animated } from "@react-spring/web";
 import Icon from "./Icon";
@@ -18,11 +18,14 @@ export default function MoreSheet({ items, onLogout, onClosed, sheet, closeRef }
         <div className="adm-more-grab" {...bind()} aria-hidden="true">
           <span />
         </div>
-        {items.map((n) => (
-          <NavLink key={n.to} to={n.to} className="adm-more-link">
-            <Icon name={n.icon} size={18} />
-            <span>{n.label}</span>
-          </NavLink>
+        {items.map((n, i) => (
+          <Fragment key={n.to}>
+            {n.section && n.section !== items[i - 1]?.section && <p className="adm-more-section">{n.section}</p>}
+            <NavLink to={n.to} end={n.end} className={`adm-more-link ${n.section ? "is-sub" : ""}`}>
+              {!n.section && <Icon name={n.icon} size={18} />}
+              <span>{n.label}</span>
+            </NavLink>
+          </Fragment>
         ))}
         {onLogout && (
           <button type="button" className="adm-more-link adm-logout" onClick={onLogout}>

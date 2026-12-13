@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import Icon from "./Icon";
 import MobileMore from "./MobileMore";
+import NavGroup from "./NavGroup";
 import { adminApi } from "../adminApi";
 import { notify } from "../lib/notify";
 import Highlight from "../motion/Highlight";
@@ -18,6 +19,20 @@ export const NAV = [
   { to: "/paquetes", label: "Paquetes", icon: "gem", perm: "packages.edit" },
   { to: "/resenas", label: "Reseñas", icon: "star", perm: "reviews.manage" },
   { to: "/arrepentimientos", label: "Arrepentimientos", icon: "undo", perm: "revocations.manage" },
+  {
+    group: true,
+    key: "rev",
+    base: "/revendedores",
+    label: "Revendedores",
+    icon: "bag",
+    perm: "resellers.view",
+    children: [
+      { to: "/revendedores", label: "Resumen y control", end: true },
+      { to: "/revendedores/cuentas", label: "Cuentas" },
+      { to: "/revendedores/precios", label: "Productos y precios", perm: "packages.edit" },
+      { to: "/revendedores/pedidos", label: "Pedidos", perm: "orders.view" },
+    ],
+  },
   { to: "/equipo", label: "Equipo", icon: "users", owner: true },
 ];
 
@@ -26,7 +41,9 @@ const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 /** Barra lateral (compu) y barra de abajo (celular). Una sola, igual en todas las pantallas. */
 export default function Sidebar({ me, pending }) {
   const can = (n) => (n.owner ? me.role === "OWNER" : !n.perm || [n.perm].flat().some((p) => me.permissions.includes(p)));
-  const items = NAV.filter(can);
+  const items = NAV.filter(can).map((n) => (n.group ? { ...n, children: n.children.filter(can) } : n));
+  // En el celular el grupo entra en "Más" como una sección con título.
+  const more = items.filter((n) => !n.main).flatMap((n) => (n.group ? n.children.map((c) => ({ ...c, icon: n.icon, section: n.label })) : [n]));
   // Un solo fondo deslizante por pantalla: en el celular las secciones de "Más" no lo llevan (lo lleva "Más").
   const phone = usePhone();
   const logout = async () => {
@@ -40,7 +57,10 @@ export default function Sidebar({ me, pending }) {
         <img src="/logo-pixie-eze-sm.webp" alt="" width="40" height="29" />
         <span>Pixie y Eze</span>
       </div>
-      {items.map((n) => (
+      {items.map((n) =>
+        n.group ? (
+          <NavGroup key={n.key} group={n} phone={phone} />
+        ) : (
         <NavLink key={n.to} to={n.to} end={n.end} className={`adm-navlink ${n.main ? "" : "is-more"}`}>
           {({ isActive }) => (
             <>
@@ -55,8 +75,9 @@ export default function Sidebar({ me, pending }) {
             </>
           )}
         </NavLink>
-      ))}
-      <MobileMore phone={phone} items={[...items.filter((n) => !n.main), { to: "/cuenta", label: "Tu cuenta", icon: "user" }]} onLogout={logout} />
+        ),
+      )}
+      <MobileMore phone={phone} items={[...more, { to: "/cuenta", label: "Tu cuenta", icon: "user" }]} onLogout={logout} />
       <div className="adm-who">
         <p className="adm-person">
           <span className="adm-avatar" aria-hidden="true">{initial(me.name)}</span>

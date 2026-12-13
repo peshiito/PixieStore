@@ -1,0 +1,454 @@
+/* ---------- Grupo desplegable del menú (Revendedores) ---------- */
+.adm-navgroup {
+  display: none;
+}
+@media (min-width: 900px) {
+  .adm-navgroup {
+    display: grid;
+    gap: 2px;
+  }
+  .adm-navgroup-btn {
+    width: 100%;
+  }
+  .adm-navgroup.is-inside > .adm-navgroup-btn {
+    color: var(--a-accent);
+    font-weight: 800;
+  }
+  .adm-navgroup-chev {
+    margin-left: auto;
+    color: var(--a-muted);
+    transition: transform 180ms var(--a-ease);
+  }
+  .adm-navgroup-btn[aria-expanded="true"] .adm-navgroup-chev {
+    transform: rotate(90deg);
+  }
+  .adm-navgroup-items {
+    overflow: hidden;
+    display: grid;
+    gap: 2px;
+    margin-left: 20px;
+    padding-left: 10px;
+    border-left: 1px solid var(--a-border);
+  }
+  .adm-navsub {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+  }
+}
+.adm-more-section {
+  margin: 10px 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+.adm-more-link.is-sub {
+  min-height: 44px;
+  margin-left: 12px;
+  padding-left: 16px;
+  border-left: 1px solid var(--a-border);
+  border-radius: 0 var(--a-radius) var(--a-radius) 0;
+}
+
+/* ---------- Resumen y control ---------- */
+.adm-rs-stats {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 760px) {
+  .adm-rs-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+.adm-rs-stat {
+  display: grid;
+  gap: 6px;
+}
+.adm-rs-stat h2,
+.adm-rs-balance h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+.adm-rs-stat strong {
+  font-size: clamp(26px, 4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.adm-rs-stat p {
+  margin: 0;
+  color: var(--a-fg2);
+  font-size: 13.5px;
+}
+.adm-rs-rank {
+  display: grid;
+  gap: 24px;
+}
+.adm-rs-rank td:first-child {
+  position: relative;
+}
+.adm-rs-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  width: var(--w);
+  max-width: 160px;
+  border-radius: 2px;
+  background: var(--a-accent);
+  opacity: 0.55;
+}
+.adm-rs-packs h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+.adm-rs-packs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.adm-rs-packs li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--a-border-soft);
+  font-size: 14px;
+}
+.adm-rs-packs li > span:not(:first-child) {
+  text-align: right;
+  min-width: 64px;
+}
+.adm-rs-flags li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--a-border-soft);
+}
+.adm-rs-flags li:first-child {
+  border-top: 0;
+}
+.adm-rs-flags li > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.adm-rs-flags small {
+  color: var(--a-fg2);
+  font-size: 13.5px;
+}
+.adm-rs-flag-ic,
+.adm-rs-mv-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--a-warn-bg);
+  color: var(--a-warn);
+}
+
+/* ---------- Cuentas ---------- */
+.adm-rs-search {
+  padding-bottom: 12px;
+}
+.adm-rs-accounts td small {
+  display: block;
+  color: var(--a-muted);
+  font-size: 12.5px;
+}
+.adm-rs-form {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 760px) {
+  .adm-rs-form {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .adm-rs-wide,
+  .adm-rs-form .adm-error {
+    grid-column: 1 / -1;
+  }
+  .adm-rs-form > .adm-btn {
+    justify-self: start;
+  }
+}
+.adm-rs-form textarea {
+  resize: vertical;
+  font: inherit;
+}
+.adm-rs-temp {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--a-radius-card);
+  border: 1px solid var(--a-accent);
+  background: var(--a-accent-soft);
+}
+.adm-rs-temp p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.adm-rs-temp small {
+  color: var(--a-fg2);
+}
+.adm-rs-temp-pass {
+  justify-self: start;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+/* ---------- Detalle de una cuenta ---------- */
+.adm-rs-detail {
+  display: grid;
+  gap: 16px;
+}
+.adm-rs-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .adm-rs-detail {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .adm-rs-col {
+    gap: 24px;
+  }
+}
+.adm-rs-balance {
+  display: grid;
+  gap: 8px;
+}
+.adm-rs-balance-big {
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.adm-rs-move {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--a-border-soft);
+}
+.adm-rs-move .adm-hint {
+  margin: 0;
+}
+.adm-rs-move > .adm-btn {
+  justify-self: start;
+}
+.adm-rs-note {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--a-bg);
+  color: var(--a-fg2);
+  font-size: 13.5px;
+  white-space: pre-wrap;
+}
+.adm-rs-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-rs-moves li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--a-border-soft);
+}
+.adm-rs-moves li:first-child {
+  border-top: 0;
+}
+.adm-rs-mv-ic {
+  background: var(--a-bg);
+  color: var(--a-fg2);
+}
+.adm-rs-mv-ic.t-TOPUP,
+.adm-rs-mv-ic.t-REFUND {
+  background: var(--a-ok-bg);
+  color: var(--a-ok);
+}
+.adm-rs-mv-body {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.adm-rs-mv-body small {
+  color: var(--a-muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.adm-rs-mv-end {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.adm-rs-mv-end small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+.adm-rs-mv-end .is-pos {
+  color: var(--a-ok);
+}
+
+/* ---------- Productos y precios ---------- */
+.adm-rs-min {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.adm-rs-min > span:first-child {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 220px;
+}
+.adm-rs-min small {
+  color: var(--a-fg2);
+  font-size: 13px;
+}
+.adm-rs-min .adm-money {
+  width: 150px;
+}
+.adm-rs-prices li {
+  padding: 12px 0;
+  border-top: 1px solid var(--a-border-soft);
+}
+.adm-rs-prices li:first-child {
+  border-top: 0;
+}
+.adm-rs-price {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  grid-template-areas: "name input" "profit save";
+  gap: 10px 16px;
+  align-items: center;
+}
+.adm-rs-price-name {
+  grid-area: name;
+  display: grid;
+  gap: 2px;
+}
+.adm-rs-price-name small,
+.adm-rs-price-profit small {
+  color: var(--a-muted);
+  font-size: 12.5px;
+}
+.adm-rs-price-in {
+  grid-area: input;
+}
+.adm-rs-price-profit {
+  grid-area: profit;
+  display: grid;
+  gap: 1px;
+}
+.adm-rs-price-profit[data-tone="ok"] strong {
+  color: var(--a-ok);
+}
+.adm-rs-price-profit[data-tone="warn"] strong {
+  color: var(--a-warn);
+}
+.adm-rs-price-profit[data-tone="bad"] strong {
+  color: var(--a-bad);
+}
+.adm-rs-price > .adm-btn {
+  grid-area: save;
+  justify-self: end;
+}
+@media (min-width: 760px) {
+  .adm-rs-price {
+    grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr) auto;
+    grid-template-areas: "name input profit save";
+  }
+}
+/* En el celular: saldo → contacto → acciones → movimientos → datos (lo largo, abajo) */
+@media (max-width: 1099px) {
+  .adm-rs-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-rs-col {
+    display: contents;
+  }
+  .o-1 { order: 1; }
+  .o-2 { order: 2; }
+  .o-3 { order: 3; }
+  .o-4 { order: 4; }
+  .o-5 { order: 5; }
+}
+.adm-rs-move .adm-money {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 240px);
+}
+.adm-rs-move .adm-money input {
+  flex: 1;
+}
+
+/* Celular: las tablas de revendedores pasan a tarjetas (el primer dato como título, el resto con su etiqueta) */
+@media (max-width: 760px) {
+  .adm-rs-cards thead {
+    display: none;
+  }
+  .adm-rs-cards,
+  .adm-rs-cards tbody {
+    display: block;
+  }
+  .adm-rs-cards tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--a-border-soft);
+  }
+  .adm-rs-cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .adm-rs-cards td {
+    padding: 0 !important;
+    border: 0;
+    text-align: left !important;
+    min-width: 0;
+  }
+  .adm-rs-cards td:first-child {
+    grid-column: 1 / -1;
+  }
+  .adm-rs-cards td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--a-muted);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .adm-rs-packs li {
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+  }
+  .adm-rs-packs li > span:nth-child(4) {
+    display: none;
+  }
+}

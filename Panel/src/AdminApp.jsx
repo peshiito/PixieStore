@@ -10,6 +10,10 @@ import Reviews from "./pages/Reviews";
 import Revocations from "./pages/Revocations";
 import Packages from "./pages/Packages";
 import Team from "./pages/Team";
+import ResellersOverview from "./resellers/Overview";
+import ResellerAccounts from "./resellers/Accounts";
+import ResellerAccount from "./resellers/AccountDetail";
+import ResellerPrices from "./resellers/Prices";
 import Account from "./pages/Account";
 import Pending from "./pages/Pending";
 import Finance from "./pages/Finance";
@@ -24,6 +28,7 @@ import "./admin.css";
 import "./admin-finance.css";
 import "./admin-metrics.css";
 import "./admin-screens.css";
+import "./admin-resellers.css";
 
 const MeContext = createContext(null);
 export const useMe = () => useContext(MeContext);
@@ -89,6 +94,8 @@ export default function AdminApp() {
         <Notifications />
       </>
     );
+  // Pantallas que dependen de un permiso: sin él, vuelve al Inicio.
+  const only = (perm, el) => (me.permissions.includes(perm) ? el : <Navigate to="/" replace />);
   return (
     <MotionRoot>
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
@@ -100,7 +107,7 @@ export default function AdminApp() {
           <Routes location={location}>
             <Route index element={<Dashboard />} />
             <Route path="sin-entregar" element={<Pending />} />
-            <Route path="pedidos" element={<Orders />} />
+            <Route path="pedidos" element={<Orders key="all" />} />
             <Route path="finanzas" element={<Finance />} />
             <Route path="tienda" element={<StoreSettings />} />
             <Route path="pedidos/:code" element={<OrderDetail />} />
@@ -109,6 +116,11 @@ export default function AdminApp() {
             <Route path="paquetes" element={<Packages />} />
             <Route path="equipo" element={me.role === "OWNER" ? <Team /> : <Navigate to="/" />} />
             <Route path="cuenta" element={<Account />} />
+            <Route path="revendedores" element={only("resellers.view", <ResellersOverview />)} />
+            <Route path="revendedores/cuentas" element={only("resellers.view", <ResellerAccounts />)} />
+            <Route path="revendedores/cuentas/:id" element={only("resellers.view", <ResellerAccount />)} />
+            <Route path="revendedores/precios" element={only("packages.edit", <ResellerPrices />)} />
+            <Route path="revendedores/pedidos" element={only("orders.view", <Orders key="rev" reseller />)} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </PageTransition>
