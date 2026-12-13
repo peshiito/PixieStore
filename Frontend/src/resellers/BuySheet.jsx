@@ -69,10 +69,7 @@ function Sheet({ onClose }) {
           ) : (
             <BuyPanel
               balance={balance}
-              onBought={() => {
-                window.dispatchEvent(new Event("rev:bought"));
-                onClose();
-              }}
+              onBought={onClose}
             />
           )}
         </div>

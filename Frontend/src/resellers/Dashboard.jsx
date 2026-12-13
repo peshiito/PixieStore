@@ -45,7 +45,7 @@ export default function Dashboard() {
       </header>
       <Balance wallet={wallet} name={me?.name} />
       <div className="rs-dash-grid">
-        {wide && <BuyPanel balance={wallet?.balanceArs ?? null} onBought={() => window.dispatchEvent(new Event("rev:bought"))} />}
+        {wide && <BuyPanel balance={wallet?.balanceArs ?? null} />}
         <Activity refreshKey={tick} onSettled={loadWallet} />
       </div>
     </div>

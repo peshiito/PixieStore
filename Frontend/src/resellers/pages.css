@@ -249,3 +249,60 @@
 .rs-chip-f:active { transform: scale(0.97); }
 .rs-chip-f[aria-pressed="true"] { background: var(--merino); color: var(--venice); border-color: var(--merino); }
 .rs-chip-f:focus-visible { outline: 2px solid var(--rock); outline-offset: 2px; }
+
+/* Agradecimiento después de comprar (Thanks.jsx): hoja en el celular, diálogo en PC */
+.rs-thanks-layer { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; }
+.rs-thanks-layer.is-wide { place-items: center; padding: 24px; }
+.rs-thanks {
+  position: relative; margin-top: 96px; max-height: calc(100svh - 96px); display: flex; flex-direction: column;
+  border-radius: 26px 26px 0 0; border: 1px solid var(--line-2); border-bottom: 0; outline: none;
+  background: radial-gradient(120% 70% at 50% 0%, #11466a 0%, #082a40 62%);
+  box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.8);
+}
+.is-wide .rs-thanks { width: min(460px, 100%); margin-top: 90px; border-radius: 26px; border-bottom: 1px solid var(--line-2); box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.85); }
+.rs-thanks-art {
+  position: absolute; left: 50%; bottom: calc(100% - 22px); width: 128px; height: auto; translate: -50% 0; rotate: -3deg; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%), linear-gradient(to right, transparent 4%, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%), linear-gradient(to right, transparent 4%, #000 18%);
+  mask-composite: intersect;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+}
+.rs-thanks-x { top: 10px; }
+.rs-thanks-body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding: 34px 22px calc(22px + env(safe-area-inset-bottom)); text-align: center; }
+.rs-thanks-t { margin: 0; font-family: var(--font-display, inherit); font-size: clamp(30px, 8vw, 38px); line-height: 1.05; color: var(--merino); font-weight: 400; }
+.rs-thanks-sub { margin: -8px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.45; text-wrap: balance; }
+.rs-thanks-sub strong { color: var(--merino); }
+.rs-thanks-state { position: relative; text-align: left; padding: 16px 18px; border-radius: 18px; background: rgba(2, 14, 26, 0.42); border: 1px solid var(--line); }
+.rs-thanks-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rs-thanks-steps li { position: relative; display: flex; gap: 12px; align-items: flex-start; color: var(--text-3, rgba(214, 228, 236, 0.5)); }
+.rs-thanks-steps li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 26px; bottom: -12px; width: 2px; border-radius: 1px; background: var(--line-2); }
+.rs-thanks-steps li.on:not(:last-child)::after { background: var(--rock); }
+.rs-thanks-steps strong { display: block; font-size: 15.5px; color: inherit; }
+.rs-thanks-steps small { display: block; margin-top: 1px; font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
+.rs-thanks-steps li.on, .rs-thanks-steps li.now { color: var(--merino); }
+.rs-thanks-dot {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--line-2); background: #082a40; color: var(--venice);
+}
+.rs-thanks-steps .on .rs-thanks-dot { border-color: var(--merino); background: var(--merino); }
+.rs-thanks-steps .on.bad .rs-thanks-dot { border-color: #f0c36b; background: #f0c36b; color: #3b2a07; }
+.rs-thanks-steps .now .rs-thanks-dot { border-color: var(--rock); animation: rs-pulse 1.4s ease-in-out infinite; }
+@keyframes rs-pulse { 50% { box-shadow: 0 0 0 6px rgba(132, 179, 206, 0.18); } }
+.rs-thanks-sum { text-align: left; }
+.rs-thanks-acts { display: grid; gap: 10px; }
+.rs-thanks-acts .rs-link { justify-self: center; padding: 6px; }
+/* Festejo: diamantes que saltan desde el último paso al entregarse */
+.rs-thanks-burst { position: absolute; left: 30px; bottom: 26px; width: 0; height: 0; pointer-events: none; }
+.rs-thanks-burst span {
+  position: absolute; left: -8px; top: -8px; color: var(--rock); opacity: 0;
+  animation: rs-gem 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes rs-gem {
+  15% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(calc(var(--a) * -1)) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-thanks-burst { display: none; }
+  .rs-thanks-steps .now .rs-thanks-dot { animation: none; }
+}

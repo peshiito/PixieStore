@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import { notify } from "../lib/notify";
 import { money, PLAYER_ID, revApi } from "./revApi";
 import PlayerField, { usePlayerCheck } from "./PlayerField";
 
@@ -20,6 +19,19 @@ export default function BuyPanel({ balance, onBought }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const player = usePlayerCheck(playerId);
+
+  // Desde el agradecimiento: "Repetir para otro ID" (mismo paquete y cantidad) o "Comprar otra cosa".
+  useEffect(() => {
+    const onRepeat = (e) => {
+      setPlayerId("");
+      setPick(e.detail?.pack ?? null);
+      setQty(e.detail?.qty ?? 1);
+      document.getElementById("comprar-t")?.scrollIntoView({ block: "start", behavior: "smooth" });
+      setTimeout(() => document.querySelector(".rs-buy input")?.focus({ preventScroll: true }), 300);
+    };
+    window.addEventListener("rev:repeat", onRepeat);
+    return () => window.removeEventListener("rev:repeat", onRepeat);
+  }, []);
 
   const loadPacks = () => revApi("/packages").then((r) => setPacks(r.packages)).catch(() => setPacks((p) => p ?? []));
   useEffect(() => {
@@ -44,8 +56,9 @@ export default function BuyPanel({ balance, onBought }) {
     try {
       const body = { packageId: pack.id, qty, playerId: playerId.trim(), idChecked: player.checked };
       const order = await revApi("/orders", { method: "POST", body });
-      notify.ok(`Compra ${order.code} en camino`);
-      onBought(order);
+      // Abre el agradecimiento (Thanks.jsx) y recarga saldo y actividad.
+      window.dispatchEvent(new CustomEvent("rev:bought", { detail: order }));
+      onBought?.(order);
       setQty(1);
       setArm(false);
     } catch (e) {
