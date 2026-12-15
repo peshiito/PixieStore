@@ -10,6 +10,7 @@ import { OrderIssue, OrderMissing, PayProblem, ServerError } from "./Errors";
 import { notify } from "../lib/notify";
 import { celebrate, markDone, staggerIn } from "../motion/anime";
 import { reducedMotion } from "../motion/ease";
+import { useStoreStatus } from "../lib/storeStatus";
 import "./Flow.css";
 
 function Medusa({ say, wink }) {
@@ -58,6 +59,9 @@ function orderFallback({ order, error, loading }) {
 }
 
 export function Pay() {
+  // Accesos para probar otros resultados del pago: solo en desarrollo y en la demo.
+  const { demo } = useStoreStatus();
+  const testTools = import.meta.env.DEV || demo;
   const result = useOrder();
   const nav = useNavigate();
   const [paying, setPaying] = useState(false);
@@ -98,6 +102,7 @@ export function Pay() {
         {paying ? "Confirmando…" : "Ya pagué"} <Icon name="arrow" size={18} />
       </button>
       <p className="flow-note">Demo: este botón simula que Chytapay aprobó el pago (no cobra nada).</p>
+      {testTools && (
       <p className="flow-note">
         Simular otro resultado:{" "}
         <button className="link-btn" onClick={() => simulate("partial", `/pedido/${order.code}`)} disabled={paying}>
@@ -109,6 +114,7 @@ export function Pay() {
         </button>{" "}
         · <Link to={`/pago/${order.code}/rechazado`}>rechazado</Link> · <Link to={`/pago/${order.code}/cancelado`}>cancelado</Link>
       </p>
+      )}
     </main>
   );
 }

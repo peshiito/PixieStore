@@ -34,6 +34,7 @@ export default function App() {
   const { pathname } = location;
   const toTop = useCallback(() => !window.location.hash && window.scrollTo(0, 0), []);
   const maintenance = useStoreStatus();
+  const testTools = import.meta.env.DEV || maintenance.demo;
   useNetworkNotice();
   useEffect(installRipple, []);
   if (pathname === "/revendedores" || pathname.startsWith("/revendedores/")) {
@@ -76,9 +77,9 @@ export default function App() {
         <Route path="/pago/:code/vencido" element={<PayProblem kind="vencido" />} />
         <Route path="/mantenimiento" element={<Maintenance message={maintenance.message} />} />
         <Route path="/error" element={<ServerError />} />
-        {/* muestra para revisar las pantallas de error (sacar antes de publicar) */}
-        <Route path="/errores" element={<ErrorGallery />} />
-        <Route path="/errores/romper" element={<Crash />} />
+        {/* muestra de las pantallas de error: solo en desarrollo y en la demo, nunca en la tienda real */}
+        {testTools && <Route path="/errores" element={<ErrorGallery />} />}
+        {testTools && <Route path="/errores/romper" element={<Crash />} />}
         <Route path="*" element={<NotFound />} />
       </Routes>
       </ErrorBoundary>
