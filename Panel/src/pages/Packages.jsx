@@ -6,10 +6,11 @@ import { adminApi, money } from "../adminApi";
 import { Badge, ErrorLine, PageHead, useLoad } from "../ui";
 import Icon from "../components/Icon";
 import { notify } from "../lib/notify";
+import { useReorder } from "../lib/useReorder";
 
 const usd2 = (n) => `US$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-function PackageRow({ p, fin, onSaved }) {
+function PackageRow({ p, fin, onSaved, sort }) {
   const [price, setPrice] = useState(String(p.priceArs));
   const [busy, setBusy] = useState(false);
   const name = `${p.diamonds.toLocaleString("es-AR")} diamantes`;
@@ -28,7 +29,22 @@ function PackageRow({ p, fin, onSaved }) {
   const changed = price !== "" && Number(price) !== p.priceArs;
   const off = !p.active || !p.jadhAvailable;
   return (
-    <tr className={`${off ? "is-off" : ""} ${p.popular ? "is-hot" : ""}`}>
+    <tr data-reorder-id={p.id} className={`${off ? "is-off" : ""} ${p.popular ? "is-hot" : ""} ${sort.dragging ? "is-dragging" : ""}`}>
+      <td data-label="Orden" className="adm-sort">
+        <span className="adm-sort-in">
+        <button type="button" className="adm-sort-grip" aria-label={`Arrastrar ${name} para cambiar el orden`} title="Arrastrar para cambiar el orden" {...sort.handle}>
+          <Icon name="grip" size={16} />
+        </button>
+        <span className="adm-sort-arrows">
+          <button type="button" aria-label={`Subir ${name}`} disabled={sort.first} onClick={() => sort.step(-1)}>
+            <Icon name="chevronUp" size={14} />
+          </button>
+          <button type="button" aria-label={`Bajar ${name}`} disabled={sort.last} onClick={() => sort.step(1)}>
+            <Icon name="chevronDown" size={14} />
+          </button>
+        </span>
+        </span>
+      </td>
       <td data-label="Paquete">
         <span className="adm-pkg-name">
           <span className="adm-gem" aria-hidden="true">
@@ -121,15 +137,26 @@ export default function Packages() {
   const { data, error, reload } = useLoad(() => adminApi("/packages"), []);
   // Costos solo con permiso de finanzas (el resto del equipo ve la tabla como antes).
   const { data: finance } = useLoad(() => (seeCost ? adminApi("/finance/packages") : Promise.resolve(null)), [seeCost]);
+  const sort = useReorder(data?.map((p) => p.id) ?? [], async (ids) => {
+    try {
+      await adminApi("/packages/order", { method: "PUT", body: { ids } });
+      notify.ok("Orden guardado: así se ve en la tienda y en el portal", { id: "pkg-order" });
+    } catch (e) {
+      notify.error(e.message);
+      throw e;
+    }
+  });
+  const rows = data ? sort.order.map((id) => data.find((p) => p.id === id)).filter(Boolean) : null;
   const finOf = (id) => (seeCost ? { row: finance?.rows.find((r) => r.id === id), rate: finance?.rate?.value ?? null, fees: finance?.fees } : undefined);
   return (
     <>
-      <PageHead title="Paquetes" sub="Los cambios de precio se ven en la tienda al instante; los pedidos ya creados mantienen el suyo. Pausar lo oculta de la tienda sin borrarlo." />
+      <PageHead title="Paquetes" sub="Los cambios de precio se ven en la tienda al instante; los pedidos ya creados mantienen el suyo. Pausar lo oculta de la tienda sin borrarlo. Arrastrá desde la manija (o usá las flechas) para cambiar el orden en que se ven." />
       <ErrorLine error={error} />
       <section className="adm-card adm-table-card2">
         <table className={`adm-dtable is-static adm-pkgs ${seeCost ? "has-cost" : ""}`}>
           <thead>
             <tr>
+              <th aria-label="Orden" />
               <th>Paquete</th>
               <th>Precio</th>
               {seeCost && <th className="num">Costo</th>}
@@ -139,7 +166,15 @@ export default function Packages() {
               <th className="num">Acción</th>
             </tr>
           </thead>
-          <tbody>{!data && !error && <TbodySk cols={seeCost ? [150, 110, 70, 90, 60, 70, 80] : [150, 110, 60, 70, 80]} />}{data?.map((p) => <PackageRow key={`${p.id}-${p.priceArs}`} p={p} fin={finOf(p.id)} onSaved={() => reload()} />)}</tbody>
+          <tbody>{!data && !error && <TbodySk cols={seeCost ? [40, 150, 110, 70, 90, 60, 70, 80] : [40, 150, 110, 60, 70, 80]} />}{rows?.map((p, i) => (
+              <PackageRow
+                key={`${p.id}-${p.priceArs}`}
+                p={p}
+                fin={finOf(p.id)}
+                onSaved={() => reload()}
+                sort={{ handle: sort.handle(p.id), dragging: sort.dragging === p.id, step: (d) => sort.step(p.id, d), first: i === 0, last: i === rows.length - 1 }}
+              />
+            ))}</tbody>
         </table>
       </section>
       {data && (

@@ -1654,3 +1654,99 @@
 .adm-more-btn {
   margin-top: 12px;
 }
+
+/* Paquetes: orden (manija para arrastrar + flechas) */
+.adm-sort {
+  width: 1%;
+  white-space: nowrap;
+}
+.adm-sort-in,
+.adm-sort-arrows {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.adm-sort-grip,
+.adm-sort-arrows button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--a-muted);
+}
+.adm-sort-grip {
+  width: 28px;
+  height: 36px;
+  cursor: grab;
+  touch-action: none;
+}
+.adm-sort-grip svg {
+  stroke-width: 3.2;
+}
+.adm-sort-arrows {
+  flex-direction: column;
+}
+.adm-sort-arrows button {
+  width: 26px;
+  height: 18px;
+}
+.adm-sort-grip:hover,
+.adm-sort-arrows button:hover:not(:disabled) {
+  background: var(--a-accent-soft);
+  color: var(--a-accent);
+}
+.adm-sort-arrows button:disabled {
+  opacity: 0.3;
+}
+.adm-sort-grip:focus-visible,
+.adm-sort-arrows button:focus-visible {
+  outline: 2px solid var(--a-accent);
+}
+.adm-pkgs tr.is-dragging {
+  background: var(--a-accent-soft);
+  user-select: none;
+}
+.adm-pkgs tr.is-dragging .adm-sort-grip {
+  cursor: grabbing;
+  color: var(--a-accent);
+}
+@media (max-width: 760px) {
+  /* En el celular: la manija y las flechas a la izquierda del nombre */
+  .adm-pkgs tr {
+    grid-template-columns: auto 1fr auto;
+  }
+  .adm-pkgs td.adm-sort {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: auto;
+    align-self: start;
+  }
+  .adm-pkgs td[data-label="Estado"] {
+    grid-column: 3;
+  }
+  .adm-sort-arrows button {
+    width: 32px;
+    height: 28px;
+  }
+  .adm-pkgs.has-cost tr {
+    grid-template-columns: auto 1fr 1fr auto;
+    grid-template-areas:
+      "sort name name state"
+      "sort price price price"
+      "sort cost profit profit"
+      "sort star action action";
+  }
+  .adm-pkgs.has-cost td.adm-sort {
+    grid-area: sort;
+  }
+  .adm-pkgs td.adm-sort .adm-sort-in {
+    flex-direction: column;
+  }
+}
+.adm-dtable td.adm-sort {
+  padding-right: 0;
+}
+.adm-star svg {
+  flex-shrink: 0;
+}

@@ -36,3 +36,25 @@ packagesAdminRouter.patch('/:id', async (req, res) => {
   await audit(currentAdmin(res).id, 'package.update', id, data);
   sendOk(res, pkg);
 });
+
+/** Ids sin repetir (el resto lo valida la ruta contra los paquetes que existen). */
+export const orderSchema = z.object({
+  ids: z
+    .array(z.string().min(1).max(20))
+    .min(1)
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length, 'Hay un paquete repetido'),
+});
+
+/** Orden en que se ven los paquetes en la tienda y en el portal: llegan TODOS los ids, en orden. */
+packagesAdminRouter.put('/order', async (req, res) => {
+  const { ids } = orderSchema.parse(req.body);
+  const all = await prisma.package.findMany({ select: { id: true } });
+  if (all.length !== ids.length || !all.every((p) => ids.includes(p.id)))
+    throw new AppError(409, 'CONFLICT', 'La lista de paquetes cambió: recargá la página');
+  await prisma.$transaction(
+    ids.map((id, i) => prisma.package.update({ where: { id }, data: { sortOrder: i } })),
+  );
+  await audit(currentAdmin(res).id, 'package.order', undefined, { ids });
+  sendOk(res, { ok: true });
+});
