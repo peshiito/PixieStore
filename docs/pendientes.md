@@ -1,4 +1,4 @@
-# Pixie y Eze Recargas — lo que queda (al 4/12/2026)
+# Pixie y Eze Recargas — lo que queda (al 15/12/2026)
 
 ## Regla fija
 **No gastar saldo en JADH.** Todo se prueba con el simulador (`JADH_MODE=mock`). Contra la API real, solo lectura (`npm run jadh:check`). La primera recarga real la decide y la hace el usuario.
@@ -15,17 +15,22 @@
 - **Etapa 4 · Pagos con Chytapay**: ✔ hecho en modo **simulado** (cobro por pedido, avisos firmados, revisión de montos, vencimiento). Falta solo lo real: credenciales del Portal de Ezequiel (sandbox para probar sin plata, después live), conexión OAuth de su cuenta y el widget de pago (copiar de StarPage). **Un cobro real mueve plata: nos frenamos ahí.**
 - **Etapa 6 · Reseñas**: ✔ se guardan en la base con captura opcional; 1–3 estrellas a moderación (desde el panel), 4–5 se publican solas.
 - **Etapa 7 · Panel de administración**: ✔ hecho en `/panel` (pedidos, pagos en revisión, fallidos para devolver o reintentar, saldo de JADH, precios, reseñas, arrepentimientos y equipo con permisos). Falta crear el usuario real de Ezequiel con `npm run admin:create -- --email … --name Ezequiel --owner` (lo hace él, con su contraseña).
-- **Panel de Ezequiel (finanzas y control)**: ✔ backend y frontend (Sin entregar, Finanzas con Excel, Tienda con cargas/mantenimiento/dólar/comisión/stock). ✔ Stock según el saldo de JADH y carrito con tope. ✔ La tienda muestra el mantenimiento. Falta probar en el navegador la caída simulada de JADH y entrar con un ayudante sin permiso de finanzas.
+- **Panel de Ezequiel (finanzas y control)**: ✔ backend y frontend (Sin entregar, Finanzas con Excel y por canal, Tienda con cargas/mantenimiento/dólar/comisión/stock). ✔ Stock según el saldo de JADH y carrito con tope. ✔ La tienda muestra el mantenimiento. ✔ Probado en el navegador (15/12): la caída simulada de JADH pone la tienda y el portal en mantenimiento solos y vuelven solos; un ayudante sin permisos no ve ni entra a Finanzas, Paquetes, Tienda ni Revendedores.
+- **Panel, extras (15/12)**: ✔ notas internas por pedido, ✔ Equipo → Actividad (quién hizo qué), ✔ reordenar paquetes, ✔ sector Revendedores con resumen, cuentas, precios y pedidos.
+- **Revendedores (R1–R8)**: ✔ todo hecho con saldo cargado a mano y JADH simulado, incluida la demo (R8). Falta solo lo de pagos: la **carga de saldo automática** (Chytapay o Binance, sin decidir) y el "olvidé mi contraseña" por email (hoy se resuelve por WhatsApp con Ezequiel).
+- **Avisos por WhatsApp/email a Ezequiel**: quedan para cuando haya dominio y cuenta de envío.
 - **Etapa 8 · Deploy**: servidor, dominio, HTTPS (Caddy como en StarPage), base en producción sin permisos globales y backups.
 
 ## Antes de publicar
 - Borrar el usuario de prueba del panel (`dueno@prueba.local`, solo existe en la base local) y usar una dirección del panel difícil de adivinar.
-- Sacar la página `/errores`, `/errores/romper` y los enlaces "Simular otro resultado" del pago.
+- ~~Sacar `/errores`, `/errores/romper` y "Simular otro resultado"~~: ✔ desde el 15/12 solo existen en desarrollo y en la demo.
+- Borrar el ayudante de prueba `ayudante.pedidos@prueba.local` (solo base local).
 - Quitar el aviso de borrador de las páginas legales cuando estén revisadas.
 - Revisar que los pedidos de muestra no estén en la base de producción (el seed ya no los crea con `NODE_ENV=production`).
 
 ## Para retomar
 - Backend: `cd Backend && docker compose --env-file .env up -d && npm run dev` (API en :4100).
-- Frontend: `cd Frontend && npm run dev`.
+- Frontend: `cd Frontend && npm run dev`. Panel: `cd Panel && npm run dev` (:5181).
+- Si `docker compose up` dice que el 3312 está ocupado, MySQL ya corre en Docker Desktop: usar `docker --context desktop-linux …`.
 - Checks: en `Backend/`, `npm run typecheck && npm run lint && npm test`.
 - Detalle técnico completo en `CLAUDE.md` y `docs/jadhstore.md`.
