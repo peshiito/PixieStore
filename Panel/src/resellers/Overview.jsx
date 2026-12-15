@@ -1,3 +1,4 @@
+import { Sk } from "../skeleton/Skeleton";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
@@ -41,12 +42,12 @@ export default function Overview() {
       <div className="adm-rs-stats">
         <section className="adm-card adm-rs-stat">
           <h2>Saldo cargado por revendedores</h2>
-          <strong className="mono">{c ? money(c.owedArs) : "—"}</strong>
+          <strong className="mono">{c ? money(c.owedArs) : <Sk w={150} h={30} />}</strong>
           <p>Plata que ya entró y todavía no gastaron.</p>
         </section>
         <section className="adm-card adm-rs-stat">
           <h2>Lo que cubre el saldo de JADH</h2>
-          <strong className={`mono ${c?.short ? "is-neg" : ""}`}>{c?.coverArs != null ? money(c.coverArs) : "—"}</strong>
+          <strong className={`mono ${c?.short ? "is-neg" : ""}`}>{c?.coverArs != null ? money(c.coverArs) : c ? "—" : <Sk w={150} h={30} />}</strong>
           <p>{c ? (c.short ? "No alcanza para todo lo cargado." : "Alcanza para todo lo cargado.") : " "}</p>
         </section>
       </div>

@@ -1,3 +1,4 @@
+import { InCardRowsSk } from "../skeleton/pages";
 import { useState } from "react";
 import { adminApi, money } from "../adminApi";
 import { Card, ErrorLine, PageHead, useLoad } from "../ui";
@@ -23,6 +24,7 @@ export default function Prices() {
       {me.can("store.manage") && <MinTopup />}
       <ErrorLine error={error} />
       <Card title="Precios de revendedor" sub={seeCost ? "La ganancia descuenta el costo en JADH y la comisión del cobro." : undefined}>
+        {!packs && !error && <InCardRowsSk rows={6} cols={[120, 110, 120, 80]} label="Cargando los precios…" />}
         <ul className="adm-list adm-rs-prices">
           {packs?.map((p) => (
             <PriceRow key={p.id} p={p} fin={fin} onSaved={reload} />

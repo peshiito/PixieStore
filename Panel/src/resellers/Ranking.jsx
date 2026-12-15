@@ -1,3 +1,4 @@
+import { InCardRowsSk } from "../skeleton/pages";
 import { Link } from "react-router-dom";
 import { dateTime, money } from "../adminApi";
 
@@ -5,7 +6,7 @@ const nf = new Intl.NumberFormat("es-AR");
 
 /** Ranking por revendedor y por paquete. La ganancia solo llega con finance.view. */
 export default function Ranking({ data, profit }) {
-  if (!data) return <p className="adm-empty-box">Cargando…</p>;
+  if (!data) return <InCardRowsSk rows={3} cols={[140, 50, 50, 80, 70, 90]} label="Cargando el ranking…" />;
   if (!data.resellers.length) return <p className="adm-empty-box">Todavía no hubo compras de revendedores en este período.</p>;
   const max = Math.max(...data.resellers.map((r) => r.revenue), 1);
   return (

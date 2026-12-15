@@ -1,3 +1,4 @@
+import { InCardRowsSk } from "../skeleton/pages";
 import { useEffect, useState } from "react";
 import { adminApi, dateTime, money } from "../adminApi";
 import { Card } from "../ui";
@@ -23,6 +24,7 @@ export default function Movements({ id, refreshKey }) {
   };
   return (
     <Card className="o-4" title="Movimientos" sub="Cada carga, compra, devolución y ajuste. Nada se borra.">
+      {!data && <InCardRowsSk rows={4} cols={[28, 220, 80]} label="Cargando los movimientos…" />}
       {data && !data.movements.length && <p className="adm-empty-box">Todavía no tiene movimientos.</p>}
       <ul className="adm-list adm-rs-moves">
         {data?.movements.slice(0, shown).map((mv) => {

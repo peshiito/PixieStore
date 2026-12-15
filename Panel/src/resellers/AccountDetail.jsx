@@ -1,3 +1,4 @@
+import { ResellerSk } from "../skeleton/pages";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
@@ -32,6 +33,7 @@ export default function AccountDetail() {
         <Icon name="chevronL" size={16} /> Cuentas
       </Link>
       <ErrorLine error={error} />
+      {!r && !error && <ResellerSk />}
       {r && (
         <>
           <PageHead title={r.name} sub={`${r.username} · ${r.lastOrderAt ? `última compra ${agoShort(r.lastOrderAt)}` : "todavía no compró"}`}>

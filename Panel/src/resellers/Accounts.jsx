@@ -1,3 +1,4 @@
+import { InCardRowsSk } from "../skeleton/pages";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { adminApi, money } from "../adminApi";
@@ -50,6 +51,7 @@ export default function Accounts() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, usuario o WhatsApp…" aria-label="Buscar revendedor" autoComplete="off" spellCheck={false} />
           </form>
         </div>
+        {!data && !error && <InCardRowsSk rows={3} cols={[150, 80, 60, 80, 90, 90]} label="Cargando las cuentas…" />}
         {data && !data.resellers.length && <p className="adm-empty-box">Todavía no hay revendedores. Creá la primera cuenta con “Nueva cuenta”.</p>}
         {data && data.resellers.length > 0 && !list.length && <p className="adm-empty-box">Nadie coincide con “{q}”.</p>}
         {list.length > 0 && (

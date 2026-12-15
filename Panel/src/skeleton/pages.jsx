@@ -179,3 +179,51 @@ export function OrderSk() {
     </SkZone>
   );
 }
+
+/** Revendedores → detalle de una cuenta: saldo + movimientos a la izquierda, contacto y acciones a la derecha. */
+export function ResellerSk() {
+  return (
+    <SkZone label="Cargando la cuenta…" className="adm-stack-gap">
+      <div className="sk-col">
+        <Sk w={200} h={26} />
+        <Sk w={240} h={12} />
+      </div>
+      <div className="adm-rs-detail">
+        <div className="adm-rs-col">
+          <SkCard i={1}>
+            <Sk w={60} h={12} />
+            <Sk w={180} h={34} />
+            <Sk w="100%" h={36} />
+            <Sk w="60%" h={36} />
+          </SkCard>
+          <SkCard i={2}>
+            <SkHead w={120} />
+            {[0, 1, 2, 3].map((r) => (
+              <div className="sk-row sk-line" key={r}>
+                <Sk w={28} h={28} />
+                <Sk w={`${55 - r * 6}%`} h={12} />
+                <Sk w={64} h={12} className="sk-push" />
+              </div>
+            ))}
+          </SkCard>
+        </div>
+        <div className="adm-rs-col">
+          {[3, 4].map((i) => (
+            <SkCard key={i} i={i}>
+              <SkHead w={100} />
+              <Sk w="80%" h={12} />
+              <Sk w="60%" h={12} />
+            </SkCard>
+          ))}
+        </div>
+      </div>
+    </SkZone>
+  );
+}
+
+/** Filas dentro de una tarjeta que ya está en pantalla (ranking, cuentas, precios). */
+export const InCardRowsSk = ({ rows = 4, cols, label = "Cargando…" }) => (
+  <SkZone label={label}>
+    <SkRows rows={rows} cols={cols} />
+  </SkZone>
+);
