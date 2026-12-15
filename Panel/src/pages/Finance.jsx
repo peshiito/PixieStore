@@ -3,7 +3,8 @@ import { FinanceSk } from "../skeleton/pages";
 import { adminApi, money } from "../adminApi";
 import { useMe } from "../AdminApp";
 import { Card, ErrorLine, PageHead, useLoad } from "../ui";
-import { Stat } from "../kit";
+import { Segmented, Stat } from "../kit";
+import ChannelSplit from "../finance/ChannelSplit";
 import Icon from "../components/Icon";
 import Period, { PRESETS } from "../finance/Period";
 import { TrendStat } from "../finance/metrics";
@@ -29,7 +30,15 @@ export default function Finance() {
   const def = PRESETS.find((p) => p.key === "mes").range();
   const from = params.get("from") || def.from;
   const to = params.get("to") || def.to;
-  const range = `from=${from}&to=${to}`;
+  const canal = params.get("canal") || "todo";
+  const ch = { tienda: "&channel=STORE", revendedores: "&channel=RESELLER" }[canal] ?? "";
+  const range = `from=${from}&to=${to}${ch}`;
+  // Cambiar período no pierde el canal (y viceversa).
+  const setQuery = (patch) => {
+    const next = { from, to, canal, ...patch };
+    if (next.canal === "todo") delete next.canal;
+    setParams(next);
+  };
   const { data: m, error } = useLoad(() => adminApi(`/finance/metrics?${range}`), [range]);
   const { data: r } = useLoad(() => (full ? adminApi(`/finance/report?${range}`) : Promise.resolve(null)), [range, full]);
   const t = m?.totals;
@@ -46,7 +55,19 @@ export default function Finance() {
         )}
       </PageHead>
       <div className="adm-period-row">
-        <Period from={from} to={to} onChange={(v) => setParams(v)} />
+        <div className="adm-period-line">
+          <Period from={from} to={to} onChange={(v) => setQuery(v)} />
+          <Segmented
+            label="Canal"
+            value={canal}
+            onChange={(v) => setQuery({ canal: v })}
+            options={[
+              { value: "todo", label: "Todo" },
+              { value: "tienda", label: "Tienda" },
+              { value: "revendedores", label: "Revendedores" },
+            ]}
+          />
+        </div>
         {m && (
           <p className="adm-compare">
             Comparado con {m.prev.from === m.prev.to ? `el ${dayLabel(m.prev.from)}` : `${dayLabel(m.prev.from)} – ${dayLabel(m.prev.to)}`}
@@ -73,6 +94,7 @@ export default function Finance() {
           {!full && <TrendStat label="Clientes nuevos" value={t.newCustomers.value} delta={t.newCustomers.delta} />}
         </div>
       )}
+      {full && canal === "todo" && r?.channels && <ChannelSplit channels={r.channels} />}
       {m && <TrendChart days={m.days} full={full} />}
       {m && (
         <div className="adm-pair">
@@ -126,7 +148,7 @@ export default function Finance() {
       {full && r && (
         <div className="adm-stats adm-stats-2">
           <Stat label="Costo en JADH del período" value={money(r.totals.cost)} />
-          <Stat label="Comisión Chytapay del período" value={money(r.totals.fee)} />
+          {canal !== "revendedores" && <Stat label="Comisión Chytapay del período" value={money(r.totals.fee)} />}
         </div>
       )}
       {full && r?.totals.incomplete > 0 && (
