@@ -1750,3 +1750,50 @@
 .adm-star svg {
   flex-shrink: 0;
 }
+
+/* Notas del equipo (detalle del pedido) */
+.adm-notes {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.adm-notes li {
+  padding: 10px 12px;
+  border-left: 3px solid var(--a-accent);
+  border-radius: 0 var(--a-radius) var(--a-radius) 0;
+  background: var(--a-bg);
+}
+.adm-notes p {
+  margin: 0 0 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.adm-notes small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+.adm-note-form {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.adm-note-form .adm-field {
+  width: 100%;
+}
+.adm-has-notes {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  color: var(--a-accent);
+  vertical-align: -2px;
+}
+.sr-hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

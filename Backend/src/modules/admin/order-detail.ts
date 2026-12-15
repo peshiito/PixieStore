@@ -3,6 +3,7 @@ import { AppError } from '../../shared/errors/app-error.js';
 import type { Permission } from '../admins/permissions.js';
 import { orderProfit } from '../finance/profit.calc.js';
 import { whyPending } from '../fulfillment/why-pending.js';
+import { noteSelect } from './order-notes.routes.js';
 import { orderTimeline } from './order-timeline.js';
 import { pendingContext } from './orders-pending.js';
 
@@ -22,6 +23,7 @@ export async function orderDetail(code: string, permissions: Permission[]) {
       review: true,
       revocations: { orderBy: { createdAt: 'desc' } },
       reseller: { select: { id: true, name: true, username: true, whatsapp: true } },
+      notes: { orderBy: { createdAt: 'asc' }, select: noteSelect },
     },
   });
   if (!order) throw new AppError(404, 'NOT_FOUND', 'No existe ese pedido');

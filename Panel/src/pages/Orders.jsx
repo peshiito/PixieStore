@@ -114,6 +114,12 @@ export default function Orders({ reseller = false }) {
                       {o.code}
                     </Link>
                     {o.isDemo && <em className="adm-tag">Muestra</em>}
+                    {o._count?.notes > 0 && (
+                      <span className="adm-has-notes" title={o._count.notes === 1 ? "Tiene una nota del equipo" : `Tiene ${o._count.notes} notas del equipo`}>
+                        <Icon name="note" size={13} />
+                        <span className="sr-hide">{o._count.notes} notas</span>
+                      </span>
+                    )}
                   </td>
                   <td data-label="Fecha" className="mono muted">{dateTime(o.createdAt)}</td>
                   <td data-label={reseller ? "Revendedor" : "Cliente"}>

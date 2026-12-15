@@ -1,4 +1,5 @@
 /** Línea de tiempo de un pedido para el panel: qué pasó y cuándo (función pura). */
+import { describeAction } from './activity/audit-labels.js';
 
 export interface TimelineEvent {
   at: Date;
@@ -62,7 +63,11 @@ export function orderTimeline(o: {
     }
   }
   for (const a of o.actions) {
-    ev.push({ at: a.createdAt, kind: 'equipo', text: `${a.admin.name}: ${a.action}` });
+    ev.push({
+      at: a.createdAt,
+      kind: 'equipo',
+      text: `${a.admin.name}: ${describeAction({ ...a, target: null, detail: null }).text.trim()}`,
+    });
   }
   if (o.deliveredAt) ev.push({ at: o.deliveredAt, kind: 'pedido', text: 'Pedido entregado' });
   if (o.refundedAt)

@@ -7,6 +7,7 @@ import Icon from "../components/Icon";
 import Timeline from "../components/Timeline";
 import WhatToDo from "../order/WhatToDo";
 import Units from "../order/Units";
+import Notes from "../order/Notes";
 import { Buyer, Payments, Profit } from "../order/SideCards";
 
 export default function OrderDetail() {
@@ -42,6 +43,7 @@ export default function OrderDetail() {
       <div className="adm-detail">
         <div className="adm-detail-main">
           <WhatToDo o={o} manage={manage} reload={reload} />
+          <Notes key={o.code} code={o.code} notes={o.notes ?? []} />
           <Card title="Línea de tiempo">
             <Timeline events={o.timeline} />
           </Card>

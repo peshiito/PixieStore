@@ -79,6 +79,7 @@ model Order {
   payments         Payment[]
   review           Review?
   revocations      RevocationRequest[]
+  notes            OrderNote[]
   /// Revendedor que lo compró con su saldo (solo channel = RESELLER).
   resellerId       Int?
   reseller         Reseller?           @relation(fields: [resellerId], references: [id])

@@ -52,3 +52,12 @@ describe('actividad del equipo: frases', () => {
     expect(describeAction(row('algo.nuevo', 'x'))).toEqual({ text: 'algo.nuevo · x' });
   });
 });
+
+describe('notas internas', () => {
+  it('valida el texto', async () => {
+    const { noteSchema } = await import('../src/modules/admin/order-notes.routes.js');
+    expect(noteSchema.parse({ text: '  le escribí  ' }).text).toBe('le escribí');
+    expect(() => noteSchema.parse({ text: '   ' })).toThrow();
+    expect(() => noteSchema.parse({ text: 'x'.repeat(501) })).toThrow();
+  });
+});

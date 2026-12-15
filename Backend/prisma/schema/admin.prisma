@@ -23,6 +23,7 @@ model Admin {
   actions          AdminAction[]
   resellersCreated Reseller[]         @relation("ResellerCreatedBy")
   resellerMoves    ResellerMovement[] @relation("ResellerMovementBy")
+  orderNotes       OrderNote[]
 }
 
 /// Sesión del panel (cookie). Se guarda solo el hash del token: un volcado de la base no sirve para entrar.
@@ -54,4 +55,18 @@ model AdminAction {
 
   @@index([target])
   @@index([createdAt])
+}
+
+/// Nota interna del equipo sobre un pedido ("le escribí por WhatsApp", "cargado con otro proveedor").
+/// Nunca sale en la vista pública ni en el portal de revendedores. Nada se borra.
+model OrderNote {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  adminId   Int
+  text      String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+  admin     Admin    @relation(fields: [adminId], references: [id])
+
+  @@index([orderId, createdAt])
 }

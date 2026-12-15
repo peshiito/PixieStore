@@ -54,6 +54,7 @@ export async function listOrders(input: z.infer<typeof listQuerySchema>) {
         ...{ diamonds: true, totalArs: true, createdAt: true, refundedAt: true, isDemo: true },
         channel: true,
         reseller: { select: { id: true, name: true, username: true } },
+        _count: { select: { notes: true } },
       },
     }),
     prisma.order.count({ where }),
