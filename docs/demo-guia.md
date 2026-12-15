@@ -25,12 +25,25 @@ Entrá al link del **panel** con el usuario y la contraseña que te pasamos.
 - **Inicio:** lo de hoy, lo que hay que atender y las ventas de la semana.
 - **Sin entregar:** pedidos con problemas. Probá **Aprobar** el pago parcial, **Reintentar** la carga fallida o **Ya lo cargué**.
 - **Pedidos:** buscar y filtrar; tocá uno para ver todo su recorrido.
-- **Finanzas:** ganancia, ventas por día, más vendidos, a qué hora compran y el **Excel**.
+- **Finanzas:** ganancia, ventas por día, más vendidos, a qué hora compran y el **Excel**. Arriba elegís **Todo · Tienda · Revendedores**.
 - **Tienda:** poné la tienda en **mantenimiento** (mirá cómo cambia la tienda), el dólar y la comisión.
-- **Paquetes:** cambiá un precio o pausá un paquete y fijate en la tienda.
+- **Paquetes:** cambiá un precio, pausá un paquete o **arrastralo** (o usá las flechas) para cambiar el orden, y fijate en la tienda.
+- **Pedidos:** en el detalle de cada pedido podés dejar **notas del equipo** (el cliente nunca las ve).
 - **Reseñas / Arrepentimientos:** publicar, ocultar y marcar resuelto.
-- **Equipo:** sumar ayudantes y elegir qué puede hacer cada uno.
+- **Equipo:** sumar ayudantes y elegir qué puede hacer cada uno. En **Actividad** ves quién hizo qué.
+- **Revendedores** (se despliega en el menú):
+  - **Resumen y control:** cuánto saldo tienen cargado, si el saldo de JADH alcanza, quién vende más y avisos "para mirar".
+  - **Cuentas:** creá una cuenta (la contraseña temporal se ve una sola vez, con botón para mandarla por WhatsApp), cargale saldo, pausala o mirá sus movimientos.
+  - **Productos y precios:** el precio de cada paquete para revendedores y la carga mínima.
+  - **Pedidos:** solo las compras de revendedores, filtradas por cada uno.
 
 Desde el celular el panel tiene la barra de abajo y el botón **Más**.
+
+## 3. El portal de revendedores
+En la tienda tocá **Soy revendedor** (arriba o en el pie). La demo trae tres revendedores inventados (`kevin.recargas`, `romi.store` y `lucho.gamer`) con la misma contraseña del panel.
+1. Entrá y mirá el **saldo**, las **últimas compras** y los **movimientos**.
+2. Tocá **Comprar**: poné un ID (sirven los mismos finales de arriba: `666` falla y te devuelve el saldo), elegí paquete y cantidad y confirmá.
+3. Se abre el **agradecimiento** y sigue la carga en vivo hasta "Entregada". Desde ahí podés **repetir para otro ID**.
+4. Volvé al panel y fijate cómo aparece la compra en **Revendedores → Pedidos** y en el saldo de la cuenta.
 
 > Lo que cambies en la demo no afecta nada real. Cuando termines, la reiniciamos y queda como nueva.
