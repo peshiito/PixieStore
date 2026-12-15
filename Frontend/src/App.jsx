@@ -16,6 +16,8 @@ import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, 
 
 // Pixie Revendedores: otro lugar, con su propio fondo y su barra (se baja solo al entrar).
 const ResellerApp = lazy(() => import("./resellers/ResellerApp"));
+// Laboratorio de la intro (solo desarrollo y demo)
+const IntroLab = lazy(() => import("./intro/IntroLab"));
 
 /** Enlaces con # a otra página. Sin #, la vuelta arriba la hace la transición al terminar de salir. */
 function ScrollTop() {
@@ -80,6 +82,7 @@ export default function App() {
         {/* muestra de las pantallas de error: solo en desarrollo y en la demo, nunca en la tienda real */}
         {testTools && <Route path="/errores" element={<ErrorGallery />} />}
         {testTools && <Route path="/errores/romper" element={<Crash />} />}
+        {testTools && <Route path="/intro" element={<Suspense fallback={null}><IntroLab /></Suspense>} />}
         <Route path="*" element={<NotFound />} />
       </Routes>
       </ErrorBoundary>
