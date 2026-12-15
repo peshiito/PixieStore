@@ -137,49 +137,6 @@
   filter: drop-shadow(0 0 2px rgb(120 160 235 / 0.6));
 }
 
-/* venita de enojo, al lado del cuerno derecho (lejos de la cara y de la firma) */
-.pxi-vein {
-  position: absolute;
-  left: 61.5%;
-  top: 9%;
-  width: 6.2%;
-  overflow: visible;
-  opacity: 0;
-  transform-origin: 50% 50%;
-}
-
-.pxi-vein path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.pxi-vein-edge {
-  stroke: #fff;
-  stroke-width: 8;
-}
-
-.pxi-vein-in {
-  stroke: #e5466b;
-  stroke-width: 4.5;
-}
-
-/* rayitas del bufido, del lado izquierdo de la cabeza */
-.pxi-huff {
-  position: absolute;
-  left: 32.5%;
-  top: 25%;
-  width: 6%;
-  overflow: visible;
-  opacity: 0;
-}
-
-.pxi-huff path {
-  fill: none;
-  stroke: #16587b;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-}
-
 .pxi-skip {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));

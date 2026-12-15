@@ -96,19 +96,6 @@ export default function PixieIntro({ onDone, rate = 1 }) {
           <img key={n} className={`pxi-layer pxi-${n}`} src={SRC(n)} alt="" style={at(L[n])} />
         ))}
         <div className="pxi-flash" />
-        <svg className="pxi-vein" viewBox="0 0 40 40" aria-hidden="true">
-          {[0, 90, 180, 270].map((r) => (
-            <g key={r} transform={`rotate(${r} 20 20)`}>
-              <path className="pxi-vein-edge" d="M5 16C12 16 16 12 16 5" />
-              <path className="pxi-vein-in" d="M5 16C12 16 16 12 16 5" />
-            </g>
-          ))}
-        </svg>
-        <svg className="pxi-huff" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M30 8 L22 14" />
-          <path d="M33 19 L23 20" />
-          <path d="M30 31 L22 26" />
-        </svg>
       </div>
       <button type="button" className="pxi-skip">
         Saltar

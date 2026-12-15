@@ -7,6 +7,15 @@
     <meta name="theme-color" content="#0B3A55" />
     <meta name="description" content="Pixie y Eze Recargas: diamantes para Free Fire. Elegí tu paquete, pegá tu ID y la recarga entra sola." />
     <title>Pixie y Eze Recargas · Diamantes al toque</title>
+      <script>
+      // capas de la intro: se piden enseguida, solo si se entra por el inicio
+      if (location.pathname === "/")
+        ["chibi", "pixie", "shop", "recargas", "star-1", "star-2"].forEach(function (n) {
+          var l = document.createElement("link");
+          l.rel = "preload"; l.as = "image"; l.href = "/intro/" + n + ".webp";
+          document.head.appendChild(l);
+        });
+    </script>
   </head>
   <body>
     <div id="root"></div>

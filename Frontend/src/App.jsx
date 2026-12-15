@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import OceanCanvas from "./components/OceanCanvas";
@@ -12,6 +12,8 @@ import { Delivered, Pay, Review, Status, Track } from "./pages/Flow";
 import { Help, Privacy, Refunds, Terms, Withdrawal } from "./pages/Info";
 import { useStoreStatus } from "./lib/storeStatus";
 import DemoBadge from "./components/DemoBadge";
+import PixieIntro from "./intro/PixieIntro";
+import { shouldPlayIntro } from "./intro/shouldPlay";
 import { Crash, ErrorBoundary, ErrorGallery, Maintenance, NotFound, PayProblem, ServerError } from "./pages/Errors";
 
 // Pixie Revendedores: otro lugar, con su propio fondo y su barra (se baja solo al entrar).
@@ -37,6 +39,8 @@ export default function App() {
   const toTop = useCallback(() => !window.location.hash && window.scrollTo(0, 0), []);
   const maintenance = useStoreStatus();
   const testTools = import.meta.env.DEV || maintenance.demo;
+  // intro con el logo chibi: una vez por carga de la página (ver intro/shouldPlay.js)
+  const [intro, setIntro] = useState(shouldPlayIntro);
   useNetworkNotice();
   useEffect(installRipple, []);
   if (pathname === "/revendedores" || pathname.startsWith("/revendedores/")) {
@@ -90,6 +94,7 @@ export default function App() {
       <CartBar />
       <CartSheet />
       <Notifications />
+      {intro && <PixieIntro onDone={() => setIntro(false)} />}
     </MotionRoot>
   );
 }

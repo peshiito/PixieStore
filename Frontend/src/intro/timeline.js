@@ -3,7 +3,6 @@
 // frenar o acelerar con playbackRate.
 
 const OUT = "cubic-bezier(0.22, 1, 0.36, 1)"; // salida fuerte: entradas
-const POP = "cubic-bezier(0.34, 1.56, 0.64, 1)"; // con un rebote corto
 const SWAY = "cubic-bezier(0.45, 0, 0.55, 1)"; // ida y vuelta (sacudida)
 const IRIS = "cubic-bezier(0.65, 0, 0.35, 1)";
 
@@ -40,7 +39,7 @@ const STEPS = [
   [".pxi-recargas", { opacity: [0, 1, 1], transform: ["translateY(38%)", "translateY(-5%)", "translateY(0)"], offset: [0, 0.55, 1] }, 860, 600, OUT],
   // la chibi se asoma desde atrás de las letras
   [".pxi-chibi-rise", { transform: ["translateY(96%)", "translateY(-4%)", "translateY(0)"], offset: [0, 0.72, 1] }, 1060, 640, OUT],
-  // berrinche: se infla (puchero) y sacude la cabeza "¡hmph!"
+  // berrinche: se infla (puchero) y sacude la cabeza
   [
     ".pxi-chibi-puff",
     { transform: ["scale(1, 1)", "scale(1.05, 0.95)", "scale(0.98, 1.03)", "scale(1, 1)"], offset: [0, 0.35, 0.7, 1] },
@@ -64,9 +63,6 @@ const STEPS = [
     560,
     SWAY,
   ],
-  [".pxi-vein", { opacity: [0, 1, 1], transform: ["scale(0.3) rotate(-30deg)", "scale(1.25) rotate(6deg)", "scale(1) rotate(0)"], offset: [0, 0.5, 1] }, 1860, 360, POP],
-  [".pxi-vein", { transform: ["scale(1)", "scale(1.18)", "scale(1)"], composite: "add" }, 2380, 260, SWAY],
-  [".pxi-huff", { opacity: [0, 1, 0], transform: ["translateX(18%)", "translateX(0)", "translateX(-14%)"] }, 1900, 520, OUT],
 ];
 
 const sparkSteps = (els) =>
