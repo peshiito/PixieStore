@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import Activity from "../team/Activity";
 import { PeopleSk } from "../skeleton/pages";
 import { adminApi } from "../adminApi";
-import { ActionButton, Badge, Card, ErrorLine, PageHead, useLoad } from "../ui";
+import { ActionButton, Badge, Card, ErrorLine, PageHead, Tabs, useLoad } from "../ui";
 import { notify } from "../lib/notify";
 import Checkbox from "../motion/Checkbox";
 
@@ -59,6 +61,8 @@ function NewMember({ catalog, onDone }) {
 
 export default function Team() {
   const { data, error, reload } = useLoad(() => adminApi("/team"), []);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("ver") === "actividad" ? "actividad" : "personas";
   const patch = (id, body) =>
     adminApi(`/team/${id}`, { method: "PATCH", body })
       .then(() => notify.ok("Permisos guardados", { id: `perm-${id}` }))
@@ -67,7 +71,18 @@ export default function Team() {
   return (
     <>
       <PageHead title="Equipo" sub="Solo el dueño ve esto. Cada ayudante entra con su usuario y ve solo lo que le permitas." />
+      <Tabs
+        label="Equipo"
+        value={tab}
+        onChange={(v) => setParams(v === "actividad" ? { ver: v } : {})}
+        tabs={[
+          { value: "personas", label: "Personas" },
+          { value: "actividad", label: "Actividad" },
+        ]}
+      />
       <ErrorLine error={error} />
+      {tab === "actividad" && <Activity members={data?.members ?? []} />}
+      {tab === "personas" && (
       <div className="adm-team">
         <Card title="Personas" actions={data && <small>{data.members.length}</small>}>
           <ul className="adm-people">
@@ -104,6 +119,7 @@ export default function Team() {
         </Card>
         {data && <NewMember catalog={data.catalog} onDone={reload} />}
       </div>
+      )}
     </>
   );
 }

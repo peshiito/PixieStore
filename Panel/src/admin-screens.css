@@ -1601,3 +1601,56 @@
 .tone-dot-warn > span { background: #d9a514; }
 .tone-dot-bad > span { background: var(--a-bad); }
 .adm-prov .adm-link { margin-top: auto; padding-top: 8px; }
+
+/* Equipo → Actividad */
+.adm-activity-day {
+  margin-top: 16px;
+}
+.adm-activity-day h3 {
+  margin: 0 0 4px;
+  color: var(--a-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.adm-activity-day h3::first-letter {
+  text-transform: uppercase;
+}
+.adm-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-activity li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--a-border-soft);
+}
+.adm-activity li:last-child {
+  border-bottom: 0;
+}
+.adm-activity .adm-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.adm-activity-body {
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.adm-activity-body a {
+  color: var(--a-accent);
+  font-weight: 600;
+}
+.adm-activity time {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+.adm-more-btn {
+  margin-top: 12px;
+}

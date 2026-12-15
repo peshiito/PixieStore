@@ -8,6 +8,7 @@ import { reviewsAdminRouter } from './reviews-admin.routes.js';
 import { revocationsAdminRouter } from './revocations-admin.routes.js';
 import { summaryRouterHandler } from './summary.routes.js';
 import { teamAdminRouter } from './team-admin.routes.js';
+import { activityAdminRouter } from './activity/activity.routes.js';
 import { settingsAdminRouter } from '../settings/settings-admin.routes.js';
 import { financeAdminRouter } from '../finance/finance-admin.routes.js';
 import { metricsAdminRouter } from '../finance/metrics-admin.routes.js';
@@ -26,6 +27,7 @@ adminRouter.use('/orders', ordersAdminRouter);
 adminRouter.use('/reviews', reviewsAdminRouter);
 adminRouter.use('/revocations', revocationsAdminRouter);
 adminRouter.use('/packages', packagesAdminRouter);
+adminRouter.use('/team/activity', activityAdminRouter);
 adminRouter.use('/team', teamAdminRouter);
 adminRouter.use('/settings', settingsAdminRouter);
 // Antes que /finance (que exige finance.view): las métricas aceptan también metrics.view.
