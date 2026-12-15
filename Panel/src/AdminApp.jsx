@@ -95,7 +95,8 @@ export default function AdminApp() {
       </>
     );
   // Pantallas que dependen de un permiso: sin él, vuelve al Inicio.
-  const only = (perm, el) => (me.permissions.includes(perm) ? el : <Navigate to="/" replace />);
+  // Misma regla que el menú: sin el permiso (o ninguno de la lista), vuelve al inicio.
+  const only = (perm, el) => ([perm].flat().some((p) => me.permissions.includes(p)) ? el : <Navigate to="/" replace />);
   return (
     <MotionRoot>
     <MeContext.Provider value={{ ...me, can: (p) => me.permissions.includes(p), reload: load, logout: () => setMe(null) }}>
@@ -106,21 +107,21 @@ export default function AdminApp() {
           <PageTransition pageKey={location.pathname} onExitComplete={() => window.scrollTo(0, 0)}>
           <Routes location={location}>
             <Route index element={<Dashboard />} />
-            <Route path="sin-entregar" element={<Pending />} />
-            <Route path="pedidos" element={<Orders key="all" />} />
-            <Route path="finanzas" element={<Finance />} />
-            <Route path="tienda" element={<StoreSettings />} />
-            <Route path="pedidos/:code" element={<OrderDetail />} />
-            <Route path="resenas" element={<Reviews />} />
-            <Route path="arrepentimientos" element={<Revocations />} />
-            <Route path="paquetes" element={<Packages />} />
+            <Route path="sin-entregar" element={only("orders.view", <Pending />)} />
+            <Route path="pedidos" element={only("orders.view", <Orders key="all" />)} />
+            <Route path="finanzas" element={only(["finance.view", "metrics.view"], <Finance />)} />
+            <Route path="tienda" element={only("store.manage", <StoreSettings />)} />
+            <Route path="pedidos/:code" element={only("orders.view", <OrderDetail />)} />
+            <Route path="resenas" element={only("reviews.manage", <Reviews />)} />
+            <Route path="arrepentimientos" element={only("revocations.manage", <Revocations />)} />
+            <Route path="paquetes" element={only("packages.edit", <Packages />)} />
             <Route path="equipo" element={me.role === "OWNER" ? <Team /> : <Navigate to="/" />} />
             <Route path="cuenta" element={<Account />} />
             <Route path="revendedores" element={only("resellers.view", <ResellersOverview />)} />
             <Route path="revendedores/cuentas" element={only("resellers.view", <ResellerAccounts />)} />
             <Route path="revendedores/cuentas/:id" element={only("resellers.view", <ResellerAccount />)} />
             <Route path="revendedores/precios" element={only("packages.edit", <ResellerPrices />)} />
-            <Route path="revendedores/pedidos" element={only("orders.view", <Orders key="rev" reseller />)} />
+            <Route path="revendedores/pedidos" element={only("resellers.view", only("orders.view", <Orders key="rev" reseller />))} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </PageTransition>
