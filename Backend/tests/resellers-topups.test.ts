@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Prisma, type ResellerTopup } from '../src/generated/prisma/client.js';
-import type { PayTransaction } from '../src/integrations/binance/binance.types.js';
 import { extractReference } from '../src/modules/resellers/topups/topup-reference.js';
 import { arsFor, topupProblem, usdtFor } from '../src/modules/resellers/topups/topup-rules.js';
 import { db } from './helpers/fake-topups-db.js';
+import { claim, tx } from './helpers/topup-builders.js';
 
 vi.mock('../src/lib/prisma.js', async () => ({
   prisma: (await import('./helpers/fake-topups-db.js')).fakePrisma,
@@ -12,24 +11,7 @@ const { settleTopup } = await import('../src/modules/resellers/topups/topup-sett
 const { creditTopupManually } =
   await import('../src/modules/resellers/topups/topup-admin.service.js');
 
-const tx = (o: Partial<PayTransaction> = {}): PayTransaction => ({
-  ...{ transactionId: 'P_1111222233334444', orderId: '987654321012345678', time: Date.now() },
-  ...{ amount: '20.00000000', currency: 'USDT', orderType: 'C2C', payerName: 'Kevin T' },
-  ...o,
-});
 const facts = { createdAt: new Date(), expectedUsdt: 20, expectedPayer: 'kevin t', minUsdt: 8 };
-
-function claim(id: number, o: Partial<ResellerTopup> = {}): ResellerTopup {
-  const t = {
-    ...{ id, resellerId: 1, reference: '987654321012345678', rawReference: '9876 5432' },
-    ...{ status: 'PENDING', expectedPayer: 'Kevin T', createdAt: new Date() },
-    expectedUsdt: new Prisma.Decimal(20),
-    usdRate: new Prisma.Decimal(1250),
-    ...o,
-  } as unknown as ResellerTopup;
-  db.topups.push(t as never);
-  return t;
-}
 
 beforeEach(() => {
   db.topups = [];
@@ -84,5 +66,15 @@ describe('acreditar una carga', () => {
     await expect(creditTopupManually(1, 24_000, 7)).rejects.toThrow(/resolvió/);
     expect(db.balance).toBe(24_000);
     expect(db.topups[0]).toMatchObject({ status: 'CREDITED', resolvedById: 7 });
+  });
+
+  it('una acreditada a mano con el número con dígitos de más bloquea la misma operación', async () => {
+    claim(9, { reference: '00987654321012345678', status: 'CREDITED' });
+    await settleTopup(claim(1), tx(), 10_000);
+    expect(db.topups[1]).toMatchObject({
+      status: 'REVIEW',
+      reason: expect.stringMatching(/ya se/),
+    });
+    expect(db.balance).toBe(0);
   });
 });

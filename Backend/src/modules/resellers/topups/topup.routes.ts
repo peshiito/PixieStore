@@ -2,9 +2,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../../lib/prisma.js';
 import { createRateLimiter } from '../../../middlewares/rate-limit.js';
+import { AppError } from '../../../shared/errors/app-error.js';
 import { sendOk } from '../../../shared/http/response.js';
 import { currentReseller } from '../accounts/reseller.middleware.js';
 import { claimTopup, topupInfo } from './topup-claim.service.js';
+import { OPEN_STATUSES } from './topup-credit.js';
 import { normalizeReference } from './topup-reference.js';
 import { topupView } from './topup.view.js';
 
@@ -47,6 +49,15 @@ const nameSchema = z
 
 resellerTopupsRouter.patch('/me/binance', createRateLimiter(10), async (req, res) => {
   const { binanceName } = nameSchema.parse(req.body);
-  await prisma.reseller.update({ where: { id: currentReseller(res).id }, data: { binanceName } });
+  const id = currentReseller(res).id;
+  // El nombre identifica de quién es un pago: no se comparte ni se cambia con cargas esperando.
+  const [taken, open] = await Promise.all([
+    prisma.reseller.findFirst({ where: { binanceName, id: { not: id } }, select: { id: true } }),
+    prisma.resellerTopup.count({ where: { resellerId: id, status: { in: [...OPEN_STATUSES] } } }),
+  ]);
+  if (taken) throw new AppError(409, 'CONFLICT', 'Ese nombre de Binance ya lo usa otra cuenta');
+  if (open > 0)
+    throw new AppError(409, 'CONFLICT', 'Esperá a que se resuelvan tus cargas para cambiarlo');
+  await prisma.reseller.update({ where: { id }, data: { binanceName } });
   sendOk(res, { binanceName });
 });

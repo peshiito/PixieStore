@@ -25,7 +25,13 @@ export async function ticketUsed(reference: string, exceptTopupId?: number): Pro
     prisma.resellerTopup.findFirst({
       where: {
         status: 'CREDITED',
-        OR: [{ binanceTxId: reference }, { binanceOrderId: reference }],
+        // `contains`: una carga acreditada a mano sin el número de Binance guarda el que informó el
+        // revendedor (puede venir con dígitos de más); si lo contiene, es la misma operación.
+        OR: [
+          { binanceTxId: reference },
+          { binanceOrderId: reference },
+          { reference: { contains: reference } },
+        ],
         ...(exceptTopupId && { id: { not: exceptTopupId } }),
       },
       select: { id: true },

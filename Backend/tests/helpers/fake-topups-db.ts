@@ -13,6 +13,8 @@ const matches = (r: Row, where: Where): boolean =>
     if (k === 'OR') return (v as Where[]).some((w) => matches(r, w));
     if (v && typeof v === 'object' && 'in' in v) return (v.in as unknown[]).includes(r[k]);
     if (v && typeof v === 'object' && 'not' in v) return r[k] !== v.not;
+    if (v && typeof v === 'object' && 'contains' in v)
+      return String(r[k] ?? '').includes(String(v.contains));
     return r[k] === v;
   });
 
