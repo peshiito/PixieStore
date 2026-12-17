@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import { money, PLAYER_ID, revApi } from "./revApi";
+import { money, PLAYER_ID, revApi, waLink } from "./revApi";
+import { useSession } from "./session";
+import { WaIcon } from "./ui";
 import PlayerField, { usePlayerCheck } from "./PlayerField";
 
 const MAX_QTY = 10;
@@ -19,6 +21,9 @@ export default function BuyPanel({ balance, onBought }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const player = usePlayerCheck(playerId);
+  const { me } = useSession();
+  // Cuánto le falta para un paquete con la cantidad elegida (0 = le alcanza o todavía no se sabe el saldo).
+  const missing = (p) => (balance === null ? 0 : Math.max(0, p.priceArs * qty - balance));
 
   // Desde el agradecimiento: "Repetir para otro ID" (mismo paquete y cantidad) o "Comprar otra cosa".
   useEffect(() => {
@@ -85,7 +90,7 @@ export default function BuyPanel({ balance, onBought }) {
           {packs === null
             ? Array.from({ length: 6 }, (_, i) => <span key={i} className="rs-pack rs-sk" />)
             : packs.map((p) => (
-                <label key={p.id} className={`rs-pack ${pick === p.id ? "on" : ""} ${p.available ? "" : "off"}`}>
+                <label key={p.id} className={`rs-pack ${pick === p.id ? "on" : ""} ${p.available ? "" : "off"} ${p.available && missing(p) ? "short" : ""}`}>
                   <input type="radio" name="pack" value={p.id} checked={pick === p.id} disabled={!p.available} onChange={() => setPick(p.id)} />
                   <span className="rs-pack-top">
                     <img src="/diamantes.webp" alt="" width="48" height="48" loading="lazy" />
@@ -98,7 +103,10 @@ export default function BuyPanel({ balance, onBought }) {
                   </span>
                   <span className="rs-pack-foot">
                     {p.available ? (
-                      <span className="rs-pack-p">{money(p.priceArs)}</span>
+                      <>
+                        <span className="rs-pack-p">{money(p.priceArs)}</span>
+                        {missing(p) > 0 && <span className="rs-pack-miss">Faltan {money(missing(p))}</span>}
+                      </>
                     ) : (
                       <span className="rs-pack-out" title="Se repone en un rato">
                         <Icon name="clock" size={12} stroke={2.4} /> Sin stock
@@ -135,7 +143,24 @@ export default function BuyPanel({ balance, onBought }) {
             <dd className={short ? "neg" : ""}>{pack && balance !== null ? money(balance - total) : "—"}</dd>
           </div>
         </dl>
-        {short > 0 && <p className="rs-error">Te faltan {money(short)}. Cargá saldo para hacer esta compra.</p>}
+        {short > 0 && (
+          <div className="rs-short" role="status">
+            <div>
+              <strong>Saldo insuficiente</strong>
+              <span>
+                Te faltan <b>{money(short)}</b> para esta compra.
+              </span>
+            </div>
+            <a
+              className="rs-btn rs-btn-wa rs-short-btn"
+              href={waLink(`Hola Eze, quiero cargar saldo de revendedor (me faltan ${money(short)}). Soy ${me?.name ?? ""}.`)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <WaIcon size={16} /> Cargar saldo
+            </a>
+          </div>
+        )}
         <p className="rs-error" role="alert">
           {error}
         </p>

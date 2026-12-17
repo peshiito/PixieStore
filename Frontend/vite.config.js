@@ -7,9 +7,14 @@ const api = { '/api': { target: process.env.API_TARGET || 'http://localhost:4100
 // Demo por túnel de Cloudflare (../demo.sh): vite preview solo acepta esos dominios además de localhost.
 const allowedHosts = ['.trycloudflare.com']
 
+// Dirección pública de la tienda para la vista previa del link (og:image tiene que ser absoluta).
+// SITE_URL=https://tu-dominio npm run build. Sin SITE_URL quedan rutas relativas (sirve en local).
+const siteUrl = (process.env.SITE_URL || '').replace(/\/+$/, '')
+const siteUrlInHtml = { name: 'site-url', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE_URL%', siteUrl) } }
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), siteUrlInHtml],
   server: { proxy: api },
   preview: { proxy: api, allowedHosts },
 })

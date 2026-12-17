@@ -273,7 +273,25 @@
 }
 .rs-pack-d { display: flex; flex-direction: column; font-weight: 900; font-size: 22px; line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .rs-pack-d small { margin-top: 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-3); }
-.rs-pack-foot { display: flex; align-items: center; min-height: 42px; margin: 0 -14px; padding: 0 14px; border-top: 1px solid var(--line); }
+.rs-pack-foot { display: flex; flex-direction: column; justify-content: center; min-height: 46px; margin: 0 -14px; padding: 6px 14px; border-top: 1px solid var(--line); }
+/* Le falta saldo: el precio queda (es dato), apagado, y debajo cuánto falta. La tarjeta se puede elegir igual. */
+.rs-pack.short .rs-pack-p { color: var(--text-2); }
+.rs-pack-miss {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 1px;
+  color: var(--bad); font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+}
+.rs-pack-miss::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; flex: none; }
+/* Aviso de saldo insuficiente arriba del botón de compra. */
+.rs-short {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 12px 12px 14px; border-radius: var(--r-sm);
+  background: rgba(242, 160, 143, 0.08); border: 1px solid rgba(242, 160, 143, 0.32);
+}
+.rs-short > div { display: grid; gap: 2px; min-width: 0; }
+.rs-short strong { color: var(--bad); font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
+.rs-short span { color: var(--text-2); font-size: 14px; }
+.rs-short b { color: var(--merino); font-weight: 800; font-variant-numeric: tabular-nums; }
+.rs-short-btn { width: auto; min-height: 38px; padding: 0 14px; gap: 7px; font-size: 14px; }
 .rs-pack-p { color: var(--merino); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rs-pack-tag {
   position: absolute; top: -9px; right: 12px; padding: 1px 8px; border-radius: var(--r-pill);
