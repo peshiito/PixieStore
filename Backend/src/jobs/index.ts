@@ -13,6 +13,7 @@ import { refreshStock } from '../modules/providers/stock-state.js';
 import { reconcileResellerWallets } from '../modules/resellers/wallet/wallet-reconcile.js';
 import { sweepResellerRefunds } from '../modules/resellers/orders/reseller-refund.js';
 import { matchPendingTopups } from '../modules/resellers/topups/topup-matcher.js';
+import { syncBinanceKeys } from '../modules/resellers/topups/binance-keys.js';
 
 /** Arranca los jobs en segundo plano. Devuelve una función para detenerlos. */
 export function startJobs(): () => void {
@@ -34,6 +35,7 @@ export function startJobs(): () => void {
     // Compras de revendedores que fallaron y todavía no tienen el saldo devuelto.
     scheduleJob('reseller-refunds', 5 * 60_000, () => sweepResellerRefunds()),
     // Cargas de saldo por Binance que esperan: se buscan en el Binance de Ezequiel (solo lectura).
+    scheduleJob('binance-keys', 24 * 60 * 60_000, () => syncBinanceKeys()),
     scheduleJob('reseller-topups', 30_000, () => matchPendingTopups()),
     scheduleJob('reseller-reconcile', 24 * 60 * 60_000, () => reconcileResellerWallets()),
     ...(env.FULFILLMENT_MODE === 'fake'

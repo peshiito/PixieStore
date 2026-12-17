@@ -1,5 +1,6 @@
 import { prisma } from '../../src/lib/prisma.js';
 import { applyMovement } from '../../src/modules/resellers/wallet/wallet.service.js';
+import { norm } from '../../src/modules/resellers/topups/topup-rules.js';
 import type { Rng } from './random.js';
 
 const DAY = 86_400_000;
@@ -39,7 +40,7 @@ export async function createTopups(rng: Rng, usernames: string[]) {
     const r = { id: p.id, binanceName: `${p.name.split(' ')[0]}_BN${rng.int(10, 99)}` };
     await prisma.reseller.update({
       where: { id: p.id },
-      data: { binanceName: r.binanceName, binanceKey: r.binanceName.toLowerCase() },
+      data: { binanceName: r.binanceName, binanceKey: norm(r.binanceName) },
     });
     for (let k = 0; k < 3 - i; k++)
       await credited(
