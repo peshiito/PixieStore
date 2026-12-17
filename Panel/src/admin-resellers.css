@@ -452,3 +452,89 @@
     display: none;
   }
 }
+
+/* ---------- Cargas por Binance ---------- */
+.adm-rs-topup-set { align-items: flex-end; }
+.adm-rs-topup-set .adm-field { flex: 0 1 200px; }
+.adm-rs-topup-set .adm-field input { width: 100%; }
+.adm-topup {
+  display: grid;
+  gap: 12px;
+}
+.adm-topup-who {
+  color: var(--a-fg);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.adm-topup-who:hover {
+  color: var(--a-accent);
+}
+.adm-topup-who .mono {
+  color: var(--a-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.adm-topup-why {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--a-radius);
+  background: var(--a-warn-bg);
+  color: var(--a-fg);
+  font-size: 14px;
+}
+.adm-topup-why svg {
+  flex: none;
+  color: var(--a-warn);
+}
+.adm-topup .adm-facts dd.is-bad {
+  color: var(--a-bad);
+}
+.adm-topup .adm-facts small {
+  font-weight: 500;
+}
+.adm-topup-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--a-border-soft);
+}
+.adm-topup-act .adm-money input {
+  width: 130px;
+}
+.adm-topup-sep {
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: var(--a-border);
+}
+.adm-topup-reason {
+  flex: 1 1 220px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--a-radius);
+  border: 1px solid var(--a-border);
+  background: var(--a-surface);
+  color: var(--a-fg);
+  font: inherit;
+  font-size: 15px;
+}
+.adm-topup-reason:focus {
+  outline: none;
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 3px var(--a-accent-soft);
+}
+@media (max-width: 640px) {
+  .adm-topup-sep {
+    display: none;
+  }
+  .adm-topup .adm-facts {
+    display: grid;
+    gap: 6px;
+  }
+}

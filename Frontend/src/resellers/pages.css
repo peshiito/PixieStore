@@ -306,3 +306,111 @@
   .rs-thanks-burst { display: none; }
   .rs-thanks-steps .now .rs-thanks-dot { animation: none; }
 }
+
+/* Carga de saldo por Binance (Topup.jsx): misma hoja/diálogo que el agradecimiento, sin la chibi */
+.rs-topup-dlg { margin-top: 24px; max-height: calc(100svh - 24px); background: radial-gradient(120% 60% at 50% 0%, #0f4163 0%, #082a40 60%); }
+.is-wide .rs-topup-dlg { width: min(520px, 100%); margin-top: 0; max-height: calc(100svh - 48px); }
+.rs-topup-dlg .rs-sheet-x { top: 12px; right: 12px; z-index: 2; }
+.rs-topup-body { overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); }
+.rs-topup-head { display: flex; align-items: center; gap: 14px; margin: 0 48px 22px 0; }
+.rs-topup-head .rs-muted { margin: 2px 0 0; }
+.rs-topup-badge {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: rgba(240, 195, 107, 0.14); color: #f0c36b; box-shadow: 0 0 0 1px rgba(240, 195, 107, 0.35) inset;
+}
+.rs-topup-sk { display: grid; gap: 12px; }
+.rs-topup-sk .rs-sk { height: 92px; }
+.rs-topup-off { display: grid; gap: 14px; color: var(--text-2); line-height: 1.5; }
+.rs-topup-off p { margin: 0; }
+.rs-topup-form .rs-step:last-of-type { border-bottom: 0; margin-bottom: 4px; }
+.rs-topup-form > .rs-btn-main { margin-top: 6px; }
+
+/* Monto en pesos grande + montos rápidos */
+.rs-money {
+  display: flex; align-items: baseline; gap: 6px; padding: 6px 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: rgba(2, 14, 26, 0.45); transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.rs-money:focus-within { border-color: var(--rock); box-shadow: 0 0 0 4px rgba(132, 179, 206, 0.2); }
+.rs-money > span[aria-hidden] { color: var(--text-3); font-size: 22px; font-weight: 800; }
+.rs-money input {
+  flex: 1; min-width: 0; height: 48px; border: 0; background: none; outline: none; color: var(--merino);
+  font: inherit; font-size: 30px; font-weight: 900; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+.rs-money input::placeholder { color: rgba(245, 238, 221, 0.25); }
+.rs-money:has(input[aria-invalid="true"]) { border-color: var(--bad); }
+.rs-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
+.rs-quick .rs-chip-f { min-height: 34px; padding: 0 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.rs-topup-dlg .rs-hint { margin: 0; line-height: 1.5; }
+.rs-topup-dlg .rs-hint strong { color: var(--merino); }
+
+/* Datos para copiar en Binance */
+.rs-topup-pay { display: grid; gap: 8px; margin-bottom: 10px; transition: opacity 160ms ease; }
+.rs-topup-pay.is-empty { opacity: 0.5; }
+.rs-copy {
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 10px 10px 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(2, 14, 26, 0.4);
+}
+.rs-copy-l { color: var(--text-3); font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.rs-copy strong { grid-row: 2; min-width: 0; overflow-wrap: anywhere; color: var(--merino); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rs-copy-b {
+  grid-row: 1 / 3; grid-column: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: var(--r-pill); background: rgba(132, 179, 206, 0.1); color: var(--merino);
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.rs-copy-b:hover { background: rgba(132, 179, 206, 0.2); }
+.rs-copy-b:active { transform: scale(0.97); }
+.rs-copy-b:focus-visible { outline: 2px solid var(--rock); outline-offset: 2px; }
+
+.rs-topup-dlg .rs-field { margin-bottom: 8px; }
+.rs-binance-name .rs-hint { margin-bottom: 10px; }
+.rs-inline { display: flex; gap: 8px; align-items: flex-start; }
+.rs-inline .rs-field { flex: 1; margin: 0; }
+.rs-inline .rs-btn { min-height: 50px; padding: 0 18px; }
+
+/* Seguimiento de la carga informada */
+.rs-topup-watch { display: grid; gap: 14px; }
+.rs-topup-watch .rs-sum dd { font-size: 15px; overflow-wrap: anywhere; }
+.rs-topup-state {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 4px 12px; align-items: start;
+  padding: 16px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(2, 14, 26, 0.42);
+}
+.rs-topup-state strong { font-size: 16px; color: var(--merino); }
+.rs-topup-state p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.rs-topup-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(132, 179, 206, 0.14); color: var(--rock); }
+.rs-topup-amt { grid-column: 2; font-size: 22px; font-weight: 900; color: var(--merino); font-variant-numeric: tabular-nums; }
+.rs-topup-state.is-ok { border-color: rgba(143, 214, 168, 0.45); background: rgba(143, 214, 168, 0.08); }
+.rs-topup-state.is-ok .rs-topup-ico { background: rgba(143, 214, 168, 0.18); color: var(--ok); }
+.rs-topup-state.is-warn { border-color: rgba(240, 195, 107, 0.4); }
+.rs-topup-state.is-warn .rs-topup-ico { background: rgba(240, 195, 107, 0.15); color: #f0c36b; }
+.rs-topup-state.is-bad { border-color: rgba(242, 160, 143, 0.4); }
+.rs-topup-state.is-bad .rs-topup-ico { background: rgba(242, 160, 143, 0.15); color: var(--bad); }
+
+/* Lista de cargas (Movimientos) y aviso en el inicio */
+.rs-topups { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.rs-topups li {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center;
+  padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(2, 14, 26, 0.4);
+}
+.rs-topups .rs-topup-ico { grid-row: 1 / 3; width: 34px; height: 34px; }
+.rs-topups strong { font-size: 14.5px; }
+.rs-topups small { grid-column: 2; color: var(--text-2); font-size: 13px; line-height: 1.4; }
+.rs-topups .rs-topup-amt { grid-column: 3; grid-row: 1 / 3; font-size: 16px; }
+.rs-topups .is-ok .rs-topup-ico { background: rgba(143, 214, 168, 0.18); color: var(--ok); }
+.rs-topups .is-warn .rs-topup-ico { background: rgba(240, 195, 107, 0.15); color: #f0c36b; }
+.rs-topups .is-bad .rs-topup-ico { background: rgba(242, 160, 143, 0.15); color: var(--bad); }
+.rs-pending-topup { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .rs-copy-b, .rs-money, .rs-topup-pay { transition: none; }
+}
+.rs-dash-topups:empty { display: none; }
+.rs-binance-now { flex: 1; margin: 0; display: grid; gap: 2px; }
+.rs-binance-now strong { color: var(--merino); font-size: 18px; overflow-wrap: anywhere; }
+.rs-topup-layer { grid-template-columns: minmax(0, 1fr); }
+.rs-topup-layer.is-wide { grid-template-columns: auto; }
+.rs-topup-dlg { min-width: 0; }
+.rs-topup-pay, .rs-copy, .rs-copy strong { min-width: 0; }
+@media (max-width: 480px) {
+  .rs-topups li { grid-template-columns: auto 1fr; }
+  .rs-topups .rs-topup-amt { grid-column: 2; grid-row: auto; font-size: 15px; }
+}

@@ -42,9 +42,13 @@ export const stockSchema = z.object({
   lowStockRecharges: z.number().int().min(0).max(500).default(10),
 });
 
-/** Pixie Revendedores: carga mínima de saldo (se usa cuando haya carga automática). */
+/**
+ * Pixie Revendedores: carga mínima de saldo y a dónde mandar los USDT (Pay ID o usuario de Binance de
+ * Ezequiel; vacío = el portal solo ofrece WhatsApp).
+ */
 export const resellersSchema = z.object({
   minTopupArs: z.number().int().min(0).max(10_000_000).default(10_000),
+  binancePay: z.string().trim().max(60).default(''),
 });
 
 export const SETTINGS = {

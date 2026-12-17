@@ -23,6 +23,7 @@ TRUST_PROXY=2
 CHYTAPAY_MODE=mock
 FULFILLMENT_MODE=jadh
 JADH_MODE=mock
+BINANCE_MODE=mock
 UPLOADS_DIR=uploads-demo
 ENV
   echo "Creado .env.demo"

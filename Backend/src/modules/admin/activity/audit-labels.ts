@@ -25,6 +25,8 @@ const RESELLER: Record<string, (d: Detail) => string> = {
   topup: (d) => `Cargó ${ars(d?.['amountArs'])} de saldo a`,
   withdraw: (d) => `Retiró ${ars(d?.['amountArs'])} del saldo de`,
   adjust: (d) => `Ajustó en ${signed(d?.['amountArs'])} el saldo de`,
+  binance_credit: (d) => `Acreditó a mano una carga por Binance de ${ars(d?.['amountArs'])} a`,
+  binance_reject: () => 'Rechazó una carga por Binance de',
 };
 
 /** `names` = nombre de cada revendedor por id (los targets guardan `reseller:<id>`). */

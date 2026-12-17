@@ -29,6 +29,7 @@ export const NAV = [
     children: [
       { to: "/revendedores", label: "Resumen y control", end: true },
       { to: "/revendedores/cuentas", label: "Cuentas" },
+      { to: "/revendedores/cargas", label: "Cargas por Binance", perm: "resellers.balance" },
       { to: "/revendedores/precios", label: "Productos y precios", perm: "packages.edit" },
       { to: "/revendedores/pedidos", label: "Pedidos", perm: "orders.view" },
     ],

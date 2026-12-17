@@ -21,7 +21,13 @@ resellersWalletAdminRouter.patch(
   '/settings',
   requirePermission('store.manage'),
   async (req, res) => {
-    const next = await writeSetting('resellers', resellersSchema.strict().parse(req.body));
+    // Se puede mandar uno solo de los ajustes: el resto queda como estaba.
+    const patch = z
+      .object({ minTopupArs: resellersSchema.shape.minTopupArs.unwrap().optional() })
+      .extend({ binancePay: z.string().trim().max(60).optional() })
+      .strict()
+      .parse(req.body);
+    const next = await writeSetting('resellers', { ...(await readSetting('resellers')), ...patch });
     await audit(currentAdmin(res).id, 'settings.resellers', undefined, next);
     sendOk(res, next);
   },

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import Icon from "../components/Icon";
 import { money, revApi, usdtFmt } from "./revApi";
 import { dayKey, dayLabel } from "./status";
+import TopupList from "./TopupList";
 
 const TYPE = {
   TOPUP: ["plus", "Carga de saldo"],
@@ -56,6 +57,10 @@ export default function Movements() {
           </div>
         )}
       </header>
+
+      <div className="rs-in" style={{ "--i": 1 }}>
+        <TopupList onCredited={() => revApi("/wallet").then(setData).catch(() => {})} />
+      </div>
 
       <div className="rs-chips rs-in" style={{ "--i": 1 }} role="group" aria-label="Mostrar">
         {FILTERS.map(([k, label]) => (

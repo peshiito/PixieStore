@@ -9,6 +9,7 @@ import { PACKAGES } from './data.js';
 import { createAdmins, createFeedback, createPending } from './extras.js';
 import { createHistory } from './history.js';
 import { createResellers } from './resellers.js';
+import { createTopups } from './reseller-topups.js';
 import { codeMaker, seeded } from './random.js';
 
 if (!env.DEMO_MODE || !env.DATABASE_URL.includes('demo')) {
@@ -40,6 +41,7 @@ await createPending(rng, nextCode);
 const reviews = await createFeedback(history);
 const password = await createAdmins();
 const resellers = await createResellers(rng, nextCode, history, password);
+await createTopups(rng, resellers);
 
 console.log(`Demo lista: ${history.length + 3} pedidos y ${reviews} reseñas (todo inventado).`);
 console.log(`Panel → ezequiel@demo.pixie (dueño) / ayudante@demo.pixie · contraseña: ${password}`);

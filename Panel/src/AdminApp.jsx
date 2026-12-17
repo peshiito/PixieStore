@@ -14,6 +14,7 @@ import ResellersOverview from "./resellers/Overview";
 import ResellerAccounts from "./resellers/Accounts";
 import ResellerAccount from "./resellers/AccountDetail";
 import ResellerPrices from "./resellers/Prices";
+import ResellerTopups from "./resellers/Topups";
 import Account from "./pages/Account";
 import Pending from "./pages/Pending";
 import Finance from "./pages/Finance";
@@ -120,6 +121,7 @@ export default function AdminApp() {
             <Route path="revendedores" element={only("resellers.view", <ResellersOverview />)} />
             <Route path="revendedores/cuentas" element={only("resellers.view", <ResellerAccounts />)} />
             <Route path="revendedores/cuentas/:id" element={only("resellers.view", <ResellerAccount />)} />
+            <Route path="revendedores/cargas" element={only("resellers.balance", <ResellerTopups />)} />
             <Route path="revendedores/precios" element={only("packages.edit", <ResellerPrices />)} />
             <Route path="revendedores/pedidos" element={only("resellers.view", only("orders.view", <Orders key="rev" reseller />))} />
             <Route path="*" element={<Navigate to="/" replace />} />

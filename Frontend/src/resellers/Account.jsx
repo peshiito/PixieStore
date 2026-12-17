@@ -4,6 +4,9 @@ import { useSession } from "./session";
 import { PasswordForm } from "./ChangePassword";
 import { WaIcon } from "./ui";
 import { initials } from "./initials";
+import { useEffect, useState } from "react";
+import { revApi } from "./revApi";
+import { BinanceName } from "./TopupForm";
 
 const RULES = [
   "Tus precios de revendedor son solo para tu cuenta.",
@@ -40,6 +43,8 @@ export default function Account() {
           </a>
         </section>
 
+        <BinanceCard />
+
         <section className="rs-card rs-in" style={{ "--i": 2 }} aria-labelledby="pw-t">
           <h2 className="rs-h2" id="pw-t">
             Cambiar contraseña
@@ -65,5 +70,43 @@ export default function Account() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Nombre de su cuenta de Binance: con este se reconocen sus cargas (si paga otra cuenta, la revisa Ezequiel). */
+function BinanceCard() {
+  const [name, setName] = useState(undefined);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    revApi("/topups/info")
+      .then((i) => setName(i.binanceName))
+      .catch(() => setName(null));
+  }, []);
+  if (name === undefined) return null;
+  return (
+    <section className="rs-card rs-in" style={{ "--i": 2 }} aria-labelledby="bn-t">
+      <h2 className="rs-h2" id="bn-t">
+        Tu cuenta de Binance
+      </h2>
+      {name && !editing ? (
+        <div className="rs-inline rs-gap">
+          <p className="rs-binance-now">
+            <span className="rs-hint">Cargás saldo desde</span>
+            <strong translate="no">{name}</strong>
+          </p>
+          <button type="button" className="rs-btn rs-btn-ghost" onClick={() => setEditing(true)}>
+            Cambiar
+          </button>
+        </div>
+      ) : (
+        <BinanceName
+          initial={name ?? ""}
+          onSaved={(n) => {
+            setName(n);
+            setEditing(false);
+          }}
+        />
+      )}
+    </section>
   );
 }

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { money, revApi, usdtFmt, waLink } from "./revApi";
+import { money, revApi, usdtFmt } from "./revApi";
+import { openTopup } from "./topups";
 import { useSession } from "./session";
-import { ago, greeting, today, useCountUp, useWide, WaIcon } from "./ui";
+import { ago, greeting, today, useCountUp, useWide } from "./ui";
+import Icon from "../components/Icon";
 import BuyPanel from "./BuyPanel";
 import Activity from "./Activity";
+import TopupList from "./TopupList";
 
 const MOVE = { TOPUP: "Carga de saldo", PURCHASE: "Compra", REFUND: "Devolución", ADJUSTMENT: "Ajuste", WITHDRAWAL: "Retiro de saldo" };
 
@@ -27,7 +30,9 @@ export default function Dashboard() {
       setTick((n) => n + 1);
     };
     window.addEventListener("rev:bought", onBought);
+    window.addEventListener("rev:topped", loadWallet);
     return () => {
+      window.removeEventListener("rev:topped", loadWallet);
       clearInterval(t);
       document.removeEventListener("visibilitychange", onShow);
       window.removeEventListener("rev:bought", onBought);
@@ -43,7 +48,10 @@ export default function Dashboard() {
           {greeting()}, <span translate="no">{first}</span>
         </h1>
       </header>
-      <Balance wallet={wallet} name={me?.name} />
+      <Balance wallet={wallet} />
+      <div className="rs-in rs-dash-topups" style={{ "--i": 2 }}>
+        <TopupList limit={3} recentOnly onCredited={loadWallet} />
+      </div>
       <div className="rs-dash-grid">
         {wide && <BuyPanel balance={wallet?.balanceArs ?? null} />}
         <Activity refreshKey={tick} onSettled={loadWallet} />
@@ -52,7 +60,7 @@ export default function Dashboard() {
   );
 }
 
-function Balance({ wallet, name }) {
+function Balance({ wallet }) {
   const amount = useCountUp(wallet?.balanceArs ?? null);
   const last = wallet?.movements?.[0];
   return (
@@ -94,10 +102,10 @@ function Balance({ wallet, name }) {
             </small>
           </p>
         )}
-        <a className="rs-btn rs-btn-main rs-topup" href={waLink(`Hola Eze, quiero cargar saldo de revendedor. Soy ${name ?? ""}.`)} target="_blank" rel="noreferrer">
-          <WaIcon size={18} /> Cargar saldo
-        </a>
-        <small className="rs-note">La carga la acredita Ezequiel y aparece acá sola.</small>
+        <button type="button" className="rs-btn rs-btn-main rs-topup" onClick={() => openTopup()}>
+          <Icon name="plus" size={18} stroke={2.6} /> Cargar saldo
+        </button>
+        <small className="rs-note">Con USDT por Binance. Se acredita solo.</small>
       </div>
     </section>
   );

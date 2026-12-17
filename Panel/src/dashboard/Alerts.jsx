@@ -28,6 +28,11 @@ export default function Alerts({ settings, provider, pending, toAttend, reseller
           {resellers.walletMismatches > 0 ? "El control diario encontró un saldo que no coincide con sus movimientos." : `Tienen ${money(resellers.owedArs)} y JADH cubre ${money(resellers.coverArs)}.`}
         </Banner>
       )}
+      {resellers?.topupsToReview > 0 && (
+        <Banner tone="warn" title={resellers.topupsToReview === 1 ? "1 carga de saldo por Binance para revisar" : `${resellers.topupsToReview} cargas de saldo por Binance para revisar`} action={<Link to="/revendedores/cargas" className="adm-btn">Revisar</Link>}>
+          No se acreditaron solas: otra cuenta, otro monto o todavía no aparecen en tu Binance.
+        </Banner>
+      )}
       {settings?.fulfillment.mode === "MANUAL" && (
         <Banner tone="warn" title="Cargas automáticas apagadas" action={<Link to="/tienda" className="adm-btn adm-btn-ghost">Prender</Link>}>
           Los pedidos pagos esperan en Sin entregar para que los cargues a mano.

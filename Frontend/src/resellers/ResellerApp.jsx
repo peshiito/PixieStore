@@ -13,6 +13,7 @@ import { initials } from "./initials";
 import NightSea from "./NightSea";
 import BuySheet from "./BuySheet";
 import Thanks from "./Thanks";
+import Topup from "./Topup";
 import { useWide } from "./ui";
 import "./night-sea.css";
 import "./reseller.css";
@@ -42,6 +43,7 @@ function Shell({ maintenance }) {
       {tabs && <BottomTabs />}
       {tabs && !wide && !maintenance.on && <BuySheet />}
       {tabs && !maintenance.on && <Thanks />}
+      {tabs && !maintenance.on && <Topup />}
     </div>
   );
 }

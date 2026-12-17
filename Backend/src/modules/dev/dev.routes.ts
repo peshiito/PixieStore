@@ -14,6 +14,7 @@ import { mockJadhControls } from '../../integrations/jadh/jadh.mock.js';
 import { jadhClient } from '../../integrations/jadh/jadh.factory.js';
 import { refreshJadhBalance } from '../providers/jadh-balance.js';
 import { refreshStock } from '../providers/stock-state.js';
+import { devBinanceRouter } from './dev-binance.routes.js';
 
 /**
  * SOLO desarrollo con CHYTAPAY_MODE=mock: hace de Chytapay y manda un aviso FIRMADO al mismo servicio
@@ -80,3 +81,5 @@ devRouter.post('/jadh-balance', notInDemo, async (req, res) => {
   await refreshJadhBalance();
   sendOk(res, await refreshStock());
 });
+
+devRouter.use(devBinanceRouter);

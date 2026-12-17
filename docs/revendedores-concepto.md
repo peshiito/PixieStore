@@ -207,6 +207,6 @@ Todo se hace con JADH simulado y Chytapay en mock: **nunca se gasta saldo real.*
 - **D13, cargas sin cobertura:** se aceptan igual y a Ezequiel le llega un aviso para cargar saldo en JADH.
 
 **Todavía abiertas:**
-- **D3, método de cobro:** Chytapay, Binance o los dos. Mientras tanto se puede avanzar con todo lo demás, más la carga a mano de Ezequiel.
+- **D3, método de cobro (DECIDIDO 17/12):** los revendedores cargan por Binance (USDT, al dólar del panel congelado al informar; lo raro lo revisa Ezequiel); la tienda sigue con Chytapay. Antes: Chytapay, Binance o los dos. Mientras tanto se puede avanzar con todo lo demás, más la carga a mano de Ezequiel.
 - **D10:** el email desde el que salen los avisos de "olvidé mi contraseña".
 - **Del negocio:** requisitos para ser revendedor, facturación y soporte (si hay un WhatsApp aparte).

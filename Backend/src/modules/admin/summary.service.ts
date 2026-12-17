@@ -3,6 +3,7 @@ import { jadhState } from '../providers/jadh-balance.js';
 import { refreshStock } from '../providers/stock-state.js';
 import type { Permission } from '../admins/permissions.js';
 import { resellerCoverage } from '../resellers/insights/coverage.js';
+import { countTopupsToReview } from '../resellers/topups/topup-admin.service.js';
 import { arDay } from '../finance/report-range.js';
 
 /** Inicio del panel: lo que necesita atención y cómo viene el día. */
@@ -26,7 +27,11 @@ export async function adminSummary(permissions: Permission[]) {
   const stock = permissions.includes('provider.view') ? await refreshStock() : null;
   // Revendedores: saldo cargado vs. lo que alcanza JADH, y si el control diario encontró diferencias.
   const resellers = permissions.includes('resellers.view')
-    ? await resellerCoverage(permissions.includes('provider.view'))
+    ? {
+        ...(await resellerCoverage(permissions.includes('provider.view'))),
+        // Cargas por Binance que no se acreditaron solas (otra cuenta, otro monto, no aparecieron…).
+        topupsToReview: await countTopupsToReview(),
+      }
     : null;
   return {
     ordersToday,

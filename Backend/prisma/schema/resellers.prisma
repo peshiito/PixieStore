@@ -19,6 +19,8 @@ model Reseller {
   failWindowAt       DateTime?
   lockedUntil        DateTime?
   lastLoginAt        DateTime?
+  /// Nombre de su cuenta de Binance (lo carga él): una carga se acredita sola solo si pagó esa cuenta.
+  binanceName        String?            @db.VarChar(100)
   /// Saldo en pesos. Solo lo cambia resellers/wallet.service.ts (siempre con su movimiento al lado).
   balanceArs         Int                @default(0)
   createdById        Int
@@ -28,6 +30,7 @@ model Reseller {
   sessions           ResellerSession[]
   movements          ResellerMovement[]
   orders             Order[]
+  topups             ResellerTopup[]
 }
 
 /// Sesión del revendedor (cookie pe_rev). En la DB solo el hash del token.
@@ -77,5 +80,54 @@ model ResellerMovement {
   reseller     Reseller             @relation(fields: [resellerId], references: [id])
   admin        Admin?               @relation("ResellerMovementBy", fields: [adminId], references: [id])
 
+  @@index([resellerId, createdAt])
+}
+
+enum ResellerTopupStatus {
+  /// Informada: se está buscando en el Binance de Ezequiel.
+  PENDING
+  /// No apareció en 30 min (se sigue buscando 24 h).
+  NOT_FOUND
+  /// Apareció pero algo no cierra (otra cuenta, otro monto, otra moneda…): la decide Ezequiel.
+  REVIEW
+  CREDITED
+  REJECTED
+}
+
+/// Carga de saldo por Binance: el revendedor manda USDT e informa el número de la operación.
+/// `reference` (normalizada) es única: un número se informa una sola vez.
+model ResellerTopup {
+  id             Int                 @id @default(autoincrement())
+  resellerId     Int
+  reference      String              @unique @db.VarChar(80)
+  /// Lo que pegó, tal cual (para mostrárselo).
+  rawReference   String              @db.VarChar(120)
+  status         ResellerTopupStatus @default(PENDING)
+  /// USDT que dijo que mandó y dólar CONGELADO al informarla: pesos = USDT que entraron × usdRate.
+  expectedUsdt   Decimal             @db.Decimal(14, 2)
+  usdRate        Decimal             @db.Decimal(12, 2)
+  /// Nombre de Binance del revendedor al informarla (se compara con quién pagó).
+  expectedPayer  String              @db.VarChar(100)
+  /// Lo que encontró el buscador en Binance.
+  amountUsdt     Decimal?            @db.Decimal(14, 2)
+  currency       String?             @db.VarChar(12)
+  payerName      String?             @db.VarChar(100)
+  txTime         DateTime?
+  /// ID de transacción de la operación encontrada (también en REVIEW, para acreditarla a mano).
+  matchedTxId    String?             @db.VarChar(80)
+  /// Pesos que se sumaron al saldo.
+  creditedArs    Int?
+  /// Motivo de revisión o de rechazo (lo ve el revendedor).
+  reason         String?             @db.VarChar(200)
+  movementId     Int?                @unique
+  /// Al acreditarse, los dos números de la operación: con cualquiera, esa operación ya está cobrada.
+  binanceTxId    String?             @unique @db.VarChar(80)
+  binanceOrderId String?             @unique @db.VarChar(80)
+  resolvedById   Int?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  reseller       Reseller            @relation(fields: [resellerId], references: [id])
+
+  @@index([status, createdAt])
   @@index([resellerId, createdAt])
 }

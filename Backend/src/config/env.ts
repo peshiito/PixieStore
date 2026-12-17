@@ -29,6 +29,15 @@ const envSchema = z.object({
   JADH_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   /** Carpeta de archivos subidos (fotos de reseñas). Fuera del repo. */
   UPLOADS_DIR: z.string().min(1).default('uploads'),
+  /**
+   * Binance de Ezequiel, SOLO para leer el historial y encontrar las cargas de saldo de revendedores.
+   * off = no se busca (las cargas quedan para revisar a mano); mock = simulado; live = real (solo
+   * producción, con una clave de SOLO LECTURA restringida a la IP del servidor).
+   */
+  BINANCE_MODE: z.enum(['off', 'mock', 'live']).default('off'),
+  BINANCE_API_KEY: optional(z.string().regex(/^[A-Za-z0-9]{32,128}$/)),
+  BINANCE_API_SECRET: optional(z.string().regex(/^[A-Za-z0-9]{32,128}$/)),
+  BINANCE_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
   /** si = demo pública para mostrar (todo simulado, sin claves; ver docs/demo-guia.md). */
   DEMO_MODE: optional(z.literal('si')),
 });
@@ -51,6 +60,16 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
   }
   if (data.CHYTAPAY_MODE !== 'mock') {
     throw new Error('Chytapay real todavía no está conectado: usar CHYTAPAY_MODE=mock');
+  }
+  const binanceKeys = data.BINANCE_API_KEY && data.BINANCE_API_SECRET;
+  if (data.BINANCE_MODE === 'live' && (data.NODE_ENV !== 'production' || !binanceKeys)) {
+    throw new Error('BINANCE_MODE=live necesita NODE_ENV=production y las dos claves');
+  }
+  if (data.BINANCE_MODE === 'mock' && data.NODE_ENV === 'production') {
+    throw new Error('BINANCE_MODE=mock no está permitido en producción');
+  }
+  if (data.DEMO_MODE && data.BINANCE_MODE === 'live') {
+    throw new Error('DEMO_MODE=si no puede usar Binance real');
   }
   if (data.DEMO_MODE && (data.JADH_MODE !== 'mock' || data.JADH_API_KEY)) {
     throw new Error('DEMO_MODE=si exige JADH_MODE=mock y SIN JADH_API_KEY (nunca gastar saldo)');

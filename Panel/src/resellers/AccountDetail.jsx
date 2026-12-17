@@ -50,6 +50,7 @@ export default function AccountDetail() {
                 <dl className="adm-kvs">
                   <div className="adm-kv"><dt>WhatsApp</dt><dd><a className="adm-link" href={waTo(r.whatsapp, `Hola ${r.name.split(" ")[0]}`)} target="_blank" rel="noreferrer">{r.whatsapp}</a></dd></div>
                   <div className="adm-kv"><dt>Email</dt><dd>{r.email || "—"}</dd></div>
+                  <div className="adm-kv"><dt>Binance</dt><dd>{r.binanceName || "Sin cargar"}</dd></div>
                   <div className="adm-kv"><dt>Compras 30 días</dt><dd className="mono">{r.orders30d} · {money(r.spent30dArs)}</dd></div>
                 </dl>
                 {r.notes && <p className="adm-rs-note">{r.notes}</p>}

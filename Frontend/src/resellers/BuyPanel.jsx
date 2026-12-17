@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import { money, PLAYER_ID, revApi, waLink } from "./revApi";
-import { useSession } from "./session";
-import { WaIcon } from "./ui";
+import { money, PLAYER_ID, revApi } from "./revApi";
+import { openTopup } from "./topups";
 import PlayerField, { usePlayerCheck } from "./PlayerField";
 
 const MAX_QTY = 10;
@@ -21,7 +20,6 @@ export default function BuyPanel({ balance, onBought }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const player = usePlayerCheck(playerId);
-  const { me } = useSession();
   // Cuánto le falta para un paquete con la cantidad elegida (0 = le alcanza o todavía no se sabe el saldo).
   const missing = (p) => (balance === null ? 0 : Math.max(0, p.priceArs * qty - balance));
 
@@ -151,14 +149,9 @@ export default function BuyPanel({ balance, onBought }) {
                 Te faltan <b>{money(short)}</b> para esta compra.
               </span>
             </div>
-            <a
-              className="rs-btn rs-btn-wa rs-short-btn"
-              href={waLink(`Hola Eze, quiero cargar saldo de revendedor (me faltan ${money(short)}). Soy ${me?.name ?? ""}.`)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <WaIcon size={16} /> Cargar saldo
-            </a>
+            <button type="button" className="rs-btn rs-btn-wa rs-short-btn" onClick={() => openTopup(short)}>
+              <Icon name="plus" size={16} stroke={2.6} /> Cargar saldo
+            </button>
           </div>
         )}
         <p className="rs-error" role="alert">

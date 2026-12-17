@@ -5,6 +5,7 @@ import { resellerAuthRouter } from './accounts/reseller-auth.routes.js';
 import { requirePasswordChanged, requireReseller } from './accounts/reseller.middleware.js';
 import { walletRouter } from './wallet/wallet.routes.js';
 import { resellerOrdersRouter } from './orders/reseller-orders.routes.js';
+import { resellerTopupsRouter } from './topups/topup.routes.js';
 
 /**
  * Pixie Revendedores (/api/resellers). Cookie propia (pe_rev) y el mismo anti-CSRF que el panel.
@@ -18,3 +19,4 @@ resellersRouter.use(resellerAuthRouter);
 resellersRouter.use(requireReseller, requirePasswordChanged);
 resellersRouter.use(walletRouter);
 resellersRouter.use(resellerOrdersRouter);
+resellersRouter.use(resellerTopupsRouter);

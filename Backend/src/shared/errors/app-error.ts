@@ -18,6 +18,10 @@ export type ErrorCode =
   | 'MAINTENANCE'
   | 'PASSWORD_CHANGE_REQUIRED'
   | 'INSUFFICIENT_BALANCE'
+  | 'TOPUPS_OFF'
+  | 'BINANCE_NAME_MISSING'
+  | 'BELOW_MIN'
+  | 'TOO_MANY_PENDING'
   | 'INTERNAL_ERROR';
 
 /** Error esperado de negocio: se responde al cliente con su status y code. */
