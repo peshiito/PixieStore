@@ -265,9 +265,15 @@
 .rs-pack.on { border-color: var(--rock); background: rgba(132, 179, 206, 0.16); box-shadow: 0 0 0 1px var(--rock) inset, 0 10px 24px -14px rgba(132, 179, 206, 0.8); }
 .rs-pack.on img { transform: scale(1.08) rotate(-6deg); box-shadow: 0 0 0 2px var(--rock); }
 .rs-pack.on .rs-pack-p { color: var(--merino); }
-.rs-pack.off { cursor: not-allowed; opacity: 0.45; }
-.rs-pack.off img { filter: grayscale(1); }
-.rs-pack.off .rs-pack-p { font-style: italic; }
+/* Sin stock: la tarjeta sigue legible (no se "borra"), con el cofre apagado y una etiqueta clara. */
+.rs-pack.off { cursor: not-allowed; border-style: dashed; border-color: rgba(132, 179, 206, 0.22); background: rgba(2, 14, 26, 0.25); }
+.rs-pack.off img { filter: grayscale(1) brightness(0.8); opacity: 0.55; box-shadow: 0 0 0 2px rgba(132, 179, 206, 0.15); }
+.rs-pack.off .rs-pack-d { color: var(--text-2); }
+.rs-pack-out {
+  justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; padding: 2px 9px 2px 7px;
+  border-radius: var(--r-pill); background: rgba(132, 179, 206, 0.12); box-shadow: 0 0 0 1px rgba(132, 179, 206, 0.28) inset;
+  color: var(--text-2); font-size: 12px; font-weight: 800; letter-spacing: 0.01em;
+}
 
 .rs-stepper { display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: rgba(2, 14, 26, 0.45); }
 .rs-stepper button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--merino); cursor: pointer; }

@@ -91,7 +91,13 @@ export default function BuyPanel({ balance, onBought }) {
                   <span className="rs-pack-d">
                     {nf.format(p.diamonds)} <small>diamantes</small>
                   </span>
-                  <span className="rs-pack-p">{p.available ? money(p.priceArs) : "Sin stock"}</span>
+                  {p.available ? (
+                    <span className="rs-pack-p">{money(p.priceArs)}</span>
+                  ) : (
+                    <span className="rs-pack-out" title="Se repone en un rato">
+                      <Icon name="clock" size={12} stroke={2.4} /> Sin stock
+                    </span>
+                  )}
                   {p.popular && p.available && <span className="rs-pack-tag">Más pedido</span>}
                 </label>
               ))}
