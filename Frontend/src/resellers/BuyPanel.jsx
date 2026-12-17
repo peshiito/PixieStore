@@ -87,17 +87,24 @@ export default function BuyPanel({ balance, onBought }) {
             : packs.map((p) => (
                 <label key={p.id} className={`rs-pack ${pick === p.id ? "on" : ""} ${p.available ? "" : "off"}`}>
                   <input type="radio" name="pack" value={p.id} checked={pick === p.id} disabled={!p.available} onChange={() => setPick(p.id)} />
-                  <img src="/diamantes.webp" alt="" width="40" height="40" loading="lazy" />
+                  <span className="rs-pack-top">
+                    <img src="/diamantes.webp" alt="" width="48" height="48" loading="lazy" />
+                    <span className="rs-pack-dot" aria-hidden="true">
+                      <Icon name="check" size={12} stroke={3} />
+                    </span>
+                  </span>
                   <span className="rs-pack-d">
                     {nf.format(p.diamonds)} <small>diamantes</small>
                   </span>
-                  {p.available ? (
-                    <span className="rs-pack-p">{money(p.priceArs)}</span>
-                  ) : (
-                    <span className="rs-pack-out" title="Se repone en un rato">
-                      <Icon name="clock" size={12} stroke={2.4} /> Sin stock
-                    </span>
-                  )}
+                  <span className="rs-pack-foot">
+                    {p.available ? (
+                      <span className="rs-pack-p">{money(p.priceArs)}</span>
+                    ) : (
+                      <span className="rs-pack-out" title="Se repone en un rato">
+                        <Icon name="clock" size={12} stroke={2.4} /> Sin stock
+                      </span>
+                    )}
+                  </span>
                   {p.popular && p.available && <span className="rs-pack-tag">Más pedido</span>}
                 </label>
               ))}
