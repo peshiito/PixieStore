@@ -37,7 +37,10 @@ export async function createTopups(rng: Rng, usernames: string[]) {
   const people = await prisma.reseller.findMany({ where: { username: { in: usernames } } });
   for (const [i, p] of people.entries()) {
     const r = { id: p.id, binanceName: `${p.name.split(' ')[0]}_BN${rng.int(10, 99)}` };
-    await prisma.reseller.update({ where: { id: p.id }, data: { binanceName: r.binanceName } });
+    await prisma.reseller.update({
+      where: { id: p.id },
+      data: { binanceName: r.binanceName, binanceKey: r.binanceName.toLowerCase() },
+    });
     for (let k = 0; k < 3 - i; k++)
       await credited(
         rng,

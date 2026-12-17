@@ -16,7 +16,8 @@ export const usdtFor = (ars: number, rate: number) => Math.ceil((ars / rate) * 1
 /** Pesos que se acreditan por esos USDT con el dólar congelado. */
 export const arsFor = (usdt: number, rate: number) => Math.round(usdt * rate);
 
-const norm = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+/** Cómo se comparan los nombres de Binance (el del pago y el declarado). */
+export const norm = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
 
 export interface ClaimFacts {
   createdAt: Date;

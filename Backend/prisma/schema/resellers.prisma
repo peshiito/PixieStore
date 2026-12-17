@@ -21,6 +21,8 @@ model Reseller {
   lastLoginAt        DateTime?
   /// Nombre de su cuenta de Binance (lo carga él): una carga se acredita sola solo si pagó esa cuenta.
   binanceName        String?            @db.VarChar(100)
+  /// binanceName normalizado (NFKC, minúsculas, espacios simples): único, así dos cuentas no declaran el mismo
+  binanceKey         String?            @unique @db.VarChar(100)
   /// Saldo en pesos. Solo lo cambia resellers/wallet.service.ts (siempre con su movimiento al lado).
   balanceArs         Int                @default(0)
   createdById        Int
