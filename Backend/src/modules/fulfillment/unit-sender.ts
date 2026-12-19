@@ -2,6 +2,7 @@ import { JadhError } from '../../integrations/jadh/jadh.errors.js';
 import type { JadhClient } from '../../integrations/jadh/jadh.types.js';
 import { logger } from '../../lib/logger.js';
 import { verifyPlayer } from '../players/players.service.js';
+import { spendJadhBalance } from '../providers/jadh-balance.js';
 import { takeJadhSlot } from './jadh-budget.js';
 import { rechargesPaused, unverifiedOnHold } from './failure-guard.js';
 import { fromJadhOrder, fromSendError } from './unit-outcome.js';
@@ -65,6 +66,7 @@ export async function sendUnit(unit: SendableUnit, client: JadhClient): Promise<
       playerId: unit.order.playerId,
       externalOrderId: unit.externalOrderId,
     });
+    spendJadhBalance(Number(cost.costUsd ?? 0));
     await applyUnit(unit.id, fromJadhOrder(order, 0), order);
   } catch (err) {
     if (!(err instanceof JadhError)) throw err; // queda en SENDING y se libera sola (misma referencia)

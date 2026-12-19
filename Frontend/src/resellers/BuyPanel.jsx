@@ -66,7 +66,7 @@ export default function BuyPanel({ balance, onBought }) {
       setArm(false);
     } catch (e) {
       if (e.code === "PACKAGE_UNAVAILABLE") loadPacks();
-      setError(e.code === "INSUFFICIENT_BALANCE" ? "No te alcanza el saldo para esta compra." : e.message);
+      setError(e.code === "INSUFFICIENT_BALANCE" ? "Saldo insuficiente para esta compra." : e.message);
       setArm(false);
     } finally {
       setBusy(false);

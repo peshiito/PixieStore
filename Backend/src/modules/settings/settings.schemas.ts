@@ -43,7 +43,7 @@ export const stockSchema = z.object({
 });
 
 /**
- * Pixie Revendedores: carga mínima de saldo y a dónde mandar los USDT (Pay ID o usuario de Binance de
+ * Pixie Revendedores: carga mínima de saldo y a dónde mandar los USDT (Binance ID, email o teléfono de Binance de
  * Ezequiel; vacío = el portal solo ofrece WhatsApp).
  */
 export const resellersSchema = z.object({

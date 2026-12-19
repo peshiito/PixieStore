@@ -13,7 +13,7 @@ const PEOPLE = [
   { username: 'lucho.gamer', name: 'Lucho Gamer', whatsapp: '1150003333', orders: 8 },
 ];
 const DAY = 86_400_000;
-// Pay ID inventado: en la demo el portal muestra el paso a paso de Binance.
+// Binance ID inventado: en la demo el portal muestra el paso a paso de Binance.
 const DEMO_SETTINGS = { minTopupArs: 10_000, binancePay: '100200300' };
 
 /** Precios de revendedor, 3 cuentas con cargas y unas 40 compras en los últimos 45 días. */

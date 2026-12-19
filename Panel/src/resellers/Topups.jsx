@@ -29,7 +29,7 @@ export default function Topups() {
         sub="Los revendedores mandan USDT a tu Binance e informan la operación. Si pagó su cuenta y el monto coincide, se acredita sola; si no, la decidís acá."
       >
         <Link to="/revendedores/precios" className="adm-btn adm-btn-ghost">
-          Pay ID y carga mínima
+          Binance ID y carga mínima
         </Link>
       </PageHead>
       <Tabs

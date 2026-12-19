@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
 
-/** Un dato para copiar y pegar en Binance (Pay ID, monto exacto). */
+/** Un dato para copiar y pegar en Binance (Binance ID, monto exacto). */
 export default function CopyField({ label, value, shown = value, mono }) {
   const [done, setDone] = useState(false);
   const copy = async () => {

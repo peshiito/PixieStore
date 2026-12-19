@@ -45,7 +45,7 @@ En la tienda tocá **Soy revendedor** (arriba o en el pie). La demo trae tres re
 1. Entrá y mirá el **saldo**, las **últimas compras** y los **movimientos**.
 2. Tocá **Comprar**: poné un ID (sirven los mismos finales de arriba: `666` falla y te devuelve el saldo), elegí paquete y cantidad y confirmá.
 3. Se abre el **agradecimiento** y sigue la carga en vivo hasta "Entregada". Desde ahí podés **repetir para otro ID**.
-4. Tocá **Cargar saldo**: vas a ver el paso a paso de Binance (cuánto mandar en USDT, a qué Pay ID y dónde pegar el número). En la demo no hay Binance de verdad, así que una carga informada queda "buscando".
+4. Tocá **Cargar saldo**: vas a ver el paso a paso de Binance (cuánto mandar en USDT, a qué Binance ID y dónde pegar el número). En la demo no hay Binance de verdad, así que una carga informada queda "buscando".
 5. Volvé al panel y fijate cómo aparece la compra en **Revendedores → Pedidos** y en el saldo de la cuenta.
 
 > Lo que cambies en la demo no afecta nada real. Cuando termines, la reiniciamos y queda como nueva.

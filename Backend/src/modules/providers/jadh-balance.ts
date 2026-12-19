@@ -44,6 +44,14 @@ export async function refreshJadhBalance(client: JadhClient = jadhClient): Promi
   Object.assign(jadhState, { failingSince: null, lastError: null });
 }
 
+/**
+ * JADH aceptó una recarga: se descuenta ya del saldo conocido. Si no, hasta la próxima lectura (1 min)
+ * esa plata figuraría libre y se podría vender stock que no está.
+ */
+export function spendJadhBalance(usd: number): void {
+  if (jadhState.balance !== null) jadhState.balance = Math.max(0, jadhState.balance - usd);
+}
+
 /** ¿JADH está caído hace al menos `minutes`? */
 export const jadhDownFor = (minutes: number, now = Date.now()) =>
   jadhState.failingSince !== null && now - jadhState.failingSince.getTime() >= minutes * 60_000;

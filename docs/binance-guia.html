@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de Binance</title>
+<meta name="claude:search" content="Guía paso a paso para conectar una cuenta de Binance a un portal de revendedores: preparar la cuenta, copiar el Binance ID, crear una clave API de solo lectura y qué datos pasar. Tiene una lista para tildar y un mensaje para copiar. Tutorial de Binance Pay y clave API en español, en celeste y crema.">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#08263a);--ink:light-dark(#123f57,#f5eedd);--soft:light-dark(#41667b,#b5cddb);--sky:light-dark(#84b3ce,#11496a);--skyink:light-dark(#0c3145,#f5eedd);--deep:light-dark(#16587b,#f5eedd);--deepink:light-dark(#f5eedd,#0c3145);--card:light-dark(#ffffff,#0d3650);--line:light-dark(#c9dce6,#2a5f7d);--no:light-dark(#a8321f,#ffb3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(30px,5vw,60px) max(5vw,18px)}
+.in{max-width:1040px;margin:auto}
+h1,h2{font-family:Modak,Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,7vw,52px)}h2{font-size:clamp(28px,4.6vw,38px);margin-bottom:14px}
+h3{font-size:18px;font-weight:900;margin:0 0 4px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit;font-weight:800}
+.sky{background:var(--sky);color:var(--skyink)}.deep{background:var(--deep);color:var(--deepink)}
+.sky>.in>p{font-size:18px;max-width:58ch;margin-top:14px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 0;padding:0;list-style:none}
+.flow li{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;display:grid;align-content:start;gap:6px;line-height:1.45}
+.flow b{font-size:24px;font-weight:900;line-height:1.1}
+.flow span{font-size:14px;font-weight:800;color:var(--soft)}
+ol.steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px}
+ol.steps>li::before{content:counter(s);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--deep);color:var(--deepink);font-weight:900}
+ol.steps p{margin:0}
+.path{display:inline-block;background:var(--sky);color:var(--skyink);border-radius:10px;padding:3px 10px;font-weight:800;margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.perm{display:grid;margin:14px 0}
+.perm div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-weight:700}
+.perm em{font-style:normal;font-weight:900}.bad{color:var(--no)}
+ul{padding-left:20px;margin:0 0 14px}li{margin-bottom:6px}
+.deep ul li{margin-bottom:9px}
+.check{display:grid;gap:10px;margin:18px 0 0}
+.check label{display:flex;gap:14px;align-items:flex-start;min-height:44px;padding:13px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#16587b}
+.check small{display:block;font-size:14.5px;color:var(--soft)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:700 16px/1.6 Nunito,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+button{min-height:46px;padding:0 22px;border:0;border-radius:99px;background:var(--deep);color:var(--deepink);font:800 16px Nunito,sans-serif;cursor:pointer}
+.msgs{display:grid;gap:0;margin-top:10px}
+.msgs div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.msgs b{font-weight:900}
+.src{font-size:14.5px;color:var(--soft)}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.flow{grid-template-columns:minmax(0,1fr)}.msgs div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+<header class="band sky"><div class="in">
+<h1>Cobrar las cargas de tus revendedores con Binance</h1>
+<p>Ezequiel: la plata entra directo a tu cuenta de Binance. La página solo <strong>mira</strong> si el pago llegó y le suma el saldo al revendedor. Nunca puede sacar ni mover nada.</p>
+<ol class="flow" aria-label="Ejemplo de una carga de 10 dólares">
+<li><span>El revendedor elige</span><b>10 USDT</b>En “Cargar saldo”, y copia tu Binance ID.</li>
+<li><span>Te paga por Binance</span><b>10 USDT</b>Llegan a tu cuenta en el momento.</li>
+<li><span>Pega el número</span><b>1 operación</b>La página la busca en tu historial.</li>
+<li><span>Se le suma el saldo</span><b>En pesos</b>Al dólar que había cuando informó el pago.</li>
+</ol>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Lo que podés hacer hoy</h2>
+<p>Se hace desde la app de Binance y no necesitás saber nada técnico.</p>
+<ol class="steps">
+<li><div><h3>Dejá tu cuenta lista</h3><p>Binance pide tres cosas para poder crear la clave más adelante: tener la <strong>identidad verificada</strong>, la <strong>verificación en dos pasos</strong> activada y haber hecho <strong>al menos un depósito</strong>, de cualquier monto, en tu cuenta Spot.</p></div></li>
+<li><div><h3>Copiá tu Binance ID</h3><p>Es un número. Abrí la app y tocá el ícono de Pay: aparece arriba. Es lo que usan para mandarte plata, así que se puede compartir.</p><p>Si ves consejos que hablan de “Pay ID”, son viejos: Binance lo dejó de usar en 2025.</p></div></li>
+<li><div><h3>Decidí la carga mínima</h3><p>Por ejemplo, 10 USDT. Menos que eso, la página no lo acepta. Se cambia cuando quieras desde tu panel.</p></div></li>
+<li><div><h3>Pedile a cada revendedor su nombre de Binance</h3><p>Es el apodo que figura en su perfil. Lo carga cada uno en el portal, en “Mi cuenta”. Así la página sabe que el pago es suyo y no de otro.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band sky"><div class="in two">
+<div>
+<h2>La clave de lectura</h2>
+<p>Se llama “API”. Pensala como una llave que solo sirve para mirar por la ventana: la página ve tus cobros de Binance Pay, pero no puede abrir la puerta.</p>
+<p><strong>Esperá a que te avisemos.</strong> Se crea cuando el servidor ya está contratado, porque hay que poner su dirección (la IP) para que la clave funcione solamente desde ahí.</p>
+</div>
+<div>
+<h3>Cómo tienen que quedar los permisos</h3>
+<div class="perm">
+<div><span>Habilitar lectura</span><em>Sí</em></div>
+<div><span>Solo desde la IP del servidor</span><em>Sí</em></div>
+<div><span>Retiros</span><em>No, nunca</em></div>
+<div><span>Operar, futuros o transferencias</span><em>No, nunca</em></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Cómo crear la clave</h2>
+<p>Conviene hacerlo desde una computadora, entrando a binance.com escribiendo vos la dirección. Lleva unos minutos.</p>
+<ol class="steps">
+<li><div><h3>Entrá a la gestión de API</h3><p><span class="path">Perfil → Cuenta → Gestión de API</span><br>En la app está en <strong>Más → Otros → Gestión de API</strong>.</p></div></li>
+<li><div><h3>Tocá “Crear API” y elegí “Generada por el sistema”</h3><p>La otra opción, “autogenerada”, no es la que usamos. De nombre ponele <strong>PixieEze lectura</strong>.</p></div></li>
+<li><div><h3>Confirmá con tu verificación en dos pasos</h3><p>Esos códigos son solo para vos. Nadie del proyecto te los va a pedir.</p></div></li>
+<li><div><h3>Guardá los dos textos que aparecen</h3><p>Son la <strong>API Key</strong> y la <strong>Secret Key</strong>. Copialos en ese momento y no cierres la pantalla antes: después puede que no puedas volver a ver la Secret Key. Si se pierde, se borra la clave y se hace otra.</p></div></li>
+<li><div><h3>Limitala al servidor</h3><p>Tocá “Editar restricciones”, elegí “Restringir el acceso solo a IP de confianza”, pegá la IP que te pasamos y guardá. Dejá tildada únicamente la lectura.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band deep"><div class="in two">
+<div><h2>Lo que nos pasás</h2>
+<ul>
+<li><strong>Tu Binance ID.</strong> Por WhatsApp está bien.</li>
+<li><strong>La carga mínima</strong> que elegiste.</li>
+<li><strong>La API Key y la Secret Key.</strong> No por WhatsApp ni por mail: las cargamos juntos, en una llamada o en persona, directo en el servidor.</li>
+</ul></div>
+<div><h2>Lo que nunca se pasa</h2>
+<ul>
+<li>Tu contraseña de Binance.</li>
+<li>Los códigos de verificación, del mail, SMS o Authenticator.</li>
+<li>El PIN de Binance Pay.</li>
+<li>Una clave con retiros activados.</li>
+</ul>
+<p>Si alguien te pide algo de esto en nombre de la página, es una estafa.</p></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Qué ve el revendedor en cada caso</h2>
+<div class="msgs">
+<div><b>No le alcanza su saldo</b><span>“Saldo insuficiente”, cuánto le falta y el botón para cargar. No puede comprar, aunque vos tengas saldo de sobra.</span></div>
+<div><b>Vos no tenés saldo en JADH</b><span>“Sin stock” en el paquete. No se le cobra nada y no se entera del motivo.</span></div>
+<div><b>Pagó bien</b><span>El saldo aparece solo, en general en menos de un minuto.</span></div>
+<div><b>Mandó otro monto o pagó otra cuenta</b><span>“La revisa Ezequiel”. Te avisa tu panel y vos decidís si acreditarla.</span></div>
+<div><b>Pegó un número ya usado</b><span>Se rechaza. Cada pago suma una sola vez.</span></div>
+</div>
+</div></section>
+
+<section class="band sky"><div class="in two">
+<div><h2>Cargar saldo no es cargar JADH</h2>
+<p>Los USDT de tus revendedores quedan en tu Binance. El saldo de JADH lo seguís cargando vos. Si varios cargan saldo y JADH está vacío, todos van a ver “Sin stock”.</p>
+<p>Tu panel te avisa cuando lo que tienen cargado los revendedores es más de lo que cubre JADH.</p></div>
+<div><h2>Los pagos no se deshacen</h2>
+<p>Binance no permite cancelar un envío. Si alguien te paga de más o por error, se lo devolvés vos a mano desde tu app.</p>
+<p>Revisá siempre los pagos en tu propio Binance, nunca en una captura que te manden.</p></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Tu lista</h2>
+<p>Tildá lo que vayas haciendo. Queda guardado en este dispositivo.</p>
+<div class="check" id="lista">
+<label for="c1"><input type="checkbox" id="c1"><span><b>Identidad verificada y dos pasos activados</b></span></label>
+<label for="c2"><input type="checkbox" id="c2"><span><b>Al menos un depósito en Spot</b><small>De cualquier monto.</small></span></label>
+<label for="c3"><input type="checkbox" id="c3"><span><b>Pasé mi Binance ID y la carga mínima</b></span></label>
+<label for="c4"><input type="checkbox" id="c4"><span><b>Ya tengo la IP del servidor</b><small>Hasta acá llegás solo. Lo que sigue, cuando te avisemos.</small></span></label>
+<label for="c5"><input type="checkbox" id="c5"><span><b>Creé la clave, solo con lectura y con esa IP</b></span></label>
+<label for="c6"><input type="checkbox" id="c6"><span><b>La cargamos juntos en el servidor</b><small>Corremos un control que confirma que la clave no puede sacar plata.</small></span></label>
+<label for="c7"><input type="checkbox" id="c7"><span><b>Hicimos una carga real de prueba</b><small>Alguien de confianza manda el mínimo y vemos que se acredite. Recién ahí se abre para todos.</small></span></label>
+</div>
+</div></section>
+
+<section class="band sky"><div class="in">
+<h2>Mensaje para mandarnos</h2>
+<p>Copialo, completalo y mandalo por WhatsApp.</p>
+<pre id="msg">Hola, te paso lo de Binance:
+Mi Binance ID:
+Carga mínima en USDT:
+Identidad verificada y dos pasos: sí / no
+Ya hice un depósito: sí / no
+Avisame cuando tengas la IP del servidor, así creo la clave.</pre>
+<button type="button" id="copy" aria-live="polite">Copiar mensaje</button>
+</div></section>
+
+<footer class="band"><div class="in">
+<p class="src">Los pasos salen de la ayuda oficial de Binance, revisada en diciembre de 2026: <a href="https://www.binance.com/en/support/faq/360002502072">crear la clave</a>, <a href="https://www.binance.com/en/support/faq/detail/b3fa3ae045b9429084203c3a4ff1362f">enviar con Binance Pay</a> y <a href="https://www.binance.com/en/support/announcement/detail/30b04a8d8c7b4d51a974c6ba094f2f92">el fin del Pay ID</a>. Los nombres de los botones pueden cambiar un poco según la versión y el idioma.</p>
+</div></footer>
+</main>
+<script>
+{
+  const key = "guia-binance";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* sin guardado: la lista anda igual */ }
+  for (const box of document.querySelectorAll("#lista input")) {
+    box.checked = saved[box.id] === true;
+    box.addEventListener("change", () => {
+      saved[box.id] = box.checked;
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* idem */ }
+    });
+  }
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("msg").textContent);
+      copy.textContent = "Copiado";
+    } catch {
+      copy.textContent = "No se pudo copiar: seleccioná el texto";
+    }
+    setTimeout(() => (copy.textContent = "Copiar mensaje"), 2500);
+  });
+}
+</script>
+</body>
+</html>

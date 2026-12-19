@@ -3,15 +3,18 @@ import { prisma } from '../../lib/prisma.js';
 import type { UnitUpdate } from './unit-outcome.js';
 
 /** Crea una recarga por cada unidad del carrito (AB790-803-1, -2…). Seguro de llamar más de una vez. */
-export async function ensureUnits(orderId: number): Promise<void> {
-  const order = await prisma.order.findUniqueOrThrow({
+export async function ensureUnits(
+  orderId: number,
+  db: Prisma.TransactionClient = prisma,
+): Promise<void> {
+  const order = await db.order.findUniqueOrThrow({
     where: { id: orderId },
     include: { lines: true },
   });
   const packageIds = order.lines.flatMap((l) =>
     Array.from({ length: l.quantity }, () => l.packageId),
   );
-  await prisma.providerOrder.createMany({
+  await db.providerOrder.createMany({
     data: packageIds.map((packageId, i) => ({
       orderId,
       packageId,

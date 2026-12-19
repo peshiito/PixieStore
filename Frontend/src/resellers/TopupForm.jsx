@@ -3,22 +3,25 @@ import { money, revApi, usdtFmt } from "./revApi";
 import CopyField from "./CopyField";
 import { arsFor, usdtFor } from "./topups";
 
-const digits = (v) => Number(String(v).replace(/\D/g, "").slice(0, 8)) || 0;
-const nf = new Intl.NumberFormat("es-AR");
+/** Lo que se escribe: solo números y una coma, hasta 2 decimales ("10", "12,5"). */
+const clean = (v) => v.replace(".", ",").match(/^\d{0,5}(,\d{0,2})?/)?.[0] ?? "";
+const toNumber = (v) => Number(v.replace(",", ".")) || 0;
+const toText = (n) => String(n).replace(".", ",");
 
 /** Los tres pasos: cuánto → mandá los USDT → pegá el número de la operación. */
 export default function TopupForm({ info, initialArs, onInfo, onClaimed }) {
   const rate = info.usdRate;
-  const start = Math.max(info.minTopupArs, Math.ceil((initialArs ?? 0) / 1000) * 1000);
-  const [ars, setArs] = useState(initialArs ? start : 0);
+  const min = info.minUsdt;
+  // Desde "Saldo insuficiente": los dólares enteros que cubren lo que falta.
+  const [text, setText] = useState(() => (initialArs ? toText(Math.max(min, Math.ceil(usdtFor(initialArs, rate)))) : ""));
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const usdt = ars ? usdtFor(ars, rate) : 0;
-  const low = ars > 0 && ars < info.minTopupArs;
-  const quick = [...new Set([info.minTopupArs, 20_000, 50_000, 100_000])].filter((n) => n >= info.minTopupArs).slice(0, 4);
-  const ready = ars >= info.minTopupArs && reference.trim().length >= 6 && info.binanceName;
+  const usdt = toNumber(text);
+  const low = usdt > 0 && usdt < min;
+  const quick = [10, 20, 50, 100].filter((n) => n >= min);
+  const ready = usdt >= min && reference.trim().length >= 6 && info.binanceName;
 
   async function send(e) {
     e.preventDefault();
@@ -38,29 +41,29 @@ export default function TopupForm({ info, initialArs, onInfo, onClaimed }) {
     <form className="rs-topup-form" onSubmit={send} noValidate>
       <Step n="1" title="¿Cuánto querés cargar?">
         <label className="rs-money">
-          <span className="sr-only">Pesos a cargar</span>
-          <span aria-hidden="true">$</span>
-          <input inputMode="numeric" autoComplete="off" placeholder={nf.format(info.minTopupArs)} value={ars ? nf.format(ars) : ""} onChange={(e) => setArs(digits(e.target.value))} aria-invalid={low} />
+          <span className="sr-only">Dólares (USDT) a cargar</span>
+          <span aria-hidden="true">US$</span>
+          <input inputMode="decimal" autoComplete="off" placeholder="10" value={text} onChange={(e) => setText(clean(e.target.value))} aria-invalid={low} />
         </label>
         <div className="rs-quick" role="group" aria-label="Montos rápidos">
           {quick.map((n) => (
-            <button key={n} type="button" className="rs-chip-f" aria-pressed={ars === n} onClick={() => setArs(n)}>
-              {money(n)}
+            <button key={n} type="button" className="rs-chip-f" aria-pressed={usdt === n} onClick={() => setText(toText(n))}>
+              US$ {n}
             </button>
           ))}
         </div>
         <p className={`rs-hint ${low ? "rs-error" : ""}`}>
-          {low ? `La carga mínima es de ${money(info.minTopupArs)}.` : `Dólar de hoy ${money(rate)} · mínimo ${money(info.minTopupArs)}.`}
+          {low ? `La carga mínima es de US$ ${usdtFmt(min)}.` : usdt ? `Se te acreditan ${money(arsFor(usdt, rate))} (dólar de hoy ${money(rate)}).` : `Dólar de hoy ${money(rate)} · mínimo US$ ${usdtFmt(min)}.`}
         </p>
       </Step>
 
       <Step n="2" title="Mandá los USDT a Ezequiel">
         <div className={`rs-topup-pay ${usdt ? "" : "is-empty"}`}>
           <CopyField label="Monto exacto" value={usdt.toFixed(2)} shown={`${usdtFmt(usdt)} USDT`} />
-          <CopyField label="Pay ID de Binance" value={info.binancePay} mono />
+          <CopyField label="Binance ID de Ezequiel" value={info.binancePay} mono />
         </div>
         <p className="rs-hint">
-          En Binance: <strong>Pagar → Enviar</strong> al Pay ID, en USDT, el monto exacto. Te vamos a acreditar <strong>{ars ? money(arsFor(usdt, rate)) : "—"}</strong>.
+          En la app de Binance: <strong>Pay → Enviar → Enviar a usuario de Binance</strong>, pegá el Binance ID, elegí <strong>USDT</strong> y mandá el monto exacto.
         </p>
       </Step>
 
